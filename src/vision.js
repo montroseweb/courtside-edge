@@ -196,6 +196,8 @@ const VISION = (() => {
           state: !solid ? 'watch' : !priced ? 'wait' : minus || (!live && ev < MIN) ? 'priced' : 'lock', raw: pk.data?.fp?.pModel ?? q0, buy: Math.max(0.01, pk.price == null ? pk.buyMax : U.breakEven(Math.max(0, pk.fair - (live ? 0 : MIN))) - (live ? 0.005 : 0)) });
       }
     }
+    // an easier line is never less likely than a harder one that has a live price (its own max price stays the cautious one)
+    for (let i = out.length - 2; i >= 0; i--) { const a = out[i], b = out[i + 1]; if (a.pl === b.pl && a.stat === b.stat && a.k < b.k && a.price == null && a.fair < b.fair) a.fair = b.fair; }
     // facts first: a leg whose evidence cannot be re-derived never reaches the screen
     const kept = out.filter((l) => { const b = facts(l); if (b.length) { dropped.set(l.g.id + l.p.id, b); return false; } return true; });
     return kept;

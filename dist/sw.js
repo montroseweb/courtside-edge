@@ -1,7 +1,7 @@
 /* Courtside Edge service worker. After one successful open the app launches from the phone itself, and new builds come
    straight from the GitHub repo, so a slow or frozen static host can no longer blank the app or pin it to an old build.
    Live data (ESPN / NBA / Kalshi / GitHub feed) always goes to the network. */
-const V = 'ce-97643dbfb0', LIVE = 'ce-live';
+const V = 'ce-6b8a39d5f4', LIVE = 'ce-live';
 const SHELL = ['./manifest.json', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 const at = (p) => new URL(p, self.registration.scope).href;
 // raw.githack.com/<user>/<repo>/<branch>/dist/ mirrors raw.githubusercontent.com/<same path>; any other host updates from itself
