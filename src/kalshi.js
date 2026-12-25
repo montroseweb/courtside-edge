@@ -68,7 +68,7 @@ const KALSHI = (() => {
   const STAT_SERIES = [
     [/PRA$|PTSREBAST/, 'pra'], [/PTSREB$|PR$/, 'pr'], [/PTSAST$|PA$/, 'pa'], [/REBAST$|RA$/, 'ra'],
     [/PTS$|POINTS$/, 'pts'], [/REB$|REBOUNDS$/, 'reb'], [/AST$|ASSISTS$/, 'ast'], [/3PT$|3PM$|THREES?$|3S$|3PTM$/, 'fg3m'],
-    [/STL$|STEALS$/, 'stl'], [/BLK$|BLOCKS$/, 'blk'], [/DD$|DOUBLEDOUBLE$/, 'dd'], [/TD$|TRIPLEDOUBLE$/, 'td'],
+    [/STL$|STEALS$/, 'stl'], [/BLK$|BLOCKS$/, 'blk'], [/2D$|DD$|DOUBLEDOUBLE$/, 'dd'], [/3D$|TD$|TRIPLEDOUBLE$/, 'td'],
   ];
   function statOf(series, text) {
     const s = series.replace(/^KXNBA/, '');
@@ -150,6 +150,7 @@ const KALSHI = (() => {
     const seg = segOf(series, [m.title, m.yes_sub_title].join(' '));
     let kind = 'other', side = null, stat = null, player = null;
     const th = threshold(m, text);
+    let dd = null;
     const suffix = String(m.ticker).split('-').pop() || '';
     let range = null;
     if (/TEAMTOTAL|TEAMPTS/.test(series)) { kind = 'teamtotal'; side = teamSide(m, g, text); }
@@ -160,7 +161,7 @@ const KALSHI = (() => {
     else if (/SPREAD/.test(series) || /wins by (over|more than)/i.test(text)) { kind = 'spread'; side = teamSide(m, g, text); }
     else if (/TOTAL/.test(series) || (/total points|points scored/i.test(text) && !/:\s*\d/.test(m.yes_sub_title || ''))) { kind = 'total'; }
     else if (/GAME$|WINNER/.test(series) || /winner/i.test(m.title || '')) { kind = 'ml'; side = teamSide(m, g, text); }
-    else { stat = statOf(series, text); if (stat) { player = playerName(m); kind = player ? 'prop' : 'other'; } }
+    else { stat = statOf(series, text); if (stat) { player = playerName(m); kind = player ? 'prop' : 'other'; if (stat === 'dd' || stat === 'td') dd = stat === 'dd' ? { op: '>=', line: 1.5, k: 2 } : { op: '>=', line: 2.5, k: 3 }; } }
     const prev = S.markets.get(m.ticker);
     const yesBid = dollars(m.yes_bid_dollars, m.yes_bid), yesAsk = dollars(m.yes_ask_dollars, m.yes_ask);
     let noBid = dollars(m.no_bid_dollars, m.no_bid), noAsk = dollars(m.no_ask_dollars, m.no_ask);
@@ -168,7 +169,7 @@ const KALSHI = (() => {
     if (noBid == null && yesAsk != null) noBid = 1 - yesAsk;
     const now = Date.now();
     const out = {
-      ticker: m.ticker, event: m.event_ticker || evInfo.ticker, series, gameKey: evInfo.key, kind, seg, side, stat, player, th, range, prot: /PROT$/.test(series),
+      ticker: m.ticker, event: m.event_ticker || evInfo.ticker, series, gameKey: evInfo.key, kind, seg, side, stat, player, th: dd || th, range, prot: /PROT$/.test(series),
       title: m.title || '', sub: m.yes_sub_title || '', rules: m.rules_primary || '',
       yesBid, yesAsk, noBid, noAsk, last: dollars(m.last_price_dollars, m.last_price), prevPrice: dollars(m.previous_price_dollars, m.previous_price),
       vol: U.num(m.volume) ?? U.num(m.volume_fp) ?? 0, oi: U.num(m.open_interest) ?? U.num(m.open_interest_fp) ?? 0,
@@ -346,8 +347,13 @@ const KALSHI = (() => {
     }
   }
 
+  // companion files the cloud job publishes next to the prices (odds history, opening prices, news)
+  async function cloudFile(name) {
+    if (NET.isDemo()) return null;
+    return NET.get('ghraw', `/${SNAP_REPO}/refs/heads/intel/${name}?m=${Math.floor(Date.now() / 60000)}`, { timeout: 20000 });
+  }
   return {
-    discover, tick,
+    discover, tick, cloudFile,
     setGames(list) { S.games.clear(); for (const g of list) S.games.set(g.kkey, g); },
     marketsFor: (key) => [...(S.byGame.get(key)?.values() || [])],
     market: (ticker) => S.markets.get(ticker) || null,

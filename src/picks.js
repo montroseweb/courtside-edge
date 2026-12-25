@@ -437,7 +437,7 @@ const PICKS = (() => {
       const vH = pm.h.venue, vA = pm.a.venue;
       if (vH || vA) sec.pace.push(`Venue pace (scouted box scores): ${g.home.abbr} ${vH ? `${f1(vH.pace)} at home (n=${vH.n})` : 'home split n/a'} vs ${f1(pm.h.seasonPace ?? pm.paceH)} season; ${g.away.abbr} ${vA ? `${f1(vA.pace)} on the road (n=${vA.n})` : 'road split n/a'} vs ${f1(pm.a.seasonPace ?? pm.paceA)} season.`);
       const sf = cx.scoutF || {};
-      if (sf.trans) sec.pace.push(`Transition: ${team.abbr} ${f1(sf.trans.fbFor)} fast-break pts/g vs ${opp.abbr} allowing ${f1(sf.trans.fbAg)} (league ${SCOUT.LG.fb}) → ×${f3(sf.trans.f)}.${sf.paint ? ` Paint: ${opp.abbr} allows ${f1(sf.paint.ag)} paint pts/g (league ${SCOUT.LG.paint}).` : ''}`);
+      if (sf.trans) sec.pace.push(`Transition: ${team.abbr} ${f1(sf.trans.fbFor)} fast-break pts/g vs ${opp.abbr} allowing ${f1(sf.trans.fbAg)} (league ${SCOUT.LG.fb}).${sf.paint ? ` Paint: ${opp.abbr} allows ${f1(sf.paint.ag)} paint pts/g (league ${SCOUT.LG.paint}).` : ''}`);
       if (!sf.have) sec.pace.push('Opponent scouting (last 4 box scores) loading — venue pace and transition factors pending.');
       // ---- ROTATIONAL & USAGE MATH ----
       if (p.data.live) {
@@ -457,16 +457,17 @@ const PICKS = (() => {
       sec.rot.push(`Minutes restriction: ${pl.st?.code === 'MINUTES RESTRICTION' ? 'listed on the game report' : 'none on the game report'}; ESPN team news (48h): ${nw.items?.length ? nw.items.slice(0, 2).map((a) => `"${a.head}"`).join('; ') : 'no minutes, role or availability items'}.`);
       // ---- MATCHUP & DEFENSIVE AUDIT ----
       const d = pl.matchup;
-      if (d) sec.match.push(d.stl36 != null ? `Estimated primary defender ${d.name} (${d.pos || '—'}, ${f1(d.min)} proj min): ${f1(d.stl36)} STL / ${f1(d.blk36)} BLK / ${f1(d.pf36)} PF per 36 (≈${f1(d.stlPct)} steals and ${f1(d.blkPct)} blocks per 100 possessions on the floor, last ${d.n}); disruption z ${U.signed(d.z, 2)} → ×${f3(d.f)} on scoring.` : `Estimated primary defender ${d.name} (${d.pos || '—'}); defensive logs not loaded.`);
+      if (d) sec.match.push(d.stl36 != null ? `Estimated primary defender ${d.name} (${d.pos || '—'}, ${f1(d.min)} proj min): ${f1(d.stl36)} STL / ${f1(d.blk36)} BLK / ${f1(d.pf36)} PF per 36 (≈${f1(d.stlPct)} steals and ${f1(d.blkPct)} blocks per 100 possessions on the floor, last ${d.n}).` : `Estimated primary defender ${d.name} (${d.pos || '—'}); defensive logs not loaded.`);
       sec.match.push(`${opp.abbr} team defense ${f1(cx.oppDrtg)} pts/100 poss${cx.oppDefRank ? ` (#${cx.oppDefRank} in points allowed)` : ''}.`);
       const h2h = pr.games.filter((r) => r.opp === cx.opp).slice(0, 5);
       if (h2h.length) sec.match.push(`vs ${cx.opp} last ${h2h.length}: ${h2h.map((r) => MODEL.statVal(r, st)).join(', ')} ${S}${prj.h2hF && Math.abs(prj.h2hF - 1) > 0.005 ? ` → ×${f3(prj.h2hF)}` : ' (no adjustment)'}.`);
       const spl = pl.splits, key = ['pts', 'reb', 'ast', 'fg3m'].includes(st) ? st : 'pts';
       if (spl?.topD && spl?.botD) sec.match.push(`vs top-10 defenses ${f1(spl.topD[key])} (n=${spl.topD.n}) / bottom-10 ${f1(spl.botD[key])} (n=${spl.botD.n}) ${MODEL.SHORT[key]}; home ${f1(spl.home?.[key])} / away ${f1(spl.away?.[key])}.`);
       const sc = cx.scoutF || {};
-      if (sc.dvp) sec.match.push(`Defense vs ${sc.dvp.G === 'G' ? 'guards' : sc.dvp.G === 'C' ? 'centers' : 'forwards'} (${opp.abbr}, last ${sc.dvp.n}): ${f1(sc.dvp.pts)} pts / ${f1(sc.dvp.reb)} reb / ${f1(sc.dvp.ast)} ast / ${f1(sc.dvp.fg3m)} 3PM allowed per game → PTS ×${f3(Math.sqrt(sc.dvp.f.pts))}, REB ×${f3(Math.sqrt(sc.dvp.f.reb))}, AST ×${f3(Math.sqrt(sc.dvp.f.ast))}.`);
-      if (sc.zone) { const ZN = { rim: 'rim', paint: 'paint', mid: 'mid-range', c3: 'corner 3', ab3: 'above-break 3' }; sec.match.push(`Shot-zone matchup — ${pl.name}'s mix (${sc.zone.nShots >= 15 ? sc.zone.nShots + ' scouted shots' : 'position default'}): ${Object.entries(sc.zone.share).filter(([, v]) => v > 0.04).map(([z, v]) => `${ZN[z]} ${Math.round(v * 100)}%`).join(', ')}; ${opp.abbr} allows ${Object.entries(sc.zone.zd).map(([z, x]) => `${ZN[z]} ${(x.fg * 100).toFixed(1)}%`).join(', ')} (${sc.zone.att} shots) → scoring ×${f3(Math.pow(sc.zone.zoneF, 0.6))}, 3PM ×${f3(sc.zone.threeF)}.`); }
-      if (sc.type) { const TN = { cs: 'catch-and-shoot', od: 'off-dribble (iso / P&R)', drive: 'drives', cut: 'cuts / putbacks', post: 'post-ups' }; sec.match.push(`Shot-type matchup (play-type proxy from play-by-play): ${Object.entries(sc.type.share).filter(([, v]) => v > 0.05).map(([t, v]) => `${TN[t]} ${Math.round(v * 100)}%`).join(', ')}; ${opp.abbr} eFG allowed ${Object.entries(sc.type.td).map(([t, x]) => `${TN[t]} ${(x.efg * 100).toFixed(1)}%`).join(', ')} → ×${f3(Math.sqrt(sc.type.typeF))}.`); }
+      if (sc.have) sec.match.push('Opponent splits below are context. Replayed on 453 games this season they did not improve on the market total, so they do not move the probability.');
+      if (sc.dvp) sec.match.push(`Defense vs ${sc.dvp.G === 'G' ? 'guards' : sc.dvp.G === 'C' ? 'centers' : 'forwards'} (${opp.abbr}, last ${sc.dvp.n}): ${f1(sc.dvp.pts)} pts / ${f1(sc.dvp.reb)} reb / ${f1(sc.dvp.ast)} ast / ${f1(sc.dvp.fg3m)} 3PM allowed per game.`);
+      if (sc.zone) { const ZN = { rim: 'rim', paint: 'paint', mid: 'mid-range', c3: 'corner 3', ab3: 'above-break 3' }; sec.match.push(`Shot-zone matchup — ${pl.name}'s mix (${sc.zone.nShots >= 15 ? sc.zone.nShots + ' scouted shots' : 'position default'}): ${Object.entries(sc.zone.share).filter(([, v]) => v > 0.04).map(([z, v]) => `${ZN[z]} ${Math.round(v * 100)}%`).join(', ')}; ${opp.abbr} allows ${Object.entries(sc.zone.zd).map(([z, x]) => `${ZN[z]} ${(x.fg * 100).toFixed(1)}%`).join(', ')} (${sc.zone.att} shots).`); }
+      if (sc.type) { const TN = { cs: 'catch-and-shoot', od: 'off-dribble (iso / P&R)', drive: 'drives', cut: 'cuts / putbacks', post: 'post-ups' }; sec.match.push(`Shot-type matchup (play-type proxy from play-by-play): ${Object.entries(sc.type.share).filter(([, v]) => v > 0.05).map(([t, v]) => `${TN[t]} ${Math.round(v * 100)}%`).join(', ')}; ${opp.abbr} eFG allowed ${Object.entries(sc.type.td).map(([t, x]) => `${TN[t]} ${(x.efg * 100).toFixed(1)}%`).join(', ')}.`); }
       if (!sc.have) sec.match.push('Opponent scouting (defense vs position, shot-zone and shot-type defense) loading from the last 4 box scores.');
     } else {
       // ---- game lines ----
@@ -526,15 +527,15 @@ const PICKS = (() => {
       const pl = rec ? ((md.espnId && rec.players.get(md.espnId)) || [...rec.players.values()].find((x) => U.nameScore(x.name, md.player) >= 0.8)) : null;
       const lb = !ls.pre ? liveBoxFor(g, rec, pl?.espnId || md.espnId, pl?.name || md.player) : null;
       const S = MODEL.SHORT[md.stat] || md.stat, k = th?.k;
-      const cur = lb ? (MODEL.COMBO[md.stat] || [md.stat]).reduce((a, s) => a + (lb[s] || 0), 0) : null;
+      const DD = md.stat === 'dd' || md.stat === 'td', cur = lb ? MODEL.statVal(lb, md.stat) : null;
       const nm = md.player || 'Player';
-      if (lb && k != null && cur >= k) { dec = 1; note = `${nm} has ${cur} ${S} — cleared ${k}+`; }
-      else if (ls.post) { if (lb || STATE.box.get(g.id)) { dec = 0; note = `${nm} finished with ${cur ?? 0} ${S} (needed ${k})`; } else note = 'Waiting for the final box score'; }
+      if (lb && k != null && cur >= k) { dec = 1; note = DD ? `${nm} has the ${MODEL.LABEL[md.stat]}` : `${nm} has ${cur} ${S} — cleared ${k}+`; }
+      else if (ls.post) { if (lb || STATE.box.get(g.id)) { dec = 0; note = DD ? `${nm} finished with ${lb?.pts ?? 0} pts, ${lb?.reb ?? 0} reb, ${lb?.ast ?? 0} ast` : `${nm} finished with ${cur ?? 0} ${S} (needed ${k})`; } else note = 'Waiting for the final box score'; }
       else if (pl?.proj && k != null) {
         const fp = lb ? MODEL.propLiveProb(pl.proj, md.stat, th, lb, ls) : ls.pre ? MODEL.propPregameProb(pl.proj, md.stat, th) : null;
         if (fp) {
           pY = (lb ? fp.p : INTEL.calP(md.stat, fp.p, pl.ctx?.season)) * (lb ? 1 : (INTEL.PLAY_P[pl.st?.code] ?? 1));
-          note = lb ? `${nm} ${cur}/${k} ${S} — needs ${k - cur} more in ~${Math.max(0, fp.r).toFixed(0)} min${fp.notes?.length ? ' · ' + fp.notes.join(', ') : ''}` : `${nm} projects ${fp.mu != null ? fp.mu.toFixed(1) : '—'} ${S} (needs ${k})${pl.st?.code && pl.st.code !== 'ACTIVE' ? ' · ' + pl.st.code : ''}`;
+          note = DD ? (lb ? `${nm} ${lb.pts} pts, ${lb.reb} reb, ${lb.ast} ast` : `${nm} projects ${['pts', 'reb', 'ast'].map((q) => pl.proj.proj[q].mu.toFixed(1) + ' ' + MODEL.SHORT[q]).join(', ')}`) : lb ? `${nm} ${cur}/${k} ${S} — needs ${k - cur} more in ~${Math.max(0, fp.r).toFixed(0)} min${fp.notes?.length ? ' · ' + fp.notes.join(', ') : ''}` : `${nm} projects ${fp.mu != null ? fp.mu.toFixed(1) : '—'} ${S} (needs ${k})${pl.st?.code && pl.st.code !== 'ACTIVE' ? ' · ' + pl.st.code : ''}`;
         } else note = 'Waiting for the live box score';
       } else note = pl ? 'Loading game logs' : 'Loading player data';
     } else {

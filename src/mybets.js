@@ -210,7 +210,7 @@ const MYB = (() => {
   let anCache = null, anAt = 0, anSig = '', saMore = false;
   // the leg's line as shown to the bettor (spreads from the backed team's side), or null if it has none
   function legLine(L) {
-    const th = L.m?.th; if (!th || !PICKS.ADJ.has(L.m.kind) || th.op === '<') return null;
+    const th = L.m?.th; if (!th || !PICKS.ADJ.has(L.m.kind) || th.op === '<' || L.m.stat === 'dd' || L.m.stat === 'td') return null;
     const line = L.m.kind === 'prop' ? th.k - 0.5 : th.line;
     if (L.m.kind !== 'spread') return String(line);
     return (L.yes ? '−' : '+') + line;
@@ -444,13 +444,13 @@ const MYB = (() => {
 
   // ---------- My Bets view ----------
   function show(on) {
-    view = on ? 'bets' : 'games';
-    $('#games').hidden = on; $('#betsView').hidden = !on; $('#bestBox').hidden = on;
-    UI.renderDates();
-    if (on) { load(); render(true); }
+    VIEWS.show(on ? 'bets' : 'games');
   }
+  function setView(on) { view = on ? 'bets' : 'games'; if (on) { load(); render(true); } }
+  /** open positions in short form (Buddy reads these) */
+  function summary() { load(); return bets.filter((b) => !b.done).map((b) => { const e = evalBet(b); return { t: b.type === 'parlay' ? `${b.legs.length}-leg parlay` : `${b.legs[0].who} ${b.legs[0].sel}`, p: e.p, paid: b.paid, sell: e.sell?.why || null }; }); }
   function renderDatesBadge() {
-    const c = $('#dates [data-k="bets"]'); if (!c) return;
+    const c = $('#dock [data-t="bets"]'); if (!c) return;
     load();
     const open = bets.filter((b) => !b.done).length;
     const n = c.querySelector('.cnt'); if (n) n.textContent = open ? open : '';
@@ -616,7 +616,7 @@ const MYB = (() => {
 
   return {
     init, tick, show, render, openAdd, legFrom, has, hasPx, watch, dateKeys, evalBet, renderCustom,
-    view: () => view, modal: () => !!pop || sheetOpen,
+    view: () => view, setView, summary, toast, modal: () => !!pop || sheetOpen,
     _state: () => ({ bets, slip }), _reset: () => { mode = null; },
   };
 })();

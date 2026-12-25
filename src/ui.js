@@ -146,8 +146,7 @@ const UI = (() => {
 
   // ---------- date bar ----------
   function renderDates() {
-    const bv = MYB.view() === 'bets';
-    $('#dates').innerHTML = `<button class="chip mb${bv ? ' on' : ''}" data-k="bets"><i></i>My Bets<b class="cnt"></b></button>` + STATE.dates.map((k) => `<button class="chip${!bv && k === STATE.dateKey ? ' on' : ''}" data-k="${k}">${U.dayLabel(k, STATE.todayKey)}</button>`).join('');
+    $('#dates').innerHTML = STATE.dates.map((k) => `<button class="chip${k === STATE.dateKey ? ' on' : ''}" data-k="${k}">${U.dayLabel(k, STATE.todayKey)}</button>`).join('');
   }
 
   // ---------- feed LEDs ----------
@@ -313,13 +312,15 @@ const UI = (() => {
         <section class="fhero">
           <div class="courtbox big"><canvas class="court"></canvas></div>
           <div class="lcd big">
-            <div class="tm away">${logoImg(g.away)}<div><b>${U.esc(g.away.name)}</b><small class="rec">${U.esc(g.away.record)}</small></div></div>
+            <div class="tm away">${logoImg(g.away)}<div><b>${U.esc(g.away.abbr)}</b><small class="rec">${U.esc(g.away.record)}</small></div></div>
             <div class="mid"><span class="sc sa"></span><span class="clk"><b></b><small></small></span><span class="sc sh"></span></div>
-            <div class="tm home"><div><b>${U.esc(g.home.name)}</b><small class="rec">${U.esc(g.home.record)}</small></div>${logoImg(g.home)}</div>
+            <div class="tm home"><div><b>${U.esc(g.home.abbr)}</b><small class="rec">${U.esc(g.home.record)}</small></div>${logoImg(g.home)}</div>
           </div>
           ${wpBarHTML()}
           <div class="qtab" id="fQtab"></div>
-          <div class="wpt" id="fWpt"></div>
+          <div class="wpt" id="fOdds"></div>
+          <div id="fRadar"></div>
+          <details class="pane fold" id="fBoxBox" open hidden><summary><h3><span class="ico i-board"></span>Live Box Score</h3></summary><div id="fBoxS"></div></details>
           <div class="probs" id="fProbs"></div>
           <div class="lineq" id="fLines"></div>
         </section>
@@ -458,7 +459,7 @@ const UI = (() => {
     const tn = (side) => g[side].full || g[side].name;
     const other = (side) => (side === 'home' ? 'away' : 'home');
     switch (p.kind) {
-      case 'prop': { const L = MODEL.LABEL[m.stat] || m.stat; return [m.player || p.data.player.name, `Over ${(m.th.k - 0.5).toFixed(1)} ${L.replace(/^./, (c) => c.toUpperCase())} (${m.th.k}+)`]; }
+      case 'prop': { const L = MODEL.LABEL[m.stat] || m.stat; if (m.stat === 'dd' || m.stat === 'td') return [m.player || p.data.player.name, L.replace(/^./, (c) => c.toUpperCase())]; return [m.player || p.data.player.name, `Over ${(m.th.k - 0.5).toFixed(1)} ${L.replace(/^./, (c) => c.toUpperCase())} (${m.th.k}+)`]; }
       case 'ml': if (m.side === 'tie') return [`${g.away.abbr} @ ${g.home.abbr}`, p.yes ? `${SEGL[m.seg]} Tie` : `No ${SEGL[m.seg]} Tie`]; return [tn(p.yes ? m.side : other(m.side)), `Moneyline${seg}`];
       case 'spread': return p.yes ? [tn(m.side), `−${m.th.line} Spread${seg}`] : [tn(other(m.side)), `+${m.th.line} Spread${seg}`];
       case 'total': return [`${g.away.abbr} @ ${g.home.abbr}`, `${p.yes ? 'Over' : 'Under'} ${m.th.line} Total Points${seg}`];
@@ -522,7 +523,7 @@ const UI = (() => {
   // ---------- adjustable lines (props, spreads, totals, team totals) ----------
   const LSEL = new Map();   // pick id → line chosen by the user
   const PXL = new Map();    // `${parlay id}|${leg id}` → line chosen for that leg
-  const adjustable = (p) => !!p?.m?.th && PICKS.ADJ.has(p.m.kind) && !p.book && p.m.th.op !== '<';
+  const adjustable = (p) => !!p?.m?.th && PICKS.ADJ.has(p.m.kind) && !p.book && p.m.th.op !== '<' && p.m.stat !== 'dd' && p.m.stat !== 'td';
   // spreads read from the backed team's side: YES on "X wins by L+" is X −L, NO is the other team +L
   const dispOf = (p, line) => (p.m.kind === 'spread' && p.yes ? -line : line);
   const fmtLine = (p, line) => { const v = dispOf(p, line); return p.m.kind === 'spread' ? (v > 0 ? '+' : '−') + Math.abs(v) : String(v); };
@@ -638,30 +639,6 @@ const UI = (() => {
   }
 
   // ---------- win-probability timeline (model vs Kalshi) ----------
-  function wpTimelineHTML(g) {
-    const H = g.wpHist || [];
-    if (g.state === 'pre' || H.length < 2) return '';
-    const W = 340, Ht = 86, L = 2, R0 = 2, T = 6, B = 14;
-    const end = Math.max(48, H[H.length - 1].el);
-    const x = (el) => L + (el / end) * (W - L - R0), y = (p) => T + (1 - p) * (Ht - T - B);
-    const [ca, ch] = U.pairColors(g.away, g.home);
-    const pts = H.map((d) => `${x(d.el).toFixed(1)},${y(d.wp).toFixed(1)}`).join(' ');
-    const k = H.filter((d) => d.kp != null).map((d) => `${x(d.el).toFixed(1)},${y(d.kp).toFixed(1)}`).join(' ');
-    const mid = y(0.5), last = H[H.length - 1];
-    let s = `<svg viewBox="0 0 ${W} ${Ht}" class="wpsvg" role="img" aria-label="Win probability timeline"><defs>
-      <clipPath id="wpTop"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="wpBot"><rect x="0" y="${mid}" width="${W}" height="${Ht}"/></clipPath>
-      <linearGradient id="wpH" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#${ch}" stop-opacity=".75"/><stop offset="1" stop-color="#${ch}" stop-opacity=".1"/></linearGradient>
-      <linearGradient id="wpA" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#${ca}" stop-opacity=".1"/><stop offset="1" stop-color="#${ca}" stop-opacity=".75"/></linearGradient></defs>`;
-    for (let q = 12; q < end; q += q < 48 ? 12 : 5) s += `<line x1="${x(q)}" x2="${x(q)}" y1="${T}" y2="${Ht - B}" class="wpq"/>`;
-    s += `<polygon points="${x(H[0].el)},${mid} ${pts} ${x(last.el)},${mid}" fill="url(#wpH)" clip-path="url(#wpTop)"/><polygon points="${x(H[0].el)},${mid} ${pts} ${x(last.el)},${mid}" fill="url(#wpA)" clip-path="url(#wpBot)"/>`;
-    s += `<line x1="${L}" x2="${W - R0}" y1="${mid}" y2="${mid}" class="wpm"/>`;
-    if (k) s += `<polyline points="${k}" class="wpk"/>`;
-    s += `<polyline points="${pts}" class="wpl"/><circle cx="${x(last.el)}" cy="${y(last.wp)}" r="3.2" class="wpd"/>`;
-    ['Q1', 'Q2', 'Q3', 'Q4'].forEach((q, i) => (s += `<text x="${x(i * 12 + 6)}" y="${Ht - 3}" text-anchor="middle" class="wpx">${q}</text>`));
-    s += `<text x="${W - 4}" y="${T + 9}" text-anchor="end" class="wpx">${U.esc(g.home.abbr)} ${Math.round(last.wp * 100)}%</text><text x="${W - 4}" y="${Ht - B - 3}" text-anchor="end" class="wpx">${U.esc(g.away.abbr)} ${Math.round((1 - last.wp) * 100)}%</text></svg>`;
-    return `<div class="wpt-h"><span>Win probability</span><span class="wleg"><i class="lm"></i>model<i class="lk"></i>Kalshi</span></div>${s}`;
-  }
-
   // ---------- 2K-style avatar: headshot (props) or team plate (lines), rating chip ----------
   function avatarHTML(p, g) {
     const tierC = { HOF: 'hof', GOLD: 'gold', SILVER: 'silver', BRONZE: 'bronze' }[p.tier] || 'none';
@@ -712,7 +689,7 @@ const UI = (() => {
     if (s.bookSpread != null) parts.push(`<span><label>${U.esc(s.book || 'Book')}</label>${s.bookSpread >= 0 ? g.home.abbr : g.away.abbr} −${Math.abs(s.bookSpread).toFixed(1)} · ${s.bookTotal ?? '—'}</span>`);
     if (s.kalshiSpread != null || s.kalshiTotal != null) parts.push(`<span><label>Kalshi implied</label>${s.kalshiSpread != null ? (s.kalshiSpread >= 0 ? g.home.abbr : g.away.abbr) + ' −' + Math.abs(s.kalshiSpread).toFixed(1) : '—'} · ${s.kalshiTotal != null ? s.kalshiTotal.toFixed(1) : '—'}</span>`);
     parts.push(`<span><label>Consensus</label>${pre.spread >= 0 ? g.home.abbr : g.away.abbr} −${Math.abs(pre.spread).toFixed(1)} · ${pre.total.toFixed(1)}</span>`);
-    if (g.state === 'in') parts.push(`<span><label>Live model</label>proj ${(g.ls.margin + g.sEff * g.ls.tau) >= 0 ? g.home.abbr : g.away.abbr} by ${Math.abs(g.ls.margin + g.sEff * g.ls.tau).toFixed(1)} · ${MODEL.totalDist(g.ls, g.tEff, g).mu.toFixed(1)}</span>`);
+    if (g.state === 'in') parts.push(`<span><label>Live model</label>proj ${MODEL.marginDist(g.ls, g.sEff).mu >= 0 ? g.home.abbr : g.away.abbr} by ${Math.abs(MODEL.marginDist(g.ls, g.sEff).mu).toFixed(1)} · ${MODEL.totalDist(g.ls, g.tEff, g).mu.toFixed(1)}</span>`);
     return parts.join('');
   }
 
@@ -778,7 +755,7 @@ const UI = (() => {
     $('.lcd .clk b', el).textContent = s.main; $('.lcd .clk small', el).textContent = s.sub;
     updateWP($('.fhero', el), g);
     const qh = qtabHTML(g), qe = $('#fQtab'); if (qe._h !== qh) { qe.innerHTML = qh; qe._h = qh; }
-    const wh = wpTimelineHTML(g), we = $('#fWpt'); if (we._h !== wh) { we.innerHTML = wh; we._h = wh; }
+    VIEWS.finder(g, force);
     $('#fProbs').innerHTML = probsHTML(g);
     $('#fLines').innerHTML = linesHTML(g);
     renderBuyNow(g);
@@ -838,7 +815,7 @@ const UI = (() => {
 
   function init() {
     for (const ev of ['pointerdown', 'touchstart', 'wheel']) document.addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true, capture: true });
-    $('#dates').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; if (b.dataset.k === 'bets') return MYB.show(true); if (MYB.view() === 'bets') MYB.show(false); APP.setDate(b.dataset.k); };
+    $('#dates').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; APP.setDate(b.dataset.k); VIEWS.render(true); };
     $('#best').onclick = (e) => { const a = e.target.closest('.addb'); if (a) return rowAdd(a); const r = e.target.closest('[data-pick]'); if (r) goPick(r.dataset.game, r.dataset.pick); };
     $('#best').onkeydown = (e) => { if (e.key === 'Enter') { const r = e.target.closest('[data-pick]'); if (r) goPick(r.dataset.game, r.dataset.pick); } };
     $('#games').onclick = (e) => { const c = e.target.closest('.gcard'); if (c) location.hash = 'game-' + c.dataset.id; };
@@ -850,10 +827,10 @@ const UI = (() => {
     $('#demoBtn').onclick = () => { $('#settings').hidden = true; APP.startDemo(); };
     $('#liveBtn').onclick = () => { $('#settings').hidden = true; APP.startLive(); };
     // Clear cache keeps My Bets and the parlay builder
-    $('#clearBtn').onclick = () => { try { Object.keys(localStorage).filter((k) => k.startsWith('ce:') && !/^ce:(bets|slip)(:demo)?$/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch { } $('#settings').hidden = true; APP.restart(); };
+    $('#clearBtn').onclick = () => { try { Object.keys(localStorage).filter((k) => k.startsWith('ce:') && !/^ce:(bets|slip|favs|vlog|chat|radar|radarPush)(:demo)?$/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch { } $('#settings').hidden = true; APP.restart(); };
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && finder) { clearHash(); closeFinder(); } });
     NET.onChange(() => { clearTimeout(init._t); init._t = setTimeout(renderFeeds, 200); });
   }
 
-  return { init, renderGames, updateCard, renderDates, renderFeeds, renderTicker, openFinder, closeFinder, updateFinder, scoreFx, banner, finderId: () => finder?.id || null, heading, avatarHTML, statRow, parlaysFor, renderBest, sideTxt: (p, g) => sideTxt(p, g), F };
+  return { init, renderGames, updateCard, renderDates, renderFeeds, renderTicker, openFinder, closeFinder, updateFinder, scoreFx, banner, finderId: () => finder?.id || null, heading, avatarHTML, logoImg, statRow, parlaysFor, renderBest, sideTxt: (p, g) => sideTxt(p, g), F };
 })();

@@ -76,6 +76,7 @@ const SCOUT = (() => {
         }
       }
     }
+    try { g.rota = ROTA.fromSummary(j, teamId); } catch (e) { g.rota = null; console.warn('rotation', e); }
     // shot-zone / shot-type defense (opponent shots) and own players' shot profiles
     for (const p of j.plays || []) {
       if (!p.shootingPlay) continue;
@@ -103,6 +104,7 @@ const SCOUT = (() => {
       for (const t in g.allowedT) { const a = A.allowedT[t] || (A.allowedT[t] = [0, 0, 0]); for (let i = 0; i < 3; i++) a[i] += g.allowedT[t][i]; }
       for (const id in g.own) { const o = A.own[id] || (A.own[id] = { z: {}, t: {}, n: 0 }); o.n += g.own[id].n; for (const z in g.own[id].z) o.z[z] = (o.z[z] || 0) + g.own[id].z[z]; for (const t in g.own[id].t) o.t[t] = (o.t[t] || 0) + g.own[id].t[t]; }
     }
+    A.rota = ROTA.profile(games.map((g) => g.rota));
     const mean = (a) => (a.length ? U.mean(a) : null);
     A.paceHome = mean(A.home); A.paceRoad = mean(A.road); A.pace = mean([...A.home, ...A.road]);
     for (const k of ['fbFor', 'fbAg', 'paintFor', 'paintAg', 'ptsAg']) A[k] = mean(A[k]);
@@ -114,7 +116,7 @@ const SCOUT = (() => {
   function lgType(t) { let p = 0, a = 0; for (const s of MEM.values()) { const x = s.agg.allowedT[t]; if (x) { p += x[2] / 2; a += x[1]; } } return (LG.typeEFG[t] * 60 + p) / (60 + a); }
 
   async function load(teamId, lastFive) {
-    const key = 'scout3:' + teamId;
+    const key = 'scout5:' + teamId;
     if (MEM.has(teamId) && Date.now() - MEM.get(teamId).at < 6 * 3600e3) return MEM.get(teamId);
     const c = !NET.isDemo() && U.store.get(key);
     if (c && Date.now() - c.at < 6 * 3600e3) { MEM.set(teamId, c); return c; }
@@ -194,5 +196,5 @@ const SCOUT = (() => {
   // venue-specific possessions for the possession model
   function venuePace(teamId, home) { const a = MEM.get(teamId)?.agg; if (!a) return null; const v = home ? a.paceHome : a.paceRoad; const n = home ? a.home.length : a.road.length; return v != null ? { pace: v, n, all: a.pace } : null; }
   const get = (teamId) => MEM.get(teamId)?.agg || null;
-  return { load, factors, venuePace, get, classify, parseGame, aggregate, LG };
+  return { load, factors, venuePace, get, classify, parseGame, aggregate, LG, MEM };
 })();

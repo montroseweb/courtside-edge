@@ -111,14 +111,15 @@ const INTEL = (() => {
     }
     tasks.push(standings());
     tasks.push(teamPace(g.home.id), teamPace(g.away.id));
-    if (opts.focus) tasks.push(news(rec, g));
+    if (opts.focus || opts.deep) tasks.push(news(rec, g));
     if (!rec.rosters.home.length) tasks.push(roster(g.home.id).then((r) => (rec.rosters.home = r)));
     if (!rec.rosters.away.length) tasks.push(roster(g.away.id).then((r) => (rec.rosters.away = r)));
     await Promise.all(tasks);
-    if (opts.focus && rec.summary && !rec.scoutP) {
+    if ((opts.focus || opts.deep) && rec.summary && !rec.scoutP) {
       rec.scoutP = Promise.all(['home', 'away'].map((side) => SCOUT.load(g[side].id, rec.summary.lastFive?.[g[side].id]).catch(() => null)))
         .then((r) => { rec.scout = r; if (rec.players.size) project(g, rec); });
     }
+    if (rec.scoutP && opts.props && !rec.players.size) await rec.scoutP; // the scouted rotation decides which players to load
     if (opts.props && !rec.loading) {
       rec.loading = true;
       try { await loadPlayers(g, rec); } finally { rec.loading = false; }
@@ -165,7 +166,8 @@ const INTEL = (() => {
   const reportLoaded = (rec) => !!rec?.summary && rec.summary.injuries != null;
   function injuriesFor(rec, g, side) {
     const list = rec?.summary?.injuries?.[g[side].id] || [];
-    return list.map((x) => ({ ...x, code: normStatus(x.status, x.detail) }));
+    // ESPN's status field lags ("Out" while the note already says "probable for Friday"): the newest dated note wins
+    return list.map((x) => { const n = CLOUD.injury(x.name), use = n && n.at > g.date - 48 * 3600e3; return { ...x, code: (use && n.code && n.code !== 'ACTIVE' ? n.code : null) || normStatus(x.status, x.detail), note: n?.c || '' }; });
   }
   function statusFor(rec, g, side, espnId, name) {
     const box = STATE.box.get(g.id);
@@ -203,7 +205,7 @@ const INTEL = (() => {
     const road7 = l5.filter((e) => dd(e.date) <= 6 && e.atVs === '@').length + (side === 'away' ? 1 : 0);
     const tz = Math.abs((venue?.tz ?? -5) - (lastVenue?.tz ?? -5));
     const add = (t, minF, effF, pts) => { out.minF *= minF; out.effF *= effF; out.marginPts += pts; out.flags.push(t); };
-    if (since === 1) add('2nd night of a back-to-back (minutes ×0.965, shooting eff ×0.980, −1.5 pts margin)', 0.965, 0.98, -1.5);
+    if (since === 1) add('2nd night of a back-to-back (−1.5 pts margin; players who suit up keep their normal minutes and rates, measured on 2026-27 games)', 1, 1, -1.5);
     if (in4 >= 3) add(`${in4 === 3 ? "3rd" : in4 + "th"} game in 4 nights (minutes ×0.985, eff ×0.990, −0.8 pts)`, 0.985, 0.99, -0.8);
     if (road7 >= 5) add(`${road7}th road game in 7 nights (eff ×0.990, −0.6 pts)`, 1, 0.99, -0.6);
     if (tz >= 2 && since <= 1) add(`${tz} time zones crossed in ≤24h (eff ×${tz >= 3 ? '0.985' : '0.990'}, −0.5 pts)`, 1, tz >= 3 ? 0.985 : 0.99, -0.5);
@@ -224,20 +226,24 @@ const INTEL = (() => {
     // if no tradable props yet, project each team's leaders so the screen still shows fair lines
     if (want.size < 4) {
       for (const side of ['home', 'away']) {
+        // night before / no props listed yet: the coach's real rotation (last games), then the season leaders
+        for (const r of (SCOUT.get(g[side].id)?.rota?.list || []).filter((x) => x.min >= 17 && x.n >= 2).slice(0, 9)) { const q = (rec.rosters[side] || []).find((p) => p.espnId === r.id); if (q) want.set(r.id, { ...q, side }); }
         const L = rec.summary?.leaders?.[g[side].id] || {};
-        for (const cat of ['points', 'rebounds', 'assists']) for (const l of (L[cat] || []).slice(0, 2)) {
+        for (const cat of ['points', 'rebounds', 'assists']) for (const l of (L[cat] || L[cat + 'PerGame'] || []).slice(0, 2)) {
           const r = (rec.rosters[side] || []).find((p) => p.espnId === l.espnId) || { espnId: l.espnId, name: l.name, pos: '' };
           if (r.espnId) want.set(r.espnId, { ...r, side });
         }
       }
     }
+    // players the user saved (Favorites) always load, prop market or not
+    for (const id of FAVS.pinned()) for (const side of ['home', 'away']) { const q = (rec.rosters[side] || []).find((p) => p.espnId === id); if (q && !want.has(id)) want.set(id, { ...q, side }); }
     const outs = { home: injuriesFor(rec, g, 'home').filter((x) => /OUT|DOUBTFUL/.test(x.code)), away: injuriesFor(rec, g, 'away').filter((x) => /OUT|DOUBTFUL/.test(x.code)) };
     // logs for prop players
     const ids = [...want.keys()].filter((id) => !rec.players.has(id) || Date.now() - rec.players.get(id).at > 3 * 3600e3);
     for (let i = 0; i < ids.length; i += 4) await Promise.all(ids.slice(i, i + 4).map(async (id) => { rec.players.set(id, { ...want.get(id), logs: await playerLogs(id, season), at: Date.now() }); }));
     // logs for OUT players (with/without splits) — up to 4 per team
     rec.outLogs = rec.outLogs || new Map();
-    for (const side of ['home', 'away']) for (const o of outs[side].slice(0, 4)) {
+    for (const side of ['home', 'away']) for (const o of outs[side].slice(0, 6)) {
       if (o.espnId && !rec.outLogs.has(o.espnId)) rec.outLogs.set(o.espnId, { ...o, side, logs: await playerLogs(o.espnId, season) });
     }
     project(g, rec);
@@ -334,7 +340,11 @@ const INTEL = (() => {
       const st = statusFor(rec, g, side, id, p.name);
       const scoutF = SCOUT.factors(p, team.id, opp.id);
       const nws = newsFlags(rec, g, side, id, p.name);
-      const ctx = { drift, scoutF, news: nws, defenderF: p.ctx?.defenderF ?? 1, defenderZ: p.ctx?.defenderZ, season, opp: opp.code, home: side === 'home', teamCode: team.code, impliedPts, teamAvgPts: avg, spreadTeam, paceF, defF, marketF, poss: pm.poss, teamPace: teamPaceV, oppDrtg: oppM.drtg, oppDefRank: oppM.defRank, lgRtg: pm.lgRtg, fat: rec.fat[side], outMates: outs[side].filter((o) => o.espnId !== id), status: st.code };
+      // tonight's confirmed starters (ESPN box score, posted shortly before tip-off)
+      const five = (rec.summary?.box || []).filter((b) => b.starter && String(b.teamId) === String(team.id));
+      const lineup = five.length === 5 ? (five.some((b) => b.espnId === id) ? 'start' : 'bench') : null;
+      const l5 = (rec.summary?.lastFive?.[team.id] || []).filter((e) => e.date && e.date < g.date - 3 * 3600e3).sort((a, b) => b.date - a.date);
+      const ctx = { gameDate: g.date, teamRest: l5[0] ? (g.date - l5[0].date) / 864e5 : null, grp: posGroup(p.pos), lineup, big: TV.isBig(g) ? TV.ids : null, drift, scoutF, news: nws, defenderF: p.ctx?.defenderF ?? 1, defenderZ: p.ctx?.defenderZ, season, opp: opp.code, home: side === 'home', teamCode: team.code, impliedPts, teamAvgPts: avg, spreadTeam, paceF, defF, marketF, poss: pm.poss, teamPace: teamPaceV, oppDrtg: oppM.drtg, oppDefRank: oppM.defRank, lgRtg: pm.lgRtg, fat: rec.fat[side], outMates: outs[side].filter((o) => o.espnId !== id).map((o) => ({ ...o, grp: posGroup(o.pos) })), status: st.code };
       p.ctx = ctx;
       p.st = st;
       p.status = st.code === 'ACTIVE' ? '' : st.code;
@@ -384,5 +394,5 @@ const INTEL = (() => {
     };
   }
 
-  return { leagueDrift, selfCal, calP, calMaps: () => calC.maps, calInfo: () => ({ ...calC }), newsFlags, ensure, get, project, injuriesFor, statusFor, reportSummary, reportLoaded, fatigue, possModel, teamMetrics, PLAY_P, matchPlayer, teamAvgPts, posGroup };
+  return { playerLogs, leagueDrift, selfCal, calP, calMaps: () => calC.maps, calInfo: () => ({ ...calC }), newsFlags, ensure, get, project, injuriesFor, statusFor, reportSummary, reportLoaded, fatigue, possModel, teamMetrics, PLAY_P, matchPlayer, teamAvgPts, posGroup };
 })();

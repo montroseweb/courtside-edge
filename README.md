@@ -31,6 +31,16 @@ Open `https://raw.githack.com/montroseweb/courtside-edge/main/dist/index.html` i
 Share → Add to Home Screen. The app runs full-screen, launches from cache, and picks up new
 versions automatically (network-first service worker).
 
+## Visionary, Favorites, Buddy, live radar
+
+The operating brief is [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md); the app is built to it.
+
+- **Visionary** has three views. *Parlays* ranks 3–5 leg tickets by real chance against the live price, with filters for price (risk), size, same or mixed games, and order. *Single picks* lists every pick by true edge. *Game reads* shows what shapes each game.
+- **Favorites** re-checks saved picks before every game.
+- **Buddy** is a chat that answers from the app's own analysis and the collected headlines. No AI service is called.
+- **Comeback Radar**, the live box score and the odds chart run during games.
+- `cloud-intel` and `kalshi-snapshot` (GitHub Actions) collect news, injuries and prices around the clock. `price-history` collects settled props with their pre-game prices so the model can be graded against the market.
+
 ## My Bets and the parlay builder
 
 - Tap the green **+** on any Main Pick or Optimal Parlay, type the price you paid (cents), then

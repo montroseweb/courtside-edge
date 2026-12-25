@@ -79,6 +79,8 @@ const ESPN = (() => {
         home, away,
         venue: { name: c.venue?.fullName || home.meta?.arena || '', city: c.venue?.address?.city || '', state: c.venue?.address?.state || '' },
         broadcast: (c.broadcasts || []).flatMap((b) => b.names || []).join(' · '),
+        nat: (c.broadcasts || []).filter((b) => b.market === 'national').flatMap((b) => b.names || []),
+        note: (c.notes || []).map((n) => n.headline).filter(Boolean).join(' · '),
         odds: parseOdds((c.odds || [])[0], home, away),
         espnWP: prob && isFinite(+prob.homeWinPercentage) ? +prob.homeWinPercentage : null,
         lastPlay: lp ? { text: lp.text || '', teamId: String(lp.team?.id || ''), value: +lp.scoreValue || 0, id: String(lp.id || '') } : null,
@@ -117,8 +119,8 @@ const ESPN = (() => {
           const s = a.stats || [];
           const g = (k) => (ix[k] >= 0 ? s[ix[k]] : null);
           const [f3m, f3a] = made(g('fg3'));
-          const [, fga] = made(g('fg')), [, fta] = made(g('ft'));
-          players.push({ fga, fta,
+          const [fgm, fga] = made(g('fg')), [ftm, fta] = made(g('ft'));
+          players.push({ fgm, fga, ftm, fta,
             espnId: String(a.athlete?.id || ''), name: a.athlete?.displayName || '', short: a.athlete?.shortName || '',
             pos: a.athlete?.position?.abbreviation || '', jersey: a.athlete?.jersey || '', teamId,
             starter: !!a.starter, active: a.active !== false, dnp: !!a.didNotPlay || !s.length,
@@ -276,6 +278,7 @@ const ESPN = (() => {
   }
 
   return {
+    parseBox,
     news: (teamId) => NET.get('espn', `${P}/news?team=${teamId}&limit=30`).then((j) => (j?.articles || []).map((a) => ({ head: a.headline || '', desc: a.description || '', at: Date.parse(a.published || a.lastModified) || 0, ids: (a.categories || []).filter((c) => c.type === 'athlete' && (c.athleteId || c.athlete?.id)).map((c) => String(c.athleteId || c.athlete?.id)) }))),
     teamStats: (teamId) => NET.get('espn', `${P}/teams/${teamId}/statistics`).then(parseTeamStats),
     scoreboard: (key) => NET.get('espn', `${P}/scoreboard?dates=${key}&limit=50`, { fresh: true, timeout: 6000 }).then(parseScoreboard),

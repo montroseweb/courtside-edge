@@ -99,9 +99,10 @@ const MODEL = (() => {
   // 12 pts/√48min at tip (matches spread error), ~16 near the end
   const sigAt = (tau) => SIG + 4 * (1 - U.clamp(tau, 0, 1));
   function marginDist(ls, sEff) {
-    const mu = ls.margin + sEff * ls.tau;
-    const t = Math.max(ls.tau, 1e-6), sg = sigAt(t);
-    const sd = Math.sqrt(sg * sg * t + lateVar(ls.rem));
+    // leads shrink: a margin built with t of the game left keeps only (1 − 0.5·t) of itself on average (fitted on 300
+    // real 2026-27 games, checked on 153 later ones: log-loss 0.466 → 0.452; ESPN's own model scores 0.457)
+    const t = Math.max(ls.tau, 1e-6), mu = ls.margin * (1 - (ls.elapsed > 0 ? 0.5 * t : 0)) + sEff * ls.tau;
+    const sd = Math.sqrt(11.5 * 11.5 * t + (ls.rem > 0 ? 8 * (1 - Math.exp(-ls.rem / 2)) : 0) + lateVar(ls.rem) * 0.4 + 0.02);
     return { mu, sd };
   }
   function pHomeWin(ls, sEff) {
@@ -191,7 +192,7 @@ const MODEL = (() => {
       if (ls.period > 4) return { p: 1, mu: 0, sd: 0 };
       if (ls.post) return { p: 0, mu: 0, sd: 0 };
       const remReg = ls.pre ? 48 : Math.max(0, U.minutesRemaining(Math.min(ls.period, 4), ls.clockSec));
-      const t = remReg / 48, mu = ls.margin + sEff * t, sg = sigAt(Math.max(t, 1e-6));
+      const t = remReg / 48, mu = ls.margin * (1 - (ls.elapsed > 0 ? 0.5 * t : 0)) + sEff * t, sg = sigAt(Math.max(t, 1e-6));
       const sd = Math.sqrt(sg * sg * Math.max(t, 1e-6) + lateVar(remReg));
       if (sd < 0.05) return { p: ls.margin === 0 ? 1 : 0, mu, sd: 0 };
       // normal tie mass under-counts real NBA ties (~6% of games go to OT); inflate until the last 12 minutes
@@ -227,7 +228,8 @@ const MODEL = (() => {
   // ---------- players ----------
   const STATS = ['pts', 'reb', 'ast', 'fg3m', 'stl', 'blk'];
   const COMBO = { pra: ['pts', 'reb', 'ast'], pr: ['pts', 'reb'], pa: ['pts', 'ast'], ra: ['reb', 'ast'] };
-  const statVal = (r, s) => (COMBO[s] ? COMBO[s].reduce((a, k) => a + (r[k] || 0), 0) : r[s] || 0);
+  // double-/triple-doubles count how many categories reached 10 (so "2+" means a double-double)
+  const statVal = (r, s) => (COMBO[s] ? COMBO[s].reduce((a, k) => a + (r[k] || 0), 0) : s === 'dd' || s === 'td' ? ['pts', 'reb', 'ast', 'stl', 'blk'].filter((k) => (r[k] || 0) >= 10).length : r[s] || 0);
   const ENV_EXP = { pts: 1.0, fg3m: 0.9, ast: 0.75, reb: 0.35, stl: 0.3, blk: 0.3 };
   const LABEL = { pts: 'points', reb: 'rebounds', ast: 'assists', fg3m: 'threes', stl: 'steals', blk: 'blocks', pra: 'pts+reb+ast', pr: 'pts+reb', pa: 'pts+ast', ra: 'reb+ast', dd: 'double-double', td: 'triple-double' };
   const SHORT = { pts: 'PTS', reb: 'REB', ast: 'AST', fg3m: '3PM', stl: 'STL', blk: 'BLK', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A', dd: 'DD', td: 'TD' };
@@ -248,7 +250,10 @@ const MODEL = (() => {
   // projection settings, chosen by a walk-forward test on real ESPN game logs (README → Model validation):
   // mv = minutes-aware spread, curK = this season's minutes take over fast, shortQ = short-night scenario.
   // wins (capping big games) and other half-lives tested worse and stay off.
-  const PROJ_OPT = { hl: 10, prevW: 0.55, wins: 0, minMed: false, vf: 1, mv: 1, curK: 2, prevMinF: 1, shortQ: true, mate: 'v2' };
+  const PROJ_OPT = { hl: 20, prevW: 0.55, wins: 0, minMed: false, vf: 1, mv: 1, curK: 2, prevMinF: 1, shortQ: true, mate: 'v3', roleW: 0.2, ret: 1, vm: 0.04, vs: 0.04, vu: 0.002, va: 0.009, m0: 1.2, u0: 0.035, a0: 0.02, h2h: 0.1, ha: 0.2, tv: 0.1, scout: 0, man: 0 };
+  // scout / man: opponent splits (defense vs position, shot zones, transition, likely defender). Replayed on 453 games with only
+  // earlier play-by-play, they made predictions worse at full strength (t = +4) and never better at any strength, so they inform
+  // the reader and do not move a number.
   // league-wide season drift: how this season's per-minute production and minutes compare with last season for
   // the same players, pooled over every loaded player (computed by INTEL); last-season rows are rescaled by it
   function driftOf(players, season) {
@@ -300,7 +305,19 @@ const MODEL = (() => {
     }
     if (games.length >= 8) {
       const l3 = U.mean(games.slice(0, 3).map((r) => r.min)), l15 = U.mean(games.slice(3, 18).map((r) => r.min));
-      if (l15 > 0 && Math.abs(l3 / l15 - 1) > 0.15 && games.slice(0, 3).every((r) => Math.sign(r.min - l15) === Math.sign(l3 - l15))) { const was = minProj; minProj = 0.6 * l3 + 0.4 * minProj; notes.push({ k: 'min', t: `Role change: last 3 games ${l3.toFixed(1)} min vs ${l15.toFixed(1)} prior (all 3 same direction) → ${was.toFixed(1)} → ${minProj.toFixed(1)}` }); }
+      if (l15 > 0 && Math.abs(l3 / l15 - 1) > 0.15 && games.slice(0, 3).every((r) => Math.sign(r.min - l15) === Math.sign(l3 - l15))) { const was = minProj; minProj = O.roleW * l3 + (1 - O.roleW) * minProj; notes.push({ k: 'min', t: `Role change: last 3 games ${l3.toFixed(1)} min vs ${l15.toFixed(1)} prior (all 3 same direction) → ${was.toFixed(1)} → ${minProj.toFixed(1)}` }); }
+    }
+    // first game back after 6+ days off: coaches ease players in (2026-27: −4.2 min Oct–Nov, −5.5 min in December)
+    if (O.ret && ctx.gameDate && curG.length) {
+      const off = (ctx.gameDate - curG[0].date) / 864e5, tm = ctx.teamRest;
+      if (off >= 6 && !(tm != null && off - tm < 1.5)) { const was = minProj; minProj = Math.max(minProj * 0.6, minProj - (off >= 12 ? 5.5 : 4.2) * O.ret); notes.push({ k: 'min', t: `First game back after ${Math.round(off)} days off: ${was.toFixed(1)} → ${minProj.toFixed(1)} min (players return ~4–5 min below normal)` }); }
+    }
+    // confirmed lineups: starters beat and bench players trail their form-based minutes (error 6.2 → 5.8 and 5.6 → 5.4 min)
+    if (ctx.lineup) {
+      const X = [18, 22, 26, 30, 34], Y = ctx.lineup === 'start' ? [4.8, 3.2, 1.8, 0.8, -0.3] : [-1.4, -1.6, -2.4, -4, -4.5];
+      let d = Y[0]; for (let i = 1; i < 5; i++) if (minProj > X[i - 1]) d = Y[i - 1] + (Y[i] - Y[i - 1]) * U.clamp((minProj - X[i - 1]) / 4, 0, 1);
+      const was = minProj; minProj = Math.max(4, minProj + d);
+      if (Math.abs(d) >= 0.7) notes.push({ k: 'min', t: `Lineup confirmed: ${ctx.lineup === 'start' ? 'starting' : 'coming off the bench'}, ${was.toFixed(1)} → ${minProj.toFixed(1)} min` });
     }
     const nw = ctx.news || {};
     if (nw.cap && minProj > nw.cap) { notes.push({ k: 'min', t: `News: minutes limit ~${nw.cap} ("${nw.items[0]?.head.slice(0, 60)}")` }); minProj = nw.cap; }
@@ -368,6 +385,34 @@ const MODEL = (() => {
         }
       }
 
+    } else if (O.mate === 'v3') {
+      // Opportunity model, fitted on 7,100 real player-games of 2026-27 (stable in Oct–Nov and December): what counts is
+      // the minutes, shots and assists freed TONIGHT that the player's recent games don't already show. share = how much
+      // of his recent weighted sample still had the absent teammate. With/without splits (v2) made real predictions worse.
+      let vm = 0, vsame = 0, vu = 0, va = 0; const recent = games.filter((r) => r.season === ctx.season).slice(0, 20), det = [];
+      for (const mate of ctx.outMates || []) {
+        const ml = (mate.logs || []).filter((r) => r.min > 0), cs = ml.filter((r) => r.season === ctx.season), src = (cs.length >= 3 ? cs : ml).slice(0, 25);
+        if (src.length < 3) continue;
+        const mn = U.mean(src.map((r) => r.min)); if (mn < 14) continue;
+        const ids = new Set(ml.map((r) => r.eventId)), days = new Set(ml.map((r) => Math.floor(r.date / 864e5)));
+        let ws = 0, wt = 0; recent.forEach((r, i) => { const q = Math.pow(0.5, i / O.hl); wt += q; if (ids.has(r.eventId) || days.has(Math.floor(r.date / 864e5))) ws += q; });
+        const share = wt ? ws / wt : 0;
+        if (share < 0.05) { mateNotes.push(`${mate.name} ${mate.code || 'OUT'} (official) — already absent from his recent games, so it is in his form; nothing added`); continue; }
+        const k = share * (mate.w ?? 1), us = U.mean(src.map((r) => (r.fga || 0) + 0.44 * (r.fta || 0) + (r.tov || 0))), as = U.mean(src.map((r) => r.ast || 0));
+        const same = !!ctx.grp && mate.grp === ctx.grp;
+        vm += k * mn; vu += k * us; va += k * as; if (same) vsame += k * mn;
+        det.push({ name: mate.name, code: mate.code || 'OUT', min: mn, us, as, share, same });
+      }
+      // every team misses someone most nights, so effects are measured against a normal night (m0, u0, a0): a full-strength
+      // team means fewer minutes and shots than recent form suggests
+      if (ctx.outMates) { minProj -= O.m0; mateFx.pts = 1 - O.u0; mateFx.ast = 1 - O.a0; }
+      if (det.length) {
+        const dm = U.clamp(O.vm * vm + O.vs * vsame, 0, 6), fu = U.clamp(O.vu * vu, 0, 0.12), fa = U.clamp(O.va * va, 0, 0.12); minProj += dm;
+        mateFx.pts += fu; mateFx.ast += fa;
+        usageInfo.opp = { min: dm, vm, vu, va, pts: fu, ast: fa, det };
+        for (const d of det) mateNotes.push(`${d.name} ${d.code} (official) frees ${d.min.toFixed(0)} min, ${d.us.toFixed(1)} scoring chances and ${d.as.toFixed(1)} assists a game${d.same ? ', same position' : ''}; ${Math.round(d.share * 100)}% of that is not in his recent form yet`);
+        mateNotes.push(`Opportunity tonight: +${dm.toFixed(1)} min, scoring rate +${(fu * 100).toFixed(1)}%, assist rate +${(fa * 100).toFixed(1)}% (against a full-strength night)`);
+      }
     } else if (O.mate !== 'off') {
       const add = {}; for (const s of STATS) add[s] = 0;
       let minAdd = 0;
@@ -449,8 +494,8 @@ const MODEL = (() => {
         mu = rate * minProj;
         mu *= envFor(s);
         mu *= Math.pow(fat.effF ?? 1, EFF_EXP[s] ?? 0);
-        mu *= ctx.scoutF?.[s] ?? 1;                       // defense vs position, shot zones/types, transition
-        if (s === 'pts' || s === 'fg3m') mu *= ctx.defenderF ?? 1; // primary defender disruption
+        if (O.scout) mu *= Math.pow(ctx.scoutF?.[s] ?? 1, O.scout);
+        if (O.man && (s === 'pts' || s === 'fg3m')) mu *= Math.pow(ctx.defenderF ?? 1, O.man);
         mu *= mateFx[s] || 1;
       }
       // head-to-head
@@ -459,7 +504,7 @@ const MODEL = (() => {
       if (h2h.length >= 2 && !COMBO[s]) {
         const rAll = U.sum(games.map((r) => statVal(r, s))) / U.sum(games.map((r) => r.min));
         const rH = U.sum(h2h.map((r) => statVal(r, s))) / U.sum(h2h.map((r) => r.min));
-        if (rAll > 0) { h2hF = U.clamp(1 + 0.35 * (h2h.length / (h2h.length + 5)) * (rH / rAll - 1), 0.9, 1.1); mu *= h2hF; }
+        if (rAll > 0) { h2hF = U.clamp(1 + O.h2h * (h2h.length / (h2h.length + 5)) * (rH / rAll - 1), 0.9, 1.1); mu *= h2hF; }
       }
       // home/away split
       let haF = 1;
@@ -468,10 +513,15 @@ const MODEL = (() => {
         if (side.length >= 5 && other.length >= 5) {
           const r1 = U.sum(side.map((r) => statVal(r, s))) / U.sum(side.map((r) => r.min));
           const r0 = U.sum(games.map((r) => statVal(r, s))) / U.sum(games.map((r) => r.min));
-          if (r0 > 0) { haF = U.clamp(1 + 0.5 * Math.min(1, side.length / 30) * (r1 / r0 - 1), 0.95, 1.05); mu *= haF; }
+          if (r0 > 0) { haF = U.clamp(1 + O.ha * Math.min(1, side.length / 30) * (r1 / r0 - 1), 0.95, 1.05); mu *= haF; }
         }
       }
-      if (COMBO[s]) { // combos: apply average of component context already embedded via components
+      // national-TV split: a player's own past bright-lights change, carried at 10% (two seasons, 21,000 player-games:
+      // the raw split barely repeats, and TV games score LESS on average because the opponents are better)
+      let tvF = 1;
+      if (O.tv && ctx.big && !COMBO[s]) {
+        const a = games.filter((r) => ctx.big.has(r.eventId)), b = games.filter((r) => !ctx.big.has(r.eventId));
+        if (a.length >= 3 && b.length >= 5) { const ra = U.mean(a.map((r) => statVal(r, s))), rb = U.mean(b.map((r) => statVal(r, s))); if (rb > 0) { tvF = U.clamp(1 + O.tv * (a.length / (a.length + 5)) * (ra / rb - 1), 0.97, 1.03); mu *= tvF; } }
       }
       // mv: blend in the raw (not minute-normalized) spread so minutes swings — foul trouble, blowouts, early exits —
       // count as real outcome risk
@@ -482,7 +532,7 @@ const MODEL = (() => {
       const pv = priorVar(s, mu);
       let variance = (nEff * (isFinite(sv) ? sv : pv) + 8 * pv) / (nEff + 8);
       variance *= (1 + 1 / Math.max(2, nEff)) * O.vf;
-      proj[s] = { mu, variance, h2hF, haF, n: games.length, nEff, vals };
+      proj[s] = { mu, variance, h2hF, haF, tvF, n: games.length, nEff, vals };
     }
     const env = {}; for (const s of STATS) env[s] = envFor(s);
     // chance this turns into a short night (< 10 min: early exit, foul trouble, benched in a blowout): the player's
@@ -514,9 +564,8 @@ const MODEL = (() => {
   function propPregameProb(pp, stat, th) {
     if (!pp) return null;
     if (stat === 'dd' || stat === 'td') {
-      const ps = ['pts', 'reb', 'ast'].map((s) => probAtLeast(s, 10, pp.proj[s].mu, pp.proj[s].variance));
-      const p2 = ps[0] * ps[1] + ps[0] * ps[2] + ps[1] * ps[2] - 2 * ps[0] * ps[1] * ps[2];
-      return { p: stat === 'dd' ? p2 : ps[0] * ps[1] * ps[2], mu: null };
+      const q = pp.shortQ || 0, ps = ['pts', 'reb', 'ast'].map((s) => probAtLeast(s, 10, pp.proj[s].mu, pp.proj[s].variance));
+      return { p: (1 - q) * multiD(ps, stat), mu: null, parts: ps, shortQ: q };
     }
     const pr = pp.proj[stat];
     if (!pr || !th) return null;
@@ -524,11 +573,24 @@ const MODEL = (() => {
     return { p: th.op === '<' ? 1 - p : p, mu: pr.mu, sd: Math.sqrt(pr.variance), shortQ: pp.shortQ || 0 };
   }
 
+  // double-/triple-double from the three 10+ chances. A big night lifts every category, so the pairs are linked with the
+  // measured same-player correlations (checked on 7,300 player-games of 2026-27: said 52%, happened 52%)
+  function multiD(ps, stat) {
+    const c = ps.map((p) => U.clamp(p, 1e-6, 1 - 1e-6)), J = (i, j, r) => PARLAY.joint2(c[i], c[j], r);
+    const a = J(0, 1, 0.25), b = J(0, 2, 0.2), d = J(1, 2, 0.2), t = Math.min(c[1] * b * 1.15, a, b, d);
+    return U.clamp(stat === 'dd' ? a + b + d - 2 * t : t, 0, 1);
+  }
   /**
    * Live prop probability. live: {cur:{pts..}, min, pf, oncourt, played, active}
    */
   function propLiveProb(pp, stat, th, live, ls) {
-    if (!pp || !th || stat === 'dd' || stat === 'td') return null;
+    if (stat === 'dd' || stat === 'td') {
+      if (!pp) return null;
+      const parts = ['pts', 'reb', 'ast'].map((s) => propLiveProb(pp, s, { op: '>=', k: 10 }, live, ls)), got = parts.filter((x) => x.hit).length, need = stat === 'dd' ? 2 : 3;
+      if (got >= need) return { p: 1, mu: null, cur: got, hit: true, r: 0, notes: [], parts: parts.map((x) => x.p) };
+      return { p: multiD(parts.map((x) => x.p), stat), mu: null, cur: got, r: parts[0].r ?? 0, notes: parts.flatMap((x) => x.notes || []).filter((x, i, a) => a.indexOf(x) === i), parts: parts.map((x) => x.p) };
+    }
+    if (!pp || !th) return null;
     const comps = COMBO[stat] || [stat];
     const c = comps.reduce((a, k) => a + (live[k] || 0), 0);
     if (th.op !== '<' && c >= th.k) return { p: 1, mu: c, sd: 0, cur: c, hit: true, r: 0, notes: [] };

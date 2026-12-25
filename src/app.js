@@ -57,7 +57,7 @@ const APP = (() => {
       if (!g) { g = makeGame(p); STATE.games.set(p.id, g); continue; }
       const cur = progress(g.state, g.period, g.clockSec, g.home.score + g.away.score);
       const inc = progress(p.state, p.period, p.clockSec, p.home.score + p.away.score);
-      Object.assign(g, { odds: p.odds || g.odds, espnWP: p.espnWP ?? g.espnWP, lastPlay: p.lastPlay || g.lastPlay, broadcast: p.broadcast || g.broadcast, venue: p.venue?.name ? p.venue : g.venue });
+      Object.assign(g, { odds: p.odds || g.odds, espnWP: p.espnWP ?? g.espnWP, lastPlay: p.lastPlay || g.lastPlay, broadcast: p.broadcast || g.broadcast, nat: p.nat?.length ? p.nat : g.nat, note: p.note || g.note, venue: p.venue?.name ? p.venue : g.venue });
       for (const side of ['home', 'away']) { g[side].record = p[side].record || g[side].record; if (p[side].logo) g[side].logo = p[side].logo; }
       if (inc >= cur) {
         Object.assign(g, { state: p.state, statusName: p.statusName, detail: p.detail, shortDetail: p.shortDetail, period: p.period, clockSec: p.clockSec, displayClock: p.displayClock, completed: p.completed });
@@ -117,7 +117,7 @@ const APP = (() => {
       const quiet = !g.lastScoreAt || now - g.lastScoreAt > 20000;
       // late in games the strength inversion amplifies noise (÷τ), so only calibrate with >~10 min left
       if (kp != null && quiet && g.ls.tau > 0.2 && (mlH || mlA).seenAt > now - 15000) {
-        const sm = (MODEL.marginDist(g.ls, 0).sd * U.normInv(U.clamp(kp, 0.02, 0.98)) - g.ls.margin) / g.ls.tau;
+        const d0 = MODEL.marginDist(g.ls, 0), sm = (d0.sd * U.normInv(U.clamp(kp, 0.02, 0.98)) - d0.mu) / g.ls.tau;
         const smc = U.clamp(sm, g.pre.spread - 8, g.pre.spread + 8);
         g.sMkt = g.sMkt == null ? smc : g.sMkt * 0.85 + smc * 0.15;
       }
@@ -193,7 +193,7 @@ const APP = (() => {
     const rec = INTEL.get(g.id);
     const propsWaiting = rec && !rec.loading && rec.players.size === 0 && Date.now() - (g._intelAt || 0) > 5000 && KALSHI.marketsFor(g.kkey).some((m) => m.kind === 'prop');
     const espnLive = live && (!g.nbaId || (g._boxFail || 0) > 2); // ESPN is the live box-score source
-    if (!rec || propsWaiting || Date.now() - (g._intelAt || 0) > (live ? (espnLive ? 5000 : 15000) : 90000)) {
+    if (!rec || propsWaiting || Date.now() - (g._intelAt || 0) > (live ? (espnLive ? 3000 : 15000) : 90000)) {
       g._intelAt = Date.now();
       tasks.push(INTEL.ensure(g, { props: true, focus: true, fast: espnLive }).then((r) => {
         if ((!g.nbaId || (g._boxFail || 0) > 2) && r.summary?.box?.length && g.state !== 'pre') setBox(g, { players: r.summary.box, at: Date.now() }, 'espn');
@@ -292,7 +292,7 @@ const APP = (() => {
         const needProps = rec && !rec.loading && rec.players.size === 0 && Date.now() - (g._bgAt || 0) > 10000;
         if (!rec || needProps || Date.now() - (g._bgAt || 0) > (g.state === 'in' ? 60000 : 300000)) {
           g._bgAt = Date.now();
-          await INTEL.ensure(g, { props: true }); // logs load even without Kalshi props (model picks)
+          await INTEL.ensure(g, { props: true, deep: true }); // logs load even without Kalshi props (model picks)
           break; // one game per cycle to stay gentle
         }
         if (g.state === 'in' && g.nbaId && hasProps && (!g._boxAt || Date.now() - g._boxAt > 8000)) {
@@ -317,12 +317,15 @@ const APP = (() => {
     }
   }
 
+  let vAt = 0;
   function uiTick() {
     evaluateAll();
     UI.renderGames();
     UI.renderTicker();
     UI.updateFinder(false);
+    RADAR.tick();
     MYB.tick();
+    if (Date.now() - vAt > 1800) { vAt = Date.now(); VIEWS.render(false); VISION.track(); }
     UI.renderFeeds();
   }
 
@@ -330,7 +333,7 @@ const APP = (() => {
     STATE.gen++;
     const gen = STATE.gen;
     timers.forEach(clearTimeout); timers.length = 0;
-    STATE.games.clear(); STATE.list = []; STATE.box.clear(); STATE.statAt.clear(); STATE.loaded = false;
+    STATE.games.clear(); got.clear(); STATE.list = []; STATE.box.clear(); STATE.statAt.clear(); STATE.loaded = false;
     STATE.todayKey = U.etDateKey();
     if (!STATE.dateKey || STATE.dateKey < STATE.todayKey) STATE.dateKey = STATE.todayKey;
     STATE.dates = Array.from({ length: 7 }, (_, i) => U.addDaysKey(STATE.todayKey, i));
@@ -354,6 +357,9 @@ const APP = (() => {
     every(1000, pollFocus, gen);
     every(3000, background, gen);
     every(500, uiTick, gen);
+    every(20e3, () => CLOUD.tick(anyLive()), gen);
+    every(4000, FAVS.tick, gen);
+    timers.push(setTimeout(() => loadDate(STATE.dates[1]).catch(() => { }), 9000)); // tomorrow's card, for night-before picks
     route();
   }
 
@@ -375,13 +381,17 @@ const APP = (() => {
     STATE.focus = id;
     if (id) { const g = STATE.games.get(id); if (g) { g._intelAt = 0; pollFocus(); } }
   }
+  const got = new Set();
+  const hasDate = (k) => got.has(k) || k === STATE.dateKey || k === STATE.todayKey;
+  async function loadDate(k) { got.add(k); try { mergeEspn(await ESPN.scoreboard(k)); resort(); } catch (e) { got.delete(k); throw e; } }
   function setDate(k) { STATE.dateKey = k; UI.renderDates(); pollScores().then(() => { resort(); UI.renderGames(); }); UI.renderGames(); }
 
   function start() {
     if (running) return; running = true;
     // installable app: cache the shell for instant launch from the home screen
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !inArtifact()) navigator.serviceWorker.register('./sw.js').catch(() => { });
-    if (/debug/.test(location.hash)) window.__CE = { STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI };
+    if (/debug/.test(location.hash)) window.__CE = { STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI, VISION, FAVS, RADAR, BUDDY, CLOUD, TV, ROTA, VIEWS, APP };
+    VIEWS.init();
     UI.init();
     MYB.init();
     document.fonts?.ready?.then(() => COURT.invalidate());
@@ -391,5 +401,5 @@ const APP = (() => {
     else boot();
   }
 
-  return { start, focus, setDate, startDemo, startLive, restart: boot };
+  return { start, focus, setDate, loadDate, hasDate, startDemo, startLive, restart: boot };
 })();
