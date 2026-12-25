@@ -166,6 +166,20 @@ const PICKS = (() => {
   // market curve at any line: interpolated between fitted quotes (probit space); beyond them, the model's own
   // shape carried by the nearest quote's market-vs-model shift
   const zq = (q) => U.normInv(U.clamp(q, 0.002, 0.998));
+  // ---- how much of our own number may count, measured against Kalshi's real pre-game prices ----
+  // 94,716 settled 2026-27 props with hourly quotes, 56,232 comparable to our own past projections. Kalshi's price was the
+  // better forecast every hour of the day. p = market, moved by w × our gap, plus a small lean to favorites. [hours to tip, w, lean, base]
+  const PW = { calm: [[7.5, 0.271, 0.162, 0.024], [4.5, 0.209, 0.204, 0.015], [1.5, 0.16, 0.194, 0.021], [-9, 0.147, 0.166, 0.056]],
+    fresh: [[7.5, 0.136, 0.054, 0.008], [4.5, 0.058, 0.114, 0], [1.5, 0.059, 0.06, 0.007], [-9, 0, 0.098, 0.036]] };
+  const lgt = (p) => Math.log(p / (1 - p)), sig = (x) => 1 / (1 + Math.exp(-x));
+  const pw = (h, fresh) => PW[fresh ? 'fresh' : 'calm'].find((x) => h >= x[0]) || PW.calm[3];
+  function tested(q, mid, h, fresh) { const w = pw(h, fresh), m = lgt(U.clamp(mid, 0.02, 0.98)); return sig(m + w[1] * (lgt(U.clamp(q, 0.02, 0.98)) - m) + w[2] * (mid - 0.5) + w[3]); }
+  /** a rotation player newly ruled out tonight on either team: the market reprices that better than we do */
+  function freshOut(g) { const rec = INTEL.get(g.id); if (!rec) return false; for (const p of rec.players.values()) if ((p.proj?.usage?.opp?.vm || 0) >= 5) return true; return false; }
+  const toTip = (g) => (g.date - Date.now()) / 36e5;
+  /** the most a prop is worth paying before tip: the highest ask at which the tested number still beats ask + fee */
+  function limit(q, g, fresh = freshOut(g)) { const h = toTip(g); let best = 0; for (let c = 3; c <= 95; c++) { const a = c / 100; if (tested(q, a - 0.01, h, fresh) > a + U.fee(a)) best = a; } return best; }
+
   function curveAt(F, L, modelAtL) {
     const xs = [...F.curve.keys()].sort((a, b) => a - b);
     if (F.curve.has(L)) return F.curve.get(L);
@@ -241,6 +255,7 @@ const PICKS = (() => {
       const k = ladderKey(r.m); if (!k || r.m.prot) continue;
       (fams.get(k) || fams.set(k, { rows: [] }).get(k)).rows.push(r);
     }
+    const fresh = ls.pre && freshOut(g), hrs = toTip(g);
     for (const [k, F] of fams) {
       F.rows.sort((a, b) => a.m.th.line - b.m.th.line);
       F.model = new Map(F.rows.map((r) => [r.m.th.line, r.pModel]));
@@ -257,8 +272,9 @@ const PICKS = (() => {
       const r0 = F.rows[0], isProp = r0.m.kind === 'prop';
       // model weight: props by sample size; game lines 0.65 live, pregame 0.45 for the full game and 0.3 for a quarter/half
       // (pregame segment splits are structural estimates; Kalshi's segment ladders are the better pregame read)
-      let w = isProp ? (r0.data.live ? 0.62 : 0.55) + Math.min(0.1, (r0.data.player.proj.nEff || 0) / 300) : !ls.pre ? 0.65 : r0.m.seg ? 0.3 : 0.45;
-      if (isProp && !r0.data.live) { const nCur = r0.data.player.proj.cur?.length || 0; if (nCur < 10) w *= 0.8 + 0.02 * nCur; }
+      // live and game-line weights are not price-tested yet, so they are held low on purpose
+      let w = isProp ? (r0.data.live ? 0.3 : pw(hrs, fresh)[1]) : !ls.pre ? 0.35 : 0.15;
+      if (isProp && r0.data.live) { const nCur = r0.data.player.proj.cur?.length || 0; if (nCur < 10) w *= 0.8 + 0.02 * nCur; }
       let gs = 0, gw = 0; for (const q of pts) { gs += q.w * Math.abs(F.model.get(q.x) - F.curve.get(q.x)); gw += q.w; }
       const gapF = gw ? gs / gw : 0;
       if (gapF > 0.12) w *= U.clamp(1 - (gapF - 0.12) / 0.45, isProp ? 0.45 : 0.5, 1);
@@ -266,7 +282,7 @@ const PICKS = (() => {
       for (const r of F.rows) {
         const L = r.m.th.line, prior = curveAt(F, L);
         const wr = r.quoteStale ? 0.85 : w; // a quote that predates the latest basket carries little information (LAG)
-        r.blend = { p: wr * r.pModel + (1 - wr) * prior, prior, w: wr, gap: r.pModel - prior };
+        r.blend = { p: isProp && !r.data.live ? tested(r.pModel, prior, hrs, fresh) : wr * r.pModel + (1 - wr) * prior, tested: isProp && !r.data.live, prior, w: wr, gap: r.pModel - prior };
         if (Math.abs(r.pModel - prior) > 0.25) r.unc += 0.03;
       }
       // final guarantee: the ladder's probabilities never increase with the line
@@ -289,9 +305,9 @@ const PICKS = (() => {
       } else {
         // markets outside a ladder (moneylines, margins, OT): blend with their own liquid quote while live
         let pFair = pModel, wModel = 1;
-        if (m.kind !== 'prop' && !m.book && !ls.pre && mmid != null && m.yesAsk - m.yesBid <= 0.08) {
+        if (m.kind !== 'prop' && !m.book && mmid != null && m.yesAsk - m.yesBid <= 0.08) {
           gap = pModel - mmid;
-          wModel = r.quoteStale ? 0.85 : 0.65;
+          wModel = r.quoteStale ? 0.85 : ls.pre ? 0.15 : 0.35;
           if (!r.quoteStale && Math.abs(gap) > 0.12) wModel *= U.clamp(1 - (Math.abs(gap) - 0.12) / 0.45, 0.5, 1);
           pFair = wModel * pModel + (1 - wModel) * mmid;
         }
@@ -318,7 +334,8 @@ const PICKS = (() => {
         const safety = unc * 0.8 + 0.005;
         const BE = m.book ? (x) => U.clamp(x, 0, 1) : U.breakEven;
         const fairMax = BE(fair);                            // above this: negative EV after fees
-        const buyMax = Math.min(Math.max(0, fair - 0.04), BE(Math.max(0, fair - safety))); // ≥4.00 pts edge and model-error margin
+        const isT = !!r.blend?.tested && yes;               // number already shrunk to what real prices support: any edge after fees counts
+        const buyMax = isT ? Math.floor(BE(fair) * 100) / 100 : Math.min(Math.max(0, fair - 0.04), BE(Math.max(0, fair - safety)));
         const kellyFull = ev > 0 ? ev / (1 - cost) : 0;
         const scale = Math.round(U.clamp((kellyFull * 0.25) / 0.03 * 10 * (1 - Math.min(0.5, unc * 3)), 0, 10) * 10) / 10;
         // ---- Phase 2 gates ----
@@ -332,16 +349,17 @@ const PICKS = (() => {
           // a thin rung is tradable at its ask; keep it only when the liquid rungs of the same ladder price it higher
           // than the ask (the market contradicts itself) and the edge is at least +6.00%
           const prior = fp.prior != null ? (yes ? fp.prior : 1 - fp.prior) : null;
-          if (F?.liquid && prior != null && price <= prior - 0.02 && netEdge >= 0.06) thin = { prior };
+          if (!isT && F?.liquid && prior != null && price <= prior - 0.02 && netEdge >= 0.06) thin = { prior };
           else reason = `ILLIQUID: ${!(bidSide > 0.005) ? 'no resting bid' : `bid-ask spread ${Math.round(spreadQ * 100)}¢`}${prior != null ? ` (ladder values it at ${Math.round(prior * 100)}¢)` : ''}`;
         }
         else if (delayed > 10) reason = `PRICE STALE: Kalshi feed ${Math.round(delayed)} min old (> 10 min)`;
         else if (r.blend && F?.liquid && F.gap > 0.22 && !r.quoteStale) reason = `MARKET CONFLICT: model ${(pModel * 100).toFixed(0)}% vs Kalshi's liquid ladder ${(fp.prior * 100).toFixed(0)}% — a gap this large usually means the model is missing news (minutes, role, injury)`;
-        else if (netEdge < 0.04 || ev <= 0) reason = `EDGE ${U.signed(netEdge * 100, 2)}% < +4.00% minimum`;
-        else if (fair < 0.30 && !(netEdge >= 0.10 && roi >= 0.6)) reason = `TRUE PROBABILITY ${(fair * 100).toFixed(2)}% < 30.00% floor`;
+        else if (isT && ev <= 0) reason = `EDGE ${U.signed(ev * 100, 2)}¢ after the fee`;
+        else if (!isT && (netEdge < 0.04 || ev <= 0)) reason = `EDGE ${U.signed(netEdge * 100, 2)}% < +4.00% minimum`;
+        else if (!isT && fair < 0.30 && !(netEdge >= 0.10 && roi >= 0.6)) reason = `TRUE PROBABILITY ${(fair * 100).toFixed(2)}% < 30.00% floor`;
         else if (trend && trend.l10 >= 0.7 && trend.regress) reason = `TREND SANITIZED: L10 ${trend.hh.l10.h}/${trend.hh.l10.n} but projection ${trend.muAdj.toFixed(1)} < 95% of L10 avg ${trend.hh.avg10.toFixed(1)}`;
         const spreadW = m.book ? 0.04 : m.yesAsk != null && m.yesBid != null ? m.yesAsk - m.yesBid : 0.1;
-        let raw = 62 + 14 * ((netEdge - Math.max(0.04, safety)) / 0.05) + 10 * (fair - 0.5);
+        let raw = 62 + 14 * ((isT ? ev * 4 - 0.02 : netEdge - Math.max(0.04, safety)) / 0.05) + 10 * (fair - 0.5);
         if (data.player) raw += data.player.proj.nEff >= 15 ? 3 : data.player.proj.nEff < 6 ? -6 : 0;
         if (spreadW > 0.06) raw -= 6; if (m.vol < 50) raw -= 4;
         if (lag && Math.sign(move) === (yes ? 1 : -1)) raw += 4;
@@ -580,7 +598,7 @@ const PICKS = (() => {
       else {
         const mid = MODEL.mid(mk);
         const stale = mk && !mk.snapAt && g.lastScoreAt && mk.quoteAt < g.lastScoreAt;
-        if (mid != null && mk.yesAsk - mk.yesBid <= 0.1) { const w = stale ? 0.85 : 0.65; pY = w * pY + (1 - w) * mid; }
+        if (mid != null && mk.yesAsk - mk.yesBid <= 0.1) { if (ls.pre && md.kind === 'prop') pY = tested(pY, mid, toTip(g), freshOut(g)); else { const w = stale ? 0.85 : ls.pre ? 0.15 : 0.35; pY = w * pY + (1 - w) * mid; } }
       }
     }
     if (dec != null) pY = dec;
@@ -623,7 +641,7 @@ const PICKS = (() => {
       const F = g.eval?.fams?.get(ladderKey(m));
       if (F?.curve && F.fit?.length) {
         const modelY = d.yes ? fair : 1 - fair, L = m.th.line;
-        let y = F.w * modelY + (1 - F.w) * curveAt(F, L, modelY);
+        let y = m.kind === 'prop' && (g.ls || MODEL.liveState(g)).pre ? tested(modelY, curveAt(F, L, modelY), toTip(g), freshOut(g)) : F.w * modelY + (1 - F.w) * curveAt(F, L, modelY);
         const lo = [...F.fit].reverse().find((x) => x.L < L), hi = F.fit.find((x) => x.L > L);
         if (lo) y = Math.min(y, lo.p); if (hi) y = Math.max(y, hi.p);
         fair = d.yes ? y : 1 - y;
@@ -635,12 +653,13 @@ const PICKS = (() => {
       data: { player: pl || (m.kind === 'prop' ? { name: m.player, espnId: m.espnId, side: d.pside || 'home' } : null), fp: { p: fair } } };
     if (fair == null) return { ...o, netEdge: null, kelly: 0, buyMax: 0, fairMax: 0, maxEntry: 0, rating: 40 };
     const unc = 0.04, safety = unc * 0.8 + 0.005;
-    const buyMax = Math.min(Math.max(0, fair - 0.04), U.breakEven(Math.max(0, fair - safety)));
+    const isT = m.kind === 'prop' && !o.live && d.yes;
+    const buyMax = isT ? (price == null ? limit(h.p, g) : Math.floor(U.breakEven(fair) * 100) / 100) : Math.min(Math.max(0, fair - 0.04), U.breakEven(Math.max(0, fair - safety)));
     if (price == null) return { ...o, netEdge: null, edge: null, kelly: 0, buyMax, maxEntry: buyMax, fairMax: U.breakEven(fair), rating: Math.round(U.clamp(50 + 40 * (fair - 0.5), 30, 85)) };
     const fee = U.fee(price), cost = price + fee, ev = fair - cost, netEdge = fair - price;
     return { ...o, netEdge, edge: netEdge, fee, cost, ev, roi: ev / cost, buyMax, maxEntry: buyMax, fairMax: U.breakEven(fair), kelly: ev > 0 ? ev / (1 - cost) * 0.25 : 0,
       growth: ev > 0 ? fair * Math.log(fair / cost) + (1 - fair) * Math.log((1 - fair) / Math.max(1e-6, 1 - cost)) : 0,
-      rating: Math.round(U.clamp(40 + 59 * (1 - Math.exp(-Math.max(0, 62 + 14 * ((netEdge - 0.04) / 0.05) + 10 * (fair - 0.5) - 40) / 30)), 30, 99)), playable: netEdge >= 0.04 && price <= buyMax + 1e-9 };
+      rating: Math.round(U.clamp(40 + 59 * (1 - Math.exp(-Math.max(0, 62 + 14 * ((netEdge - 0.04) / 0.05) + 10 * (fair - 0.5) - 40) / 30)), 30, 99)), playable: (isT ? ev > 0 : netEdge >= 0.04) && price <= buyMax + 1e-9 };
   }
   /** the same bet as p, moved to another line (props: over that line; lines: same team/side) */
   function variant(p, g, line) {
@@ -653,5 +672,5 @@ const PICKS = (() => {
   function feed(gameId) { return [...(FEED.get(gameId)?.values() || [])].sort((a, b) => b.firstSeen - a.firstSeen); }
   function allFeed() { const o = []; for (const f of FEED.values()) o.push(...f.values()); return o.sort((a, b) => b.firstSeen - a.firstSeen); }
 
-  return { evaluate, evidence, statusLine, feed, allFeed, labels, fmtAm, holdProb, priceSide, variant, ladder, lineOf, thAt, findMarket, ADJ };
+  return { tested, limit, freshOut, toTip, evaluate, evidence, statusLine, feed, allFeed, labels, fmtAm, holdProb, priceSide, variant, ladder, lineOf, thAt, findMarket, ADJ };
 })();

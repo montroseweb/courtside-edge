@@ -41,6 +41,8 @@ The operating brief is [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md); the app i
 - **Comeback Radar**, the live box score and the odds chart run during games.
 - `cloud-intel` and `kalshi-snapshot` (GitHub Actions) collect news, injuries and prices around the clock. `price-history` collects settled props with their pre-game prices so the model can be graded against the market.
 
+**Price test:** on 56,232 props Kalshi's pre-game price forecast better than this model. Pregame prop chances now start from Kalshi's price and move only 0–27% toward the model. Older notes below that mention a +4% bar or a larger model weight describe earlier versions. Details in section 1.5 of the master prompt.
+
 ## My Bets and the parlay builder
 
 - Tap the green **+** on any Main Pick or Optimal Parlay, type the price you paid (cents), then

@@ -65,7 +65,29 @@ Walk-forward test on 453 real 2026-27 games, each projection using earlier games
 | 38–54% | 3 | 14 / 15 / 13 | 15 / 17 / 15 |
 | 38–54% | 4 | 7 / 7 / 4 | 7 / 9 / 11 |
 
-These are hit rates, not profit.
+These are hit rates of our own number, not profit.
+
+### 1.5 The price test: Kalshi knows more than we do
+
+`tools/price-history.js` collects every settled prop with its hourly pre-game quotes. 56,232 of them (365 games) matched our past projections.
+
+- **Kalshi's price was the better forecast**, at every hour of the day. The old rule (60% our number, buy at +4 points) lost money near tip-off in December.
+- So a chance starts at Kalshi's price and moves toward ours by a **measured** weight: 27% of the gap 8+ hours out, 21% at 5–7 hours, 16% at 2–4 hours, 15% in the last 90 minutes. If a rotation player was newly ruled out, 14%, 6%, 6%, 0%: the market reprices absences better.
+- Fitted on October–November, checked on December, after fees, buying at the ask:
+
+| Hours to tip | Buys | Said | Hit | Average ask | Profit per contract | t |
+|---|---|---|---|---|---|---|
+| 8+ | 1,836 | 55.7% | 55.4% | 53.6¢ | +0.6¢ | 0.4 |
+| 5–7 | 919 | 69.3% | 70.7% | 67.4¢ | +2.1¢ | 0.9 |
+| 2–4 | 434 | 75.2% | 75.1% | 73.6¢ | +0.3¢ | 0.1 |
+| under 1.5 | 1,157 | 69.4% | 69.8% | 67.5¢ | +1.0¢ | 0.6 |
+
+The chances are honest. The profit is **not statistically proven** (t under 2 can be luck). Never describe it as a proven edge.
+
+- 530 situational filters (streaks, back-to-backs, home, blowouts, absences, bench) were searched for profit. What looked good in October–November did not hold in December. Never sell one as an edge.
+- **Not tested against prices:** live in-game edges, game lines, Kalshi's combo quotes. Our weight there is held at 15–35% and they need +4 points.
+- Before Kalshi posts a line, "pay up to" is the highest ask at which the tested number still wins.
+- Never widen an edge because the board looks empty. Show the closest builds and the price that makes each a buy.
 
 ---
 

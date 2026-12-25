@@ -70,11 +70,11 @@ const FAVS = (() => {
     o.p = pk.fair; o.price = pk.price; const ev = pk.price != null && pk.fair != null ? pk.fair - pk.price - U.fee(pk.price) : null;
     if (pk.status === 'hit' || pk.status === 'lost') { o.verdict = pk.status === 'hit' ? 'HIT' : 'MISSED'; o.cls = pk.status === 'hit' ? 'yes' : 'no'; B(pk.status === 'hit' ? 'good' : 'bad', pk.note); return o; }
     if (o.p == null) { o.note = pk.note; return o; }
-    const buy = Math.max(0.01, U.breakEven(o.p) - 0.01); o.buy = buy;
-    if (g.state === 'in') { o.verdict = 'LIVE'; o.cls = o.p >= 0.6 ? 'yes' : o.p < 0.35 ? 'no' : 'mid'; B(o.p >= 0.5 ? 'good' : 'bad', `${pk.note}. Chance now ${P(o.p)}.`); }
-    else if (ev != null) { if (ev >= 0.02 && o.p >= 0.4) { o.verdict = 'PLAY'; o.cls = 'yes'; } else if (ev >= -0.02) { o.verdict = 'FAIR PRICE'; o.cls = 'mid'; } else { o.verdict = 'TOO PRICEY'; o.cls = 'no'; } }
-    else { o.verdict = o.p >= 0.62 ? 'LIKELY' : o.p >= 0.4 ? 'COIN FLIP' : 'LONG SHOT'; o.cls = o.p >= 0.62 ? 'yes' : o.p >= 0.4 ? 'mid' : 'no'; }
-    if (g.state === 'pre') B(ev == null ? 'info' : ev >= 0.02 ? 'good' : ev >= -0.02 ? 'info' : 'bad', pk.price != null ? `True chance ${P(o.p)}, Kalshi asks ${C(pk.price)}. Worth buying at ${C(buy)} or less.` : `True chance ${P(o.p)}. Kalshi has not listed it yet: buy at ${C(buy)} or less.`);
+    const buy = Math.max(0.01, pk.price == null && g.state === 'pre' ? pk.buyMax : U.breakEven(o.p) - 0.005); o.buy = buy;
+    if (g.state === 'in') { o.verdict = 'LIVE'; o.cls = o.p >= 0.6 ? 'yes' : o.p < 0.35 ? 'no' : 'fair'; B(o.p >= 0.5 ? 'good' : 'bad', `${pk.note}. Chance now ${P(o.p)}.`); }
+    else if (ev != null) { if (ev > 0) { o.verdict = 'PLAY'; o.cls = 'yes'; } else if (ev >= -0.02) { o.verdict = 'FAIR PRICE'; o.cls = 'fair'; } else { o.verdict = 'TOO PRICEY'; o.cls = 'no'; } }
+    else { o.verdict = o.p >= 0.62 ? 'LIKELY' : o.p >= 0.4 ? 'COIN FLIP' : 'LONG SHOT'; o.cls = o.p >= 0.62 ? 'yes' : o.p >= 0.4 ? 'fair' : 'no'; }
+    if (g.state === 'pre') B(ev == null ? 'info' : ev > 0 ? 'good' : ev >= -0.02 ? 'info' : 'bad', pk.price != null ? `True chance ${P(o.p)}, Kalshi asks ${C(pk.price)}. Worth buying at ${C(buy)} or less.` : `True chance ${P(o.p)}. Kalshi has not listed it yet: ${pk.buyMax >= 0.03 ? `buy at ${C(buy)} or less` : 'wait for its price, since a rotation player was just ruled out and Kalshi reprices that better than we do'}.`);
     const ssn = h.season.n ? `${h.season.h} of ${h.season.n} this season` : 'no games yet this season';
     B(h.l10.h / Math.max(1, h.l10.n) >= 0.6 ? 'good' : h.l10.h / Math.max(1, h.l10.n) < 0.4 ? 'bad' : 'info', `Hit in ${h.l10.h} of his last ${h.l10.n}, ${ssn}${Math.abs(h.streak) >= 3 ? `, ${h.streak > 0 ? 'hit' : 'missed'} ${Math.abs(h.streak)} straight` : ''}.`);
     const mu = f.stat === 'dd' ? `${['pts', 'reb', 'ast'].map((s) => p.proj.proj[s].mu.toFixed(1) + ' ' + MODEL.SHORT[s].toLowerCase()).join(', ')}` : `${p.proj.proj[f.stat].mu.toFixed(1)} ${S}`;

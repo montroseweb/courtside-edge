@@ -270,7 +270,7 @@ const MYB = (() => {
     if (!p) return `<p class="muted small">${s.kind === 'prop' ? 'Pick a player.' : 'Loading this game’s model…'}</p>`;
     const [who, sel] = UI.heading(p, g);
     const vals = UI.statRow([['Kalshi Ask', p.price != null ? cc(p.price) : 'no market'], ['True Probability', P2(p.fair)], ['Edge', p.netEdge == null ? '—' : U.signed(p.netEdge * 100, 2) + '%', p.netEdge == null ? '' : p.netEdge >= 0 ? 'pos' : 'neg']]).replace('pk-row', 'pk-row r3');
-    return `<div class="cp-sel"><b>${U.esc(who)}</b> — ${U.esc(sel)} · ${UI.sideTxt(p, g)}</div>${vals}<small class="muted">${p.custom ? 'No Kalshi market at this line — model probability only; type your price when you add it.' : p.netEdge >= 0.04 ? 'Kalshi lists this line and the price clears the +4% edge bar.' : 'Kalshi lists this line.'}${p.note ? ' ' + U.esc(p.note) + '.' : ''}</small>`;
+    return `<div class="cp-sel"><b>${U.esc(who)}</b> — ${U.esc(sel)} · ${UI.sideTxt(p, g)}</div>${vals}<small class="muted">${p.custom ? 'No Kalshi market at this line — model probability only; type your price when you add it.' : p.playable ? 'Kalshi lists this line and the price beats its real chance after the fee.' : 'Kalshi lists this line.'}${p.note ? ' ' + U.esc(p.note) + '.' : ''}</small>`;
   }
   function customHTML(scope, s, g) {
     const games = cpGames();

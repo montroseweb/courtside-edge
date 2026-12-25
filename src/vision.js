@@ -12,7 +12,8 @@ const VISION = (() => {
   const RUNGS = { pts: [10, 15, 20, 25, 30, 35, 40], reb: [2, 4, 6, 8, 10, 12, 14], ast: [2, 4, 6, 8, 10, 12], fg3m: [1, 2, 3, 4, 5, 6], stl: [1, 2, 3], blk: [1, 2, 3], dd: [2] };
   // walk-forward test on 453 real 2026-27 games (projections from earlier games only). [legs]: [said %, hit %, hit % in the December games the settings were not tuned on]
   // [chance given %, hit %, hit % on December games kept out of tuning, tickets]; sgp = one game, mix = legs from different games
-  const RECORD = { games: 453, risk: {
+  // PRICE: the same projections against Kalshi's real pre-game asks, fees paid (see docs/MASTER_PROMPT.md)
+  const RECORD = { games: 453, price: { props: 56232, games: 365 }, risk: {
     sgp: { safe: { 3: [78, 80, 81, 437], 4: [69, 71, 70, 435], 5: [61, 64, 64, 423] }, balanced: { 3: [47, 50, 53, 434], 4: [35, 38, 43, 418], 5: [26, 30, 32, 390] }, bold: { 3: [29, 34, 33, 435], 4: [18, 21, 23, 425], 5: [11, 13, 12, 403] }, long: { 3: [14, 15, 13, 411], 4: [7, 7, 4, 370], 5: [3, 4, 2, 303] } },
     mix: { safe: { 3: [80, 83, 81, 212], 4: [73, 77, 79, 192], 5: [67, 72, 71, 167] }, balanced: { 3: [49, 55, 57, 210], 4: [37, 43, 43, 192], 5: [29, 29, 31, 167] }, bold: { 3: [30, 35, 34, 209], 4: [20, 24, 23, 191], 5: [13, 16, 17, 165] }, long: { 3: [15, 17, 15, 207], 4: [7, 9, 11, 183], 5: [4, 6, 4, 163] } },
   } };
@@ -165,7 +166,7 @@ const VISION = (() => {
         const l10 = h.l10.h / Math.max(1, h.l10.n), sea = n >= 5 ? h.season.h / n : l10;
         // checks: each one was measured on real games before it was allowed to count
         const ck = [
-          { ok: starter, t: starter ? (p.ctx.lineup ? 'Confirmed starter' : 'Starts every night') : 'Comes off the bench', bad: 'bench role: these legs hit 3–5 points less often than the model says' },
+          { ok: starter, t: starter ? (p.ctx.lineup ? 'Confirmed starter' : 'Starts every night') : 'Comes off the bench', bad: 'bench role' },
           { ok: l10 >= 0.7, t: `Hit in ${h.l10.h} of last ${h.l10.n}` },
           { ok: sea >= 0.65, t: n >= 5 ? `Season ${Math.round(sea * 100)}% (${h.season.h}/${n})` : 'Few games this season' },
           { ok: mSd <= 7 && p.proj.minProj >= 22, t: `${f1(p.proj.minProj)} projected min (±${f1(mSd)})` },
@@ -175,7 +176,7 @@ const VISION = (() => {
         const minus = priced && ev < 0;
         const op = priced ? CLOUD.opened(pk.ticker) : null;
         out.push({ p: pk, g, pl: p, stat, k, fair: pk.fair, price: pk.price, ev, h, l10, sea, ck, solid, starter, live, mSd, open: op,
-          state: !solid ? 'watch' : !priced ? 'wait' : minus ? 'priced' : 'lock', buy: Math.max(0.01, U.breakEven(pk.fair) - 0.01) });
+          state: !solid ? 'watch' : !priced ? 'wait' : minus ? 'priced' : 'lock', raw: pk.data?.fp?.pModel ?? q0, buy: Math.max(0.01, pk.price == null ? pk.buyMax : U.breakEven(pk.fair) - 0.005) });
       }
     }
     return out;
@@ -292,7 +293,7 @@ const VISION = (() => {
   const RISK = { safe: { name: 'Safe', lo: 0.5, hi: 0.97 }, balanced: { name: 'Balanced', lo: 0.3, hi: 0.5 }, bold: { name: 'Bold', lo: 0.2, hi: 0.3 }, long: { name: 'Long shot', lo: 0.08, hi: 0.2 } };
   const riskOf = (x) => Object.keys(RISK).find((k) => x >= RISK[k].lo && x < RISK[k].hi) || null;
   // a ticket leg must beat its own price after fees and come from a healthy, steady starter who clears the line more often than not
-  const legOK = (l) => l.ev != null && l.ev > 0 && l.fair >= 0.4 && l.fair <= 0.96 && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '') && (l.line || (l.ck[0].ok && l.ck[3].ok && l.ck[4].ok && l.l10 >= 0.5 && l.sea >= 0.45));
+  const legOK = (l, floor = 0) => l.ev != null && l.ev > floor && l.fair >= 0.4 && l.fair <= 0.96 && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '') && (l.line || (l.ck[0].ok && l.ck[3].ok && l.ck[4].ok && l.l10 >= 0.5 && l.sea >= 0.45));
   /** walk the price/edge frontier: for every total price keep the leg sets whose joint chance beats it by the most */
   function frontier(pool, perGame, talk, keep) {
     const P0 = pool.map((l) => ({ l, r: Math.log(l.fair / (l.price + U.fee(l.price))), q: Math.log(l.price) })).sort((a, b) => b.r - a.r).slice(0, 34), out = [];
@@ -315,25 +316,28 @@ const VISION = (() => {
   function board(G) {
     const R = G.map((g) => ({ g, r: read(g) })).filter((x) => x.r.ready), key = G.map((g) => g.id).join() + R.length;
     if (bC && bC.key === key && Date.now() - bC.at < 9000) return bC;
-    const talk = talker(), pool = R.flatMap((x) => x.r.all).filter(legOK), seen = new Set(), T = [];
+    const talk = talker(), pool = R.flatMap((x) => x.r.all).filter((l) => legOK(l)), seen = new Set(), T = [], N = [];
     // two best-value rungs per player are enough to search
     const by = new Map(); for (const l of pool.sort((a, b) => b.p.growth - a.p.growth)) { const c = by.get(who(l)) || by.set(who(l), []).get(who(l)); if (c.length < 3) c.push(l); }
     const use = [...by.values()].flat(), sets = frontier(use, 3, talk, 14);
+    // the closest builds when the price is not there: every leg within 3¢ of fair, listed apart from real edges
+    const nb = new Map(); for (const l of R.flatMap((x) => x.r.all).filter((l) => legOK(l, -0.03) && !l.line).sort((a, b) => b.ev / b.price - a.ev / a.price)) { const c = nb.get(who(l)) || nb.set(who(l), []).get(who(l)); if (c.length < 2) c.push(l); }
+    const near = frontier([...nb.values()].flat(), 3, talk, 6);
     for (const { g } of R) { const L = use.filter((l) => l.g === g); if (L.length >= 3) sets.push(...frontier(L, 5, talk, 5)); }
-    for (const L of sets) {
+    for (const L of [...sets, ...near]) {
       const id = L.map((l) => l.p.id).sort().join('+'); if (seen.has(id)) continue; seen.add(id);
       const ask = L.reduce((a, l) => a * l.price, 1), risk = riskOf(ask); if (!risk) continue;
-      const c = combo(L); if (!c || !(c.ev > 0)) continue;
+      const c = combo(L); if (!c || c.ev == null || c.ev < -0.05) continue;
       const games = new Set(L.map((l) => l.g.id)).size;
-      // stress: would it still pay if the gap to the market is only half real, and if the legs did not help each other?
-      const half = (Math.min(c.p, c.ind) + c.ask) / 2 - c.cost;
-      T.push({ ...c, id, risk, games, half, gap: c.p - c.ask });
+      const own = L.every((l) => l.raw != null) ? L.reduce((a, l) => a * l.raw, 1) * (c.p / c.ind) : null;
+      const good = c.ev > 0 && L.every((l) => l.fair > l.price); // no leg may ride on the others
+      (good ? T : N).push({ ...c, id, risk, games, own, gap: c.p - c.ask, near: !good });
     }
-    T.sort((a, b) => b.growth - a.growth);
+    T.sort((a, b) => b.growth - a.growth); N.sort((a, b) => b.ev / b.cost - a.ev / a.cost);
     // tickets that wait on Kalshi (night before, or lines not posted): risk level by the price worth paying
-    const W = []; const add = (T0) => { for (const t of T0) for (const c of t.sizes) if (c.legs.some((l) => l.price == null)) W.push({ ...c, id: c.legs.map((l) => l.p.id).sort().join('+'), risk: riskOf(c.be) || t.style, games: new Set(c.legs.map((l) => l.g.id)).size, wait: true }); };
+    const W = []; const add = (T0) => { for (const t of T0) for (const c of t.sizes) if (c.legs.some((l) => l.price == null)) W.push({ ...c, lim: c.legs.reduce((a, l) => a * l.buy, 1), id: c.legs.map((l) => l.p.id).sort().join('+'), risk: riskOf(c.be) || t.style, games: new Set(c.legs.map((l) => l.g.id)).size, wait: true }); };
     if (R.length > 1) add(mixed(G)); for (const x of R) add(x.r.tickets);
-    bC = { key, at: Date.now(), T, W, legs: pool.length, games: R.length }; return bC;
+    bC = { key, at: Date.now(), T, W, N, legs: pool.length, games: R.length }; return bC;
   }
   /** apply the reader's filters, then keep tickets that really differ (no two share more than half their legs) */
   function shortlist(B, f, max) {
@@ -342,7 +346,7 @@ const VISION = (() => {
     const take = (L) => { const out = [], uses = new Map(); for (const t of L) { if (out.length >= max) break; if (out.some((o) => o.legs.filter((l) => t.legs.includes(l)).length > Math.floor(Math.min(o.n, t.n) / 2))) continue; if (t.legs.some((l) => (uses.get(l) || 0) >= 3)) continue; t.legs.forEach((l) => uses.set(l, (uses.get(l) || 0) + 1)); out.push(t); } return out; };
     // “most likely” and “biggest payout” reorder the strongest tickets; they never let a weak edge in
     const S = B.T.filter(ok), live = f.sort === 'edge' ? S : S.slice(0, Math.max(40, Math.ceil(S.length * 0.35))).sort(by);
-    return { live: take(live), wait: take(B.W.filter(ok).sort((a, b) => (f.sort === 'pay' ? a.p - b.p : b.p - a.p))), total: S.length };
+    return { live: take(live), near: take(f.sort === 'edge' ? B.N.filter(ok) : B.N.filter(ok).slice(0, 60).sort(by)), wait: take(B.W.filter(ok).sort((a, b) => (f.sort === 'pay' ? a.p - b.p : b.p - a.p))), total: S.length };
   }
   /** the case for one leg: separate facts from separate sources, and the best argument against it */
   function caseFor(l) {
@@ -358,7 +362,7 @@ const VISION = (() => {
     for (const x of an.filter((x) => x.v < -0.01).slice(0, 2)) con.push(`${x.t}: ${f1(x.v * 100)} points of chance.`);
     const bl = blowout(l.g); if (bl.p >= 0.24) con.push(`Blowout risk ${P2(bl.p)} could cost him the fourth quarter.`);
     if (l10 < 0.6) con.push(`Only ${h.l10.h} of his last ${h.l10.n} cleared it.`); else if (l.sea < 0.6 && sN > 10) con.push(`Season rate is ${h.season.h} of ${sN}, lower than his recent run.`);
-    if (!con.length) { const m = h.l10.n - h.l10.h, ms = sN - h.season.h; con.push(m ? `He missed it in ${m} of his last ${h.l10.n}.` : ms ? `He missed it ${ms === 1 ? 'once' : ms + ' times'} in ${sN} games this season.` : `He has not missed it all season, so the only real risk is an early exit or foul trouble.`); }
+    if (!l.starter) con.unshift('Comes off the bench, so his minutes are the coach’s call.'); if (!con.length) { const m = h.l10.n - h.l10.h, ms = sN - h.season.h; con.push(m ? `He missed it in ${m} of his last ${h.l10.n}.` : ms ? `He missed it ${ms === 1 ? 'once' : ms + ' times'} in ${sN} games this season.` : `He has not missed it all season, so the only real risk is an early exit or foul trouble.`); }
     return (l._case = { pro, con: con.slice(0, 2), at: Date.now() });
   }
   /** nearest tested group for a ticket's own chance */

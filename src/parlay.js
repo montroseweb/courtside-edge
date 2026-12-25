@@ -232,9 +232,9 @@ const PARLAY = (() => {
     const L = top.map(({ p, g }) => legOf(p, g));
     const mixed = new Set(L.map((l) => l.fam)).size > 1; // props and lines both available → every ticket mixes them
     const fam = (l) => l.gameId + '|' + (l.p.fam || l.ticker);
-    // acceptance: compound edge ≥ +4 pts, ≥ 18% above the price, still +EV with correlation removed, and likely enough
-    const minRatio = opts.minRatio ?? 1.18, minP2 = opts.minP2 ?? 0.25, minP3 = opts.minP3 ?? 0.14;
-    const ok = (c) => c && c.edge >= 0.04 && c.ratio >= minRatio && c.indTrue >= c.mkt && c.trueP >= (c.legs.length === 2 ? minP2 : minP3) && c.growth > 0;
+    // acceptance: positive after the fee, at least 3% above the price (leg numbers are already shrunk to what real prices support), still +EV with correlation removed, and likely enough
+    const minRatio = opts.minRatio ?? 1.03, minP2 = opts.minP2 ?? 0.25, minP3 = opts.minP3 ?? 0.14;
+    const ok = (c) => c && c.edge > 0.005 && c.ratio >= minRatio && c.indTrue >= c.mkt && c.trueP >= (c.legs.length === 2 ? minP2 : minP3) && c.growth > 0;
     // lcb: edge after knocking the joint probability down by one standard error of the legs' model uncertainty
     const lcb = (c) => { const rel = Math.sqrt(c.legs.reduce((a, l) => a + ((l.p.unc ?? 0.04) / Math.max(0.05, l.p.fair)) ** 2, 0)); return c.trueP * (1 - rel) - c.cost; };
     const RANK = { growth: (c) => c.growth, edge: (c) => c.edge, prob: (c) => c.trueP, blend: (c) => c.growth * Math.sqrt(c.trueP), lcb };
