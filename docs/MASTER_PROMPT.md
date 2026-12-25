@@ -96,7 +96,25 @@ The chances are honest. The profit is **not statistically proven** (t under 2 ca
 - 530 situational filters (streaks, back-to-backs, home, blowouts, absences, bench) were searched for profit. What looked good in October–November did not hold in December. Never sell one as an edge.
 - **Not tested against prices:** live in-game edges, game lines, Kalshi's combo quotes. Our weight there is held at 15–35% and they need +4 points.
 - Before Kalshi posts a line, "pay up to" is the highest ask at which the tested number still wins.
-- Never widen an edge because the board looks empty. Show the closest builds and the price that makes each a buy.
+- Never widen an edge because the board looks empty. Every game still shows its best ticket (1.6) with its true numbers beside it.
+- **Limit orders lose.** Resting a bid under the ask was tested at five depths and three windows: fills came mostly on players about to miss, −0.1¢ to −3.7¢ a contract in nearly every cell. Never suggest them.
+
+### 1.6 One best parlay per game
+
+Recipe (`VISION.bestOf`): steady starters (7+ of last 10, 65%+ this season), each leg 70–94% likely, one per player, the four legs whose chance is best against their price. Two-way test, real asks, fees paid, combo priced as the product of its legs:
+
+| Bought | Tickets | Hit | Average cost | Profit per contract | t |
+|---|---|---|---|---|---|
+| 8+ h before tip | 330 | 54.2% | 50.2¢ | +4.0¢ | 1.5 |
+| 5–7 h | 356 | 57.6% | 53.9¢ | +3.7¢ | 1.4 |
+| 2–4 h | 359 | 58.8% | 55.6¢ | +3.1¢ | 1.2 |
+| last 90 min | 355 | 48.2% | 48.2¢ | 0.0¢ | 0.0 |
+
+- Positive in both halves of the season in the three early windows. They cover the same games, so they are not independent, and t under 2 can be luck. Say so.
+- **Value beats likelihood.** The same legs picked by highest chance alone lost 1.4–1.9¢; three legs that way lost 3.0–4.8¢.
+- If the combo costs 6% more than its legs multiply to, the profit is gone. The app says pay up to 3% over.
+- Lower-chance legs (58–80%) did not hold up. Balanced, Bold and Long shot tickets say they are untested or unproven.
+- **Top picks** (`VISION.top`): one line per player, same steadiness, 60–93%. The top 30 a night hit 81–84% and made +0.3¢ to +1.0¢.
 
 ---
 

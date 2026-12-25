@@ -162,7 +162,7 @@ const VISION = (() => {
     if (v.filter((x) => x >= l.k).length !== l.h.l10.h) bad.push('form does not match the log');
     if (new Set(G.slice(0, 10).map((r) => r.eventId)).size !== Math.min(10, G.length)) bad.push('duplicate games');
     if (G[0] && l.g.date - G[0].date > 45 * 864e5) bad.push('has not played in weeks');
-    if (l.price != null) { const m = KALSHI.market(l.p.ticker); if (!m || m.kind !== 'prop' || m.th?.k !== l.k || m.stat !== l.stat) bad.push('price is for another line'); else if (m.espnId ? m.espnId !== p.espnId : U.nameScore(m.player || '', p.name) < 0.8) bad.push('price is for another player'); }
+    if (l.price != null) { const m = KALSHI.market(l.p.ticker); if (!m || m.kind !== 'prop' || m.th?.k !== l.k || m.stat !== l.stat) bad.push('price is for another line'); else if (!(m.yesBid > 0.005) || m.yesAsk - m.yesBid > 0.1 + 1e-9) bad.push('no real two-sided price'); else if (m.espnId ? m.espnId !== p.espnId : U.nameScore(m.player || '', p.name) < 0.8) bad.push('price is for another player'); }
     if (!(l.fair > 0 && l.fair < 1)) bad.push('no valid chance');
     return bad;
   }
@@ -310,6 +310,60 @@ const VISION = (() => {
     return { priced: priced.sort((a, b) => b.ev - a.ev), open: open.sort((a, b) => b.fair - a.fair) };
   }
 
+  // ---------- the best parlay of every game ----------
+  // Tested on real Kalshi asks with fees, fitted on one half of the season and bought in the other (docs/MASTER_PROMPT.md 1.6):
+  // steady starters, each leg 70-94% likely, one per player, the legs whose chance is best against their price.
+  // [legs]: [tickets, hit %, average cost ¢, profit ¢ per contract] for the last 90 min, 2-4 h, 5-7 h and 8 h+ windows
+  const BEST = { 3: [[361, 58.4, 57.7, 0.7], [363, 64.7, 64.5, 0.3], [360, 64.4, 62.8, 1.7], [334, 61.1, 58.7, 2.4]], 4: [[355, 48.2, 48.2, 0], [359, 58.8, 55.6, 3.1], [356, 57.6, 53.9, 3.7], [330, 54.2, 50.2, 4.0]], 5: [[349, 40.1, 40.5, -0.4], [354, 50.8, 47.8, 3.0], [349, 49.3, 46.2, 3.1], [316, 45.6, 42.9, 2.7]] };
+  const bestRec = (g, n) => { const h = (g.date - Date.now()) / 36e5; return BEST[n][h >= 7.5 ? 3 : h >= 4.5 ? 2 : h >= 1.5 ? 1 : 0]; };
+  const usable = (l) => !l.line && l.ck[4].ok && l.starter && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '');
+  const worth = (l) => Math.log(l.fair / (l.price + U.fee(l.price)));
+  function bestOf(g, want = 4) {
+    const r = read(g); if (!r.ready) return null;
+    const live = !(g.ls || MODEL.liveState(g)).pre, talk = talker(), P0 = r.legs.filter((l) => usable(l) && l.price != null);
+    // the tested recipe first; a thin game falls back to fewer legs, then to looser form, and says so
+    for (const [n, l10, sea, lo, loose] of [[want, 0.7, 0.65, 0.7, 0], [3, 0.7, 0.65, 0.7, 0], [3, 0.6, 0.5, 0.6, 1], [3, 0.4, 0.4, 0.5, 1]]) {
+      const L = []; for (const l of P0.filter((x) => x.fair >= lo && x.fair <= 0.94 && x.l10 >= l10 - 1e-9 && x.sea >= sea - 1e-9).sort((a, b) => worth(b) - worth(a))) { if (L.length === n) break; if (L.every((o) => who(o) !== who(l) && talk(o, l) != null)) L.push(l); }
+      if (L.length < n) continue; const c = combo(L); if (!c || c.ev == null) continue;
+      return { ...c, id: L.map((l) => l.p.id).sort().join('+'), risk: riskOf(c.ask) || 'safe', games: 1, gap: c.p - c.ask, best: true, live, loose: !!loose, rec: live || loose ? null : bestRec(g, n), late: !live && g.date - Date.now() < 1.5 * 36e5, lim: Math.floor(c.ask * (live || loose || g.date - Date.now() < 1.5 * 36e5 ? 100 : 103) + 1e-6) / 100, near: c.ev < MIN };
+    }
+    return null;
+  }
+  /** best fully priced build of one game inside a price band (Safe, Balanced, Bold, Long shot) */
+  const bandC = new Map();
+  function bandOf(g, risk, n) {
+    let c = bandC.get(g.id); const r = read(g);
+    if (!c || (c.r !== r && Date.now() - c.at > 9000)) {
+      const by = new Map(); for (const l of r.legs.filter((l) => legOK(l, -0.03)).sort((a, b) => worth(b) - worth(a))) { const k = by.get(who(l)) || by.set(who(l), []).get(who(l)); if (k.length < 3) k.push(l); }
+      const L = frontier([...by.values()].flat(), 5, talker(), 3).map((x) => ({ legs: x, ask: x.reduce((a, l) => a * l.price, 1), v: x.reduce((a, l) => a + worth(l), 0) }));
+      c = { r, at: Date.now(), L: L.sort((a, b) => b.v - a.v), T: new Map() }; bandC.set(g.id, c);
+    }
+    const k = risk + n; if (c.T.has(k)) return c.T.get(k);
+    const T = c.L.filter((x) => riskOf(x.ask) === risk && (!n || x.legs.length === n)).slice(0, 12).map((x) => combo(x.legs)).filter((x) => x && x.ev != null).sort((a, b) => b.ev / b.cost - a.ev / a.cost)[0];
+    const o = T ? { ...T, id: T.legs.map((l) => l.p.id).sort().join('+'), risk, games: 1, gap: T.p - T.ask, best: true, live: !(g.ls || MODEL.liveState(g)).pre, rec: null, lim: Math.floor(T.ask * 100 + 1e-6) / 100, near: T.ev < MIN } : null;
+    c.T.set(k, o); return o;
+  }
+  /** one ticket per game. No filter: the tested recipe. A price filter: the best build in that band. No Kalshi prices yet: the likeliest build and its top price. */
+  function perGame(G, f) {
+    const B = board(G), out = [], none = [];
+    for (const g of G) {
+      if (f.gid && g.id !== f.gid) continue; const r = read(g); if (!r.ready) continue; let c = null;
+      const inG = (t) => t.games === 1 && t.legs[0].g.id === g.id && (!f.n || t.n === f.n) && (f.risk === 'all' || t.risk === f.risk);
+      if (f.risk === 'all') c = bestOf(g, f.n || 4); else { const t = bestOf(g, f.n || 4); c = t && t.risk === f.risk ? t : bandOf(g, f.risk, f.n); }
+      if (!c && (f.risk === 'all' || r.waiting)) c = B.W.filter(inG).sort((a, b) => (a.risk === 'safe' ? 0 : 1) - (b.risk === 'safe' ? 0 : 1) || b.p - a.p)[0] || null;
+      if (c) out.push(c); else none.push(g);
+    }
+    const by = f.sort === 'hit' ? (a, b) => b.p - a.p : f.sort === 'pay' ? (a, b) => (a.ask ?? a.p) - (b.ask ?? b.p) : (a, b) => (b.ev != null ? b.ev / b.cost : -9) - (a.ev != null ? a.ev / a.cost : -9);
+    return { list: out.sort(by), none };
+  }
+  // the night's top picks: one line per player, steady starters, 60-93% likely, best value first.
+  // Same test: the top 30 of a night hit 81-84% and finished +0.3¢ to +1.0¢ a contract after fees.
+  const TOPREC = { n: 30, hit: [80.9, 84.2], profit: [0.3, 1.0], picks: 4240 };
+  function top(G, max = 40) {
+    const by = new Map(); for (const g of G) for (const l of read(g).legs) { if (l.price == null || !usable(l) || l.fair < 0.6 || l.fair > 0.93 || l.l10 < 0.7 - 1e-9 || l.sea < 0.65 - 1e-9) continue; const o = by.get(who(l)); if (!o || l.ev > o.ev) by.set(who(l), l); }
+    return [...by.values()].sort((a, b) => b.ev - a.ev).slice(0, max);
+  }
+
   // ---------- the board: every strong ticket on the slate, ranked by how far true chance beats the live price ----------
   // risk is the live price itself, so the filter means exactly what it says
   const RISK = { safe: { name: 'Safe', lo: 0.5, hi: 0.97 }, balanced: { name: 'Balanced', lo: 0.3, hi: 0.5 }, bold: { name: 'Bold', lo: 0.2, hi: 0.3 }, long: { name: 'Long shot', lo: 0.08, hi: 0.2 } };
@@ -423,7 +477,7 @@ const VISION = (() => {
       const e = L.find((x) => x.g === g.id), toTip = g.date - Date.now();
       if (g.state === 'pre' && toTip < 40 * 60e3 && toTip > -30 * 60e3) {
         const r = M.get(g.id); if (!r?.tickets?.length || (e && Date.now() - e.at < 4 * 60e3)) continue;
-        const row = { g: g.id, d: g.dateKey, at: Date.now(), n: `${g.away.abbr}@${g.home.abbr}`, t: (() => { const S = shortlist(board([g]), { risk: 'all', n: 0, mix: 'one', sort: 'edge' }, 3).live.map((c) => ({ style: c.risk, best: c })); return S.length ? S : r.tickets; })().map((t) => ({ s: t.style, p: +t.best.p.toFixed(3), a: t.best.ask != null ? +t.best.ask.toFixed(3) : null, l: t.best.legs.filter((l) => l.pl).map((l) => [l.pl.espnId, l.pl.name, l.stat, l.k, +l.fair.toFixed(3)]), x: t.best.legs.some((l) => l.line) })) };
+        const row = { g: g.id, d: g.dateKey, at: Date.now(), n: `${g.away.abbr}@${g.home.abbr}`, t: (() => { const b = bestOf(g), S = [b, ...shortlist(board([g]), { risk: 'all', n: 0, mix: 'one', sort: 'edge' }, 3).live].filter((c, i, A) => c && A.findIndex((x) => x && x.id === c.id) === i).slice(0, 3).map((c) => ({ style: c.risk, best: c })); return S.length ? S : r.tickets; })().map((t) => ({ s: t.style, p: +t.best.p.toFixed(3), a: t.best.ask != null ? +t.best.ask.toFixed(3) : null, l: t.best.legs.filter((l) => l.pl).map((l) => [l.pl.espnId, l.pl.name, l.stat, l.k, +l.fair.toFixed(3)]), x: t.best.legs.some((l) => l.line) })) };
         if (e) L[L.indexOf(e)] = row; else L.push(row); dirty = true;
       } else if (g.state === 'post' && e && !e.done) {
         const box = STATE.box.get(g.id)?.byEspn || new Map((INTEL.get(g.id)?.summary?.box || []).map((b) => [b.espnId, b]));
@@ -441,5 +495,5 @@ const VISION = (() => {
   }
   const waitingLogs = () => book().filter((e) => !e.done && STATE.games.get(e.g)?.state === 'post').map((e) => e.g);
 
-  return { MIN, facts, dropped, read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, talkOf, nameOf, waitingLogs, last, M };
+  return { MIN, facts, dropped, read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, bestOf, perGame, top, TOPREC, talkOf, nameOf, waitingLogs, last, M };
 })();

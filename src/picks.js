@@ -345,7 +345,7 @@ const PICKS = (() => {
         const growth = ev > 0 ? fair * Math.log(fair / cost) + (1 - fair) * Math.log((1 - fair) / Math.max(1e-6, 1 - cost)) : 0;
         let reason = null;
         let thin = null;
-        if (!m.book && (spreadQ > 0.12 || !(bidSide > 0.005))) {
+        if (!m.book && (spreadQ > (isT ? 0.1 + 1e-9 : 0.12) || !(bidSide > 0.005))) {
           // a thin rung is tradable at its ask; keep it only when the liquid rungs of the same ladder price it higher
           // than the ask (the market contradicts itself) and the edge is at least +6.00%
           const prior = fp.prior != null ? (yes ? fp.prior : 1 - fp.prior) : null;
@@ -621,8 +621,18 @@ const PICKS = (() => {
     if (!ADJ.has(m.kind)) return [];
     return KALSHI.marketsFor(g.kkey).filter((x) => x.kind === m.kind && (x.seg || null) === (m.seg || null) && x.th && x.th.op !== '<' && sameSubject(x, m)).map((x) => x.th.line).sort((a, b) => a - b).filter((v, i, a) => a.indexOf(v) === i);
   }
-  /** d: {m:{kind, seg, side, stat, th, range, espnId, player}, yes} → a pick-shaped object for any line */
+  // A price is only a price when both sides are quoted close together. When the book empties (tip-off, injury news) the ask alone
+  // says nothing, there is no market number to anchor to, and our own raw number against that ask would be an invented edge.
+  // The season test only covered spreads up to 8¢, so past 10¢ a prop counts as not priced.
+  const oneSided = (mk) => !!mk && mk.yesAsk != null && (!(mk.yesBid > 0.005) || mk.yesAsk - mk.yesBid > 0.1 + 1e-9);
   function priceSide(d, g) {
+    const o = priceRaw(d, g), mk = o && o.price != null && o.kind === 'prop' && o.yes !== false ? KALSHI.market(o.ticker) : null;
+    if (!mk || !oneSided(mk) || o.status === 'hit' || o.status === 'lost') return o;
+    const q = o.data?.fp?.pModel ?? o.fair, live = !(g.ls || MODEL.liveState(g)).pre, buyMax = live ? Math.max(0, o.fair - 0.04) : limit(q, g);
+    return { ...o, price: null, implied: null, modelOnly: true, thin: { bid: mk.yesBid || 0, ask: mk.yesAsk }, ev: null, edge: null, netEdge: null, kelly: 0, growth: 0, roi: null, buyMax, maxEntry: buyMax, survivor: false };
+  }
+  /** d: {m:{kind, seg, side, stat, th, range, espnId, player}, yes} → a pick-shaped object for any line */
+  function priceRaw(d, g) {
     const mk = findMarket(d.m, g);
     const ticker = mk ? mk.ticker : `CUSTOM-${g.id}-${d.m.kind}-${d.m.seg || 'G'}-${d.m.side || ''}-${d.m.stat || ''}-${d.m.espnId || ''}-${d.m.th ? d.m.th.line : ''}`;
     const id = ticker + (d.yes ? ':Y' : ':N');
