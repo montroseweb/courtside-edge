@@ -5,6 +5,8 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const BASES = ['https://external-api.kalshi.com/trade-api/v2', 'https://api.elections.kalshi.com/trade-api/v2'];
 const SERIES = (process.env.SERIES || 'KXNBAPTS,KXNBAREB,KXNBAAST,KXNBA3PT,KXNBASTL,KXNBABLK,KXNBA2D').split(',');
+// every other per-game bet type, for the edge hunter (tools/lab.js): lines.json, same row shape
+const LINES = (process.env.LINES ?? 'KXNBAGAME,KXNBASPREAD,KXNBATOTAL,KXNBATEAMTOTAL,KXNBA1Q,KXNBA2Q,KXNBA3Q,KXNBA4Q,KXNBA1H,KXNBA2H,KXNBA1HWINNER,KXNBA2HWINNER,KXNBA1QWINNER,KXNBA1QSPREAD,KXNBA2QSPREAD,KXNBA3QSPREAD,KXNBA4QSPREAD,KXNBA1HSPREAD,KXNBA2HSPREAD,KXNBA1QTOTAL,KXNBA2QTOTAL,KXNBA3QTOTAL,KXNBA4QTOTAL,KXNBA1HTOTAL,KXNBA2HTOTAL,KXNBA1QTEAMTOTAL,KXNBA1HTEAMTOTAL,KXNBAPRA,KXNBAPR,KXNBAPA,KXNBARA,KXNBA3D,KXNBAWINMARGIN,KXNBAOT').split(',').filter(Boolean);
 const DIR = '/tmp/hist', MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t0 = Date.now(), LIMIT = (+process.env.MAX_MINUTES || 40) * 60e3;
@@ -50,10 +52,9 @@ async function winners() {
   } };
   await Promise.all([run(), run(), run()]); console.log('winner markets', M.size, 'with minutes', out.length); if (out.length) publish('lines', { 'winners.json': { at: Date.now(), rows: out } });
 }
-(async () => {
-  try { await winners(); } catch (e) { console.log('winners failed', e.message); }
+async function collect(list, part) {
   const M = new Map();
-  for (const s of SERIES) for (const src of ['/markets?status=settled&', '/historical/markets?']) {
+  for (const s of list) for (const src of ['/markets?status=settled&', '/historical/markets?']) {
     let cur = '', n = 0, p = 0;
     do {
       const j = await get(`${src}series_ticker=${s}&limit=1000${cur ? '&cursor=' + encodeURIComponent(cur) : ''}`); if (!j) break;
@@ -69,7 +70,7 @@ async function winners() {
     for (let i = 0; i < L.length; i += 100) job.push(L.slice(i, i + 100));
     const run = async () => {
       for (let c; (c = job.shift());) {
-        if (Date.now() - t0 > LIMIT) return;
+        if (Date.now() - t0 > LIMIT * part) return;
         const j = await get(`/markets/candlesticks?market_tickers=${c.map((m) => m.t).join(',')}&start_ts=${a}&end_ts=${b}&period_interval=60`);
         if (!shown && j) { shown = true; console.log('shape', JSON.stringify(j).slice(0, 900)); }
         const X = new Map((j?.markets || []).map((x) => [x.market_ticker || x.ticker, x.candlesticks || []]));
@@ -79,6 +80,11 @@ async function winners() {
     };
     await Promise.all([run(), run(), run()]);
   }
-  console.log('markets', M.size, 'with prices', out.length, 'min', ((Date.now() - t0) / 60e3).toFixed(1));
-  if (out.length) publish('history', { 'prices.json': { at: Date.now(), rows: out } });
+  console.log('markets', M.size, 'with prices', out.length, 'min', ((Date.now() - t0) / 60e3).toFixed(1)); return out;
+}
+(async () => {
+  try { await winners(); } catch (e) { console.log('winners failed', e.message); }
+  const props = await collect(SERIES, 0.7), files = {}; if (props.length) files['prices.json'] = { at: Date.now(), rows: props };
+  if (LINES.length) { try { const lines = await collect(LINES, 1); if (lines.length) files['lines.json'] = { at: Date.now(), rows: lines }; } catch (e) { console.log('lines failed', e.message); } }
+  if (files['prices.json']) publish('history', files);
 })();

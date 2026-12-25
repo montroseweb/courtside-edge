@@ -393,11 +393,13 @@ const MODEL = (() => {
       // Opportunity model, fitted on 7,100 real player-games of 2026-27 (stable in Oct–Nov and December): what counts is
       // the minutes, shots and assists freed TONIGHT that the player's recent games don't already show. share = how much
       // of his recent weighted sample still had the absent teammate. With/without splits (v2) made real predictions worse.
-      let vm = 0, vsame = 0, vu = 0, va = 0; const recent = games.filter((r) => r.season === ctx.season).slice(0, 20), det = [];
+      let vm = 0, vsame = 0, vu = 0, va = 0, fm = 0; const fmen = [], lastG = ctx.teamRest != null ? ctx.gameDate - ctx.teamRest * 864e5 - 432e5 : null; const recent = games.filter((r) => r.season === ctx.season).slice(0, 20), det = [];
       for (const mate of ctx.outMates || []) {
         const ml = (mate.logs || []).filter((r) => r.min > 0), cs = ml.filter((r) => r.season === ctx.season), src = (cs.length >= 3 ? cs : ml).slice(0, 25);
         if (src.length < 3) continue;
         const mn = U.mean(src.map((r) => r.min)); if (mn < 14) continue;
+        // newly missing: a regular (18+ min, 4+ games) who played the team's last game and is officially out tonight
+        if (lastG && (mate.w ?? 1) >= 1 && cs.length >= 4 && mn >= 18 && Math.max(...cs.map((r) => r.date)) >= lastG) { fm += mn; fmen.push({ name: mate.name, min: mn }); }
         const ids = new Set(ml.map((r) => r.eventId)), days = new Set(ml.map((r) => Math.floor(r.date / 864e5)));
         let ws = 0, wt = 0; recent.forEach((r, i) => { const q = Math.pow(0.5, i / O.hl); wt += q; if (ids.has(r.eventId) || days.has(Math.floor(r.date / 864e5))) ws += q; });
         const share = wt ? ws / wt : 0;
@@ -407,6 +409,7 @@ const MODEL = (() => {
         vm += k * mn; vu += k * us; va += k * as; if (same) vsame += k * mn;
         det.push({ name: mate.name, code: mate.code || 'OUT', min: mn, us, as, share, same });
       }
+      if (fm) usageInfo.fresh = { min: fm, men: fmen };
       // every team misses someone most nights, so effects are measured against a normal night (m0, u0, a0): a full-strength
       // team means fewer minutes and shots than recent form suggests
       if (ctx.outMates) { minProj -= O.m0; mateFx.pts = 1 - O.u0; mateFx.ast = 1 - O.a0; }

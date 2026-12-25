@@ -299,7 +299,9 @@ const KALSHI = (() => {
   function px(m) {
     if (!m || m.rhq) return m ? { state: 'on', q: m.rhq, on: RH.ok(m.rhq, S.games.get(m.gameKey)?.state === 'in') } : { state: 'none' };
     if (m._rx?.ix !== S.rhx) { const g = S.games.get(m.gameKey), r = S.rhx && g && !/PROT$/.test(m.series || '') && !/^(BOOK|MODEL|CUSTOM)-/.test(m.ticker) ? RH.find(S.rhx, { ticker: m.ticker, g: codeOf(m), kind: m.kind, seg: m.seg, side: m.side === 'home' ? g.home.code : m.side === 'away' ? g.away.code : m.side, stat: m.stat, player: m.player, k: m.th?.k }) : { state: 'none' }; m._rx = { ix: S.rhx, r }; }
-    const r = m._rx.r; return { state: r.state, q: r.q, on: r.state === 'on' && RH.ok(r.q, S.games.get(m.gameKey)?.state === 'in') };
+    const r = m._rx.r, q = r.q; // Kalshi moved 3¢+ after Robinhood's page was read: that page is out of date, not cheap
+    const late = q && q.ask != null && m.yesAsk != null && m.quoteAt / 1000 > q.at + 5 && Math.abs(q.ask - m.yesAsk) >= 0.03;
+    return { state: r.state, q, on: r.state === 'on' && !late && RH.ok(q, S.games.get(m.gameKey)?.state === 'in') };
   }
   const ask = (m, yes = true) => { const x = px(m); if (x.on) return yes ? x.q.ask : x.q.bid != null ? 1 - x.q.bid : null; return m ? (yes ? m.yesAsk : m.noAsk) : null; };
   const bid = (m, yes = true) => { const x = px(m); if (x.on) return yes ? x.q.bid : x.q.ask != null ? 1 - x.q.ask : null; return m ? (yes ? m.yesBid : m.noBid) : null; };

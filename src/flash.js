@@ -6,9 +6,9 @@
    ============================================================ */
 
 const FLASH = (() => {
-  // 363 real 2026-27 games, Kalshi's own quotes up to 12 hours before tip, fees paid, first look only. One contract each.
+  // 363 real 2026-27 games, quotes up to 12 hours before tip, Robinhood's fees paid, first look only. One contract each.
   // hit and ask are averages in %, profit in ¢ a contract with its 90% range; gone = share that cost 2¢+ more within the hour
-  const RECORD = { games: 363, all: { n: 291, hit: 45, ask: 34, profit: 10, lo: 6, hi: 14 }, hot: { n: 90, hit: 53, ask: 36, profit: 16 }, gone: 25 };
+  const RECORD = { games: 363, all: { n: 134, hit: 51, ask: 38, profit: 11, lo: 4, hi: 17 }, hot: { n: 49, profit: 20 }, still: { n: 54, profit: -3 } };
   const MIN = 0.01, HOT = 0.02, HOURS = 12, STATS = { KXNBAPTS: 'pts', KXNBAREB: 'reb', KXNBAAST: 'ast', KXNBA3PT: 'fg3m' };
   /** what the middle line should cost, read from the lines on both sides */
   const between = (a, b, k) => { const x = Math.sqrt, za = U.normInv(a.mid), zb = U.normInv(b.mid); return zb >= za ? null : U.normCdf(za + (zb - za) * (x(k) - x(a.k)) / (x(b.k) - x(a.k))); };

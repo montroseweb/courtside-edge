@@ -330,7 +330,7 @@ const VISION = (() => {
   // Tested on real Kalshi asks with fees, fitted on one half of the season and bought in the other (docs/MASTER_PROMPT.md 1.6):
   // steady starters, each leg 70-94% likely, one per player, the legs whose chance is best against their price.
   // [legs]: [tickets, hit %, average cost ¢, profit ¢ per contract] for the last 90 min, 2-4 h, 5-7 h and 8 h+ windows
-  const BEST = { 3: [[361, 58.4, 57.7, 0.7], [363, 64.7, 64.5, 0.3], [360, 64.4, 62.8, 1.7], [334, 61.1, 58.7, 2.4]], 4: [[355, 48.2, 48.2, 0], [359, 58.8, 55.6, 3.1], [356, 57.6, 53.9, 3.7], [330, 54.2, 50.2, 4.0]], 5: [[349, 40.1, 40.5, -0.4], [354, 50.8, 47.8, 3.0], [349, 49.3, 46.2, 3.1], [316, 45.6, 42.9, 2.7]] };
+  const BEST = { 3: [[361, 58.4, 58.0, 0.4], [363, 64.7, 64.8, 0], [360, 64.4, 63.1, 1.4], [334, 61.1, 59.0, 2.1]], 4: [[355, 48.2, 48.5, -0.3], [359, 58.8, 55.9, 2.8], [356, 57.6, 54.2, 3.4], [330, 54.2, 50.5, 3.7]], 5: [[349, 40.1, 40.8, -0.7], [354, 50.8, 48.1, 2.7], [349, 49.3, 46.5, 2.8], [316, 45.6, 43.2, 2.4]] }; // at Robinhood's fees
   const bestRec = (g, n) => { const h = (g.date - Date.now()) / 36e5; return BEST[n][h >= 7.5 ? 3 : h >= 4.5 ? 2 : h >= 1.5 ? 1 : 0]; };
   const usable = (l) => !l.line && l.ck[4].ok && l.starter && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '');
   const worth = (l) => Math.log(l.fair / (l.price + U.fee(l.price)));
@@ -373,8 +373,8 @@ const VISION = (() => {
     return { list: out.sort(by), none };
   }
   // the night's top picks: one line per player, steady starters, 60-93% likely, best value first.
-  // Same test: the top 30 of a night hit 81-84% and finished +0.3¢ to +1.0¢ a contract after fees.
-  const TOPREC = { n: 30, hit: [80.9, 84.2], profit: [0.3, 1.0], picks: 4240 };
+  // Same test: the top 30 of a night hit 81-84% and finished -0.6¢ to +0.1¢ a contract after Robinhood's fees (Kalshi's: +0.3¢ to +1.0¢).
+  const TOPREC = { n: 30, hit: [80.9, 84.2], profit: [-0.6, 0.1], picks: 4240 };
   function top(G, max = 40) {
     const by = new Map(); for (const g of G) for (const l of read(g).legs) { if (l.price == null || !usable(l) || l.fair < 0.6 || l.fair > 0.93 || l.l10 < 0.7 - 1e-9 || l.sea < 0.65 - 1e-9) continue; const o = by.get(who(l)); if (!o || l.ev > o.ev) by.set(who(l), l); }
     return [...by.values()].sort((a, b) => b.ev - a.ev).slice(0, max);
@@ -446,6 +446,8 @@ const VISION = (() => {
     if (l.line) { pro.push(['Price', `True ${P2(l.fair)} from pace, both ratings, rest and injuries. ${l.p.px === 'rh' ? 'Robinhood' : 'Kalshi'} asks ${C1(l.price)}.`]); con.push('Game lines are the sharpest market, so this edge can close fast.'); return (l._case = { pro, con, at: Date.now() }); }
     const p = l.pl, j = p.proj, dd = l.stat === 'dd', mu = dd ? null : j.proj[l.stat]?.mu, S = dd ? '' : MODEL.LABEL[l.stat], rot = SCOUT.get(l.g[p.side].id)?.rota?.list.find((x) => x.id === p.espnId), an = l.why || (l.why = anatomy(p, l.stat, l.k)), h = l.h;
     if (mu != null) { if (mu >= l.k) pro.push(['Projection', `${f1(mu)} ${S} against a line of ${l.k}.`]); else con.push(`His average projection is ${f1(mu)}, just under ${l.k}, so he needs a slightly better night than usual.`); }
+    const nu = !l.live && PICKS.nextUp(p, l.stat); if (nu) pro.unshift(['Next man up', `${nu.men.map((m) => `${last(m.name)} (${Math.round(m.min)} min)`).join(' and ')} just went out. In testing, prices were about 3¢ slow to catch up on points and assists.`]);
+    if (l.p.px === 'rh') { const m = KALSHI.market(l.p.ticker), md = m && !m.rhq && m.yesBid > 0 && m.yesAsk - m.yesBid <= 0.04 ? (m.yesBid + m.yesAsk) / 2 : null; if (md && md - l.price >= 0.01) pro.push(['Cheaper here', `Robinhood asks ${C1(l.price)} while Kalshi’s middle price for the same bet is ${C1(md)}.`]); }
     const l10 = l.l10, sN = h.season.n; if (l10 >= 0.6) pro.push(['Form', `Cleared it in ${h.l10.h} of his last ${h.l10.n}${sN > 10 ? ` and ${h.season.h} of ${sN} this season, so it is not a hot week` : ''}.`.replace(', so it is not a hot week', l.sea >= 0.6 ? ', so it is not just a hot week' : '')]);
     const inj = an.find((x) => x.k === 'inj' && x.v > 0); if (inj) pro.push(['Role tonight', `${inj.t}. That adds ${f1(inj.v * 100)} points of chance.`]);
     const pc = an.find((x) => x.k === 'pace'), df = an.find((x) => x.k === 'def'); if (pc?.v > 0) pro.push(['Game', `${pc.t}: +${f1(pc.v * 100)} points of chance.`]); if (df?.v > 0) pro.push(['Opponent', `${df.t}: +${f1(df.v * 100)} points.`]);
