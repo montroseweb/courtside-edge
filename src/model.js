@@ -102,18 +102,22 @@ const MODEL = (() => {
     // leads shrink: a margin built with t of the game left keeps only (1 − 0.5·t) of itself on average (fitted on 300
     // real 2026-27 games, checked on 153 later ones: log-loss 0.466 → 0.452; ESPN's own model scores 0.457)
     const t = Math.max(ls.tau, 1e-6), mu = ls.margin * (1 - (ls.elapsed > 0 ? 0.5 * t : 0)) + sEff * ls.tau;
-    const sd = Math.sqrt(11.5 * 11.5 * t + (ls.rem > 0 ? 8 * (1 - Math.exp(-ls.rem / 2)) : 0) + lateVar(ls.rem) * 0.4 + 0.02);
+    // spread of final margins around that path, measured on 453 real 2026-27 games (24 min left 10.6, 12 left 7.6, 3 left 4.2)
+    const sd = ls.elapsed > 0 ? Math.sqrt(190 * t + (ls.rem > 0 ? 12 * (1 - Math.exp(-ls.rem / 5)) : 0) + 0.02) : Math.sqrt(11.5 * 11.5 * t + 8 + lateVar(ls.rem) * 0.4 + 0.02);
     return { mu, sd };
   }
   function pHomeWin(ls, sEff) {
     if (ls.post) return ls.margin > 0 ? 1 : 0;
     if (ls.tau <= 0) return ls.margin > 0 ? 1 : ls.margin < 0 ? 0 : 0.5;
-    const { mu, sd } = marginDist(ls, sEff);
-    const pWin = 1 - U.normCdf((0.5 - mu) / sd);
-    const pTie = U.normCdf((0.5 - mu) / sd) - U.normCdf((-0.5 - mu) / sd);
-    const pOT = U.normCdf((sEff * 5 / 48) / (SIG * Math.sqrt(5 / 48)));
-    return U.clamp(pWin + pTie * pOT, 0.0005, 0.9995);
+    const r = Math.sqrt(Math.max(ls.tau, 1e-6));
+    return U.clamp(U.normCdf(knot(KA, ls.tau) * ls.margin / r + knot(KB, ls.tau) * sEff * r), 0.0005, 0.9995);
   }
+  // how much a lead and the pre-game spread count by share of regulation left. Fitted by others on 7,194 games through 2021-22 and
+  // later refit through 2025-26; on this season's 453 games it beat our own earlier formula in every part of the game (log loss 0.4583 → 0.4543)
+  const KT = [0, 1 / 48, 1 / 16, 1 / 8, 1 / 4, 1 / 2, 3 / 4, 1], KA = [0.028, 0.0504, 0.051, 0.0516, 0.0522, 0.0488, 0.0446, 0.0316], KB = [0.2443, 0.1548, 0.1255, 0.115, 0.0959, 0.0904, 0.0849, 0.0826];
+  function knot(K, t) { for (let i = 1; i < KT.length; i++) if (t <= KT[i]) return K[i - 1] + (K[i] - K[i - 1]) * (Math.max(0, t) - KT[i - 1]) / (KT[i] - KT[i - 1]); return K[K.length - 1]; }
+  /** the pre-game spread that would explain a live win price */
+  const impliedSpread = (ls, p) => { const r = Math.sqrt(Math.max(ls.tau, 1e-6)); return (U.normInv(U.clamp(p, 0.02, 0.98)) - knot(KA, ls.tau) * ls.margin / r) / (knot(KB, ls.tau) * r); };
   function totalDist(ls, tEff, g) {
     if (ls.post) return { mu: ls.total, sd: 0.01 };
     const preRate = tEff / 48;
@@ -635,5 +639,5 @@ const MODEL = (() => {
     return { l5: hit(v.slice(0, 5)), l10: hit(v.slice(0, 10)), l20: hit(v.slice(0, 20)), season: hit(cur), streak: first ? streak : -streak, last: v.slice(0, 10), avg5: U.mean(v.slice(0, 5)), avg10: U.mean(v.slice(0, 10)) };
   }
 
-  return { paceMin, remPace, QF, driftOf, propAtLeast, teamRate, segState, probAtLeast, priorVar, SIG, SIG_T, SEGS, mid, noVig, pregame, liveState, pHomeWin, marginDist, totalDist, lineProb, projectPlayer, propPregameProb, propLiveProb, hitHistory, statVal, LABEL, SHORT, COMBO, STATS };
+  return { impliedSpread, paceMin, remPace, QF, driftOf, propAtLeast, teamRate, segState, probAtLeast, priorVar, SIG, SIG_T, SEGS, mid, noVig, pregame, liveState, pHomeWin, marginDist, totalDist, lineProb, projectPlayer, propPregameProb, propLiveProb, hitHistory, statVal, LABEL, SHORT, COMBO, STATS };
 })();

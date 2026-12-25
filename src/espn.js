@@ -83,7 +83,7 @@ const ESPN = (() => {
         note: (c.notes || []).map((n) => n.headline).filter(Boolean).join(' · '),
         odds: parseOdds((c.odds || [])[0], home, away),
         espnWP: prob && isFinite(+prob.homeWinPercentage) ? +prob.homeWinPercentage : null,
-        lastPlay: lp ? { text: lp.text || '', teamId: String(lp.team?.id || ''), value: +lp.scoreValue || 0, id: String(lp.id || '') } : null,
+        lastPlay: lp ? { text: lp.text || '', type: lp.type?.text || '', teamId: String(lp.team?.id || ''), value: +lp.scoreValue || 0, id: String(lp.id || ''), who: (lp.athletesInvolved || []).map((a) => String(a.id)) } : null,
         src: 'espn', seenAt: Date.now(),
       });
     }
@@ -138,7 +138,10 @@ const ESPN = (() => {
     if (!j) return null;
     const hdr = j.header?.competitions?.[0];
     const out = { at: Date.now() };
-    if (hdr) out.status = parseStatus(hdr.status);
+    if (hdr) {
+      out.status = parseStatus(hdr.status); const C = (hdr.competitors || []).map((c) => [c.homeAway, { score: U.num(c.score) ?? 0, line: (c.linescores || []).map((l) => U.num(l.value ?? l.displayValue) ?? 0) }]), t = Object.fromEntries(C);
+      if (t.home && t.away) out.live = { id: String(j.header.id || game?.id || ''), ...out.status, home: t.home, away: t.away };
+    }
     // injuries
     out.injuries = {};
     for (const t of j.injuries || []) {
@@ -189,7 +192,7 @@ const ESPN = (() => {
       id: String(p.id), seq: +p.sequenceNumber || 0, period: +p.period?.number || 0, clockSec: U.clockStr(p.clock?.displayValue),
       text: p.text || '', type: p.type?.text || '', scoring: !!p.scoringPlay, value: +p.scoreValue || 0, teamId: String(p.team?.id || ''),
       hs: U.num(p.homeScore), as: U.num(p.awayScore), x: p.coordinate?.x, y: p.coordinate?.y,
-      who: (p.participants || []).map((q) => String(q.athlete?.id || '')),
+      who: (p.participants || []).map((q) => String(q.athlete?.id || '')), att: +p.pointsAttempted || 0, wall: Date.parse(p.wallclock) || 0,
     }));
     out.wp = (j.winprobability || []).map((w) => ({ playId: String(w.playId), home: +w.homeWinPercentage }));
     return out;
@@ -282,6 +285,8 @@ const ESPN = (() => {
     news: (teamId) => NET.get('espn', `${P}/news?team=${teamId}&limit=30`).then((j) => (j?.articles || []).map((a) => ({ head: a.headline || '', desc: a.description || '', at: Date.parse(a.published || a.lastModified) || 0, ids: (a.categories || []).filter((c) => c.type === 'athlete' && (c.athleteId || c.athlete?.id)).map((c) => String(c.athleteId || c.athlete?.id)) }))),
     teamStats: (teamId) => NET.get('espn', `${P}/teams/${teamId}/statistics`).then(parseTeamStats),
     scoreboard: (key) => NET.get('espn', `${P}/scoreboard?dates=${key}&limit=50`, { fresh: true, timeout: 6000 }).then(parseScoreboard),
+    one: (id) => NET.get('espn', `${P}/scoreboard/${id}`, { fresh: true, timeout: 5000 }).then((j) => parseScoreboard({ events: [j] })), // one game, 2.5 KB, usually the first to move
+    fresh: (id, game) => NET.get('espn', `${P}/summary?event=${id}&_=${Math.random().toString(36).slice(2, 9)}`, { fresh: true, timeout: 6000 }).then((j) => parseSummary(j, game)), // past the cache: about 8 s newer
     summary: (id, game) => NET.get('espn', `${P}/summary?event=${id}`, { fresh: true }).then((j) => parseSummary(j, game)),
     roster: (teamId) => NET.get('espn', `${P}/teams/${teamId}/roster`).then(parseRoster),
     standings: () => NET.get('espn', `/apis/v2/sports/basketball/nba/standings`).then(parseStandings),

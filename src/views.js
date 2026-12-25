@@ -227,55 +227,93 @@ const VIEWS = (() => {
 
   // ---------- live box score ----------
   const BX = { side: {}, prev: new Map() };
-  const COLS = [['reb', 'REB'], ['pts', 'PTS'], ['ast', 'AST'], ['blk', 'BLK'], ['stl', 'STL'], ['fg3m', '3PM'], ['fg', 'FG%']];
+  const COLS = [['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['t3', '3PT'], ['t2', '2PT'], ['blk', 'BLK'], ['stl', 'STL'], ['pm', '+/−']], MARK = { pts: [25, 8, 6], reb: [12, 5, 4], ast: [10, 4, 3] }; // big number whatever the minutes · smallest that can glow · smallest expectation that can disappoint
+  const tail = (l, n) => { let s = 0, t = Math.exp(-l); for (let i = 0; i <= n; i++) { s += t; t *= l / (i + 1); } return s; }; // Poisson, n or fewer
+  /** how he is doing: against his own season rate for the minutes played, or a number that is big or poor for anyone */
+  function tone(g, p, k) {
+    const v = p[k] || 0, m = p.min || 0, two = [(p.fgm || 0) - (p.fg3m || 0), (p.fga || 0) - (p.fg3a || 0)];
+    if (k === 'pm') return v >= 10 ? 'hi' : v <= -10 ? 'lo' : ''; if (k === 'blk' || k === 'stl') return v >= 3 ? 'hi' : '';
+    if (k === 't3') { const a = p.fg3a || 0, x = p.fg3m || 0; return x >= 5 || (x >= 3 && x / a >= 0.45) ? 'hi' : a >= 4 && x / a <= 0.2 ? 'lo' : ''; }
+    if (k === 't2') return two[1] >= 4 && two[0] / two[1] >= 0.65 ? 'hi' : two[1] >= 5 && two[0] / two[1] <= 0.3 ? 'lo' : '';
+    const [big, fl, need] = MARK[k]; if (v >= big) return 'hi'; const L = INTEL.get(g.id)?.players.get(p.espnId)?.logs?.filter((x) => x.min > 0); if (!L || L.length < 5) return '';
+    const w = k === 'pts' ? 2 : 1, e = U.sum(L.map((x) => x[k] || 0)) / U.sum(L.map((x) => x.min)) * m; // points come in twos and threes, so half as many events
+    if (m >= 6 && v >= fl && 1 - tail(e / w, Math.ceil(v / w) - 1) <= 0.1) return 'hi'; return m >= 12 && e >= need && tail(e / w, Math.floor(v / w)) <= 0.1 ? 'lo' : '';
+  }
   function boxHTML(g) {
     const box = STATE.box.get(g.id); if (g.state === 'pre') return ''; if (!box?.players?.length) return '<p class="muted small">Loading the box score…</p>';
     const side = BX.side[g.id] || 'away', sideOf = (p) => p.ha || (String(p.teamId) === String(g.home.id) ? 'home' : 'away'), L = box.players.filter((p) => sideOf(p) === side && p.min > 0).sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || b.min - a.min), now = Date.now();
-    const pct = (m, a) => (a ? Math.round((m || 0) / a * 100) + '%' : '—'), sum = (k) => U.sum(L.map((p) => p[k] || 0));
-    const cell = (p, k) => { const v = k === 'fg' ? pct(p.fgm, p.fga) : p[k] || 0, id = g.id + p.name + k, o = BX.prev.get(id); if (!o || o.v !== v) BX.prev.set(id, { v, at: o ? now : 0 }); return `<td class="${now - BX.prev.get(id).at < 4000 ? 'fl' : ''}${v === 0 || v === '—' ? ' z' : ''}">${v}</td>`; };
+    const sum = (k) => U.sum(L.map((p) => p[k] || 0)), val = (p, k) => (k === 't3' ? `${p.fg3m || 0}/${p.fg3a || 0}` : k === 't2' ? `${(p.fgm || 0) - (p.fg3m || 0)}/${(p.fga || 0) - (p.fg3a || 0)}` : k === 'pm' ? ((p.pm || 0) > 0 ? '+' : (p.pm || 0) < 0 ? '−' : '') + Math.abs(p.pm || 0) : String(p[k] || 0));
+    const cell = (p, k) => { const v = val(p, k), id = g.id + p.name + k, o = BX.prev.get(id); if (!o || o.v !== v) BX.prev.set(id, { v, at: o ? now : 0 }); return `<td class="${[tone(g, p, k), now - BX.prev.get(id).at < 3000 ? 'fl' : '', v === '0' || v === '0/0' ? 'z' : '', /^t[23]$/.test(k) ? 'fr' : ''].filter(Boolean).join(' ')}">${v}</td>`; };
+    const T = { pts: sum('pts'), reb: sum('reb'), ast: sum('ast'), fg3m: sum('fg3m'), fg3a: sum('fg3a'), fgm: sum('fgm'), fga: sum('fga'), blk: sum('blk'), stl: sum('stl'), pm: g[side].score - g[side === 'home' ? 'away' : 'home'].score };
     return `<div class="segs t">${['away', 'home'].map((s) => `<button class="${s === side ? 'on' : ''}" data-bxs="${g.id}|${s}"><b>${E(g[s].name)}</b><small>${g[s].score}</small></button>`).join('')}</div>
-      <table class="bxs"><thead><tr><th>Player</th>${COLS.map((c) => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map((p) => `<tr class="${p.starter ? 'st' : ''}"><th><b>${E(p.short || p.name)}</b><small>${Math.round(p.min)}m · ${p.fgm ?? 0}/${p.fga ?? 0}${p.pf >= 4 ? ` · <em>${p.pf} fouls</em>` : ''}</small></th>${COLS.map((c) => cell(p, c[0])).join('')}</tr>`).join('')}<tr class="tt"><th>Team</th>${COLS.map(([k]) => `<td>${k === 'fg' ? pct(sum('fgm'), sum('fga')) : sum(k)}</td>`).join('')}</tr></tbody></table>
-      <p class="muted small bxn">${g.state === 'in' ? `Checked every few seconds. Last update ${Math.max(0, Math.round((now - box.at) / 1000))}s ago.` : 'Final box score.'}</p>`;
+      <table class="bxs"><thead><tr><th>Player</th>${COLS.map((c) => `<th class="${/^t[23]$/.test(c[0]) ? 'fr' : ''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map((p) => `<tr class="${p.starter ? 'st' : ''}"><th><b>${E(p.short || p.name)}</b><small>${Math.round(p.min)} min${p.pf >= 4 ? ` · <em>${p.pf} fouls</em>` : ''}</small></th>${COLS.map((c) => cell(p, c[0])).join('')}</tr>`).join('')}<tr class="tt"><th>Team</th>${COLS.map(([k]) => `<td${/^t[23]$/.test(k) ? ' class="fr"' : ''}>${val(T, k)}</td>`).join('')}</tr></tbody></table>
+      <p class="muted small bxn"><i class="hi">Green</i> is well above his own average for the minutes, or big for anyone. <i class="lo">Red</i> is well below.${g.state === 'in' ? ` Updated ${Math.max(0, Math.round((now - box.at) / 1000))}s ago.` : ''}</p>`;
   }
+  function boxPaint(g) { const bx = $('#fBoxBox'); if (!bx) return; bx.hidden = g.state === 'pre'; if (!bx.hidden && bx.open) UI.morph($('#fBoxS'), boxHTML(g)); }
 
   // ---------- odds chart ----------
   const OC = { mode: {}, data: null };
+  /** the win chance at every play so far, from our own model, with the clock time and the score of each play */
+  function past(g) {
+    const P0 = g.plays; if (!P0?.length || g.sEff == null) return []; const k = Math.round(g.sEff * 2); if (g._past?.p === P0 && g._past.k === k) return g._past.d;
+    const d = []; let last = ''; for (const p of P0) { if (p.hs == null || p.as == null || p.per < 1) continue; const el = U.minutesElapsed(p.per, p.clk ?? 0), sig = `${p.hs}|${p.as}|${Math.floor(el * 3)}`; if (sig === last) continue; last = sig; const rem = p.per > 4 ? (p.clk ?? 0) / 60 : 48 - el; d.push({ id: p.id, per: p.per, clk: p.clk ?? 0, el, t: p.at || 0, a: p.as, h: p.hs, p: MODEL.pHomeWin({ pre: false, post: false, margin: p.hs - p.as, elapsed: Math.max(el, 0.01), rem, tau: Math.max(0, rem / 48), period: p.per, clockSec: p.clk ?? 0 }, g.sEff) }); }
+    g._past = { p: P0, k, d, turns: turns(d) }; return d;
+  }
+  /** the stretches (up to five game minutes) that moved the odds most, biggest three, in game order */
+  function turns(d) {
+    const C0 = []; for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length && d[j].el - d[i].el <= 5; j++) { const v = d[j].p - d[i].p; if (Math.abs(v) >= 0.09) C0.push({ i, j, v, w: Math.abs(v) - (d[j].el - d[i].el) * 0.004 }); }
+    C0.sort((a, b) => b.w - a.w); const out = []; for (const c of C0) { if (out.some((o) => c.i < o.j && c.j > o.i)) continue; out.push(c); if (out.length === 3) break; }
+    return out.sort((a, b) => a.i - b.i).map((c) => { const A = d[c.i], B = d[c.j], s = c.v > 0 ? 'home' : 'away', f = s === 'home' ? B.h - A.h : B.a - A.a, o = s === 'home' ? B.a - A.a : B.h - A.h; return { s, v: Math.abs(c.v), f, o, A, B }; });
+  }
+  /** where the odds would go: the trailing team level, or the leader stretching it, by the next checkpoint */
+  function nextUp(g) {
+    const ls = g.ls; if (g.state !== 'in' || ls.rem < 3.5) return ''; const q = Math.min(4, ls.period || 1), left = q * 12 - ls.elapsed, cp = q === 4 ? 46 : left >= 3 ? q * 12 : q === 3 ? 42 : (q + 1) * 12, at = cp === 46 ? 'with 2:00 left' : cp === 42 ? 'by midway in Q4' : cp === 24 ? 'by halftime' : `by the end of Q${cp / 12}`, pr = (m) => MODEL.pHomeWin({ pre: false, post: false, margin: m, elapsed: cp, rem: 48 - cp, tau: (48 - cp) / 48, period: 4, clockSec: 1 }, g.sEff), m = ls.margin;
+    if (Math.abs(m) <= 2) return `<b>${E(g.home.abbr)} up 6 ${at}</b> → ${P(pr(6))} · <b>${E(g.away.abbr)} up 6</b> → ${P(1 - pr(-6))}`;
+    const T = m > 0 ? 'away' : 'home', Z = m > 0 ? 'home' : 'away', w = (s, v) => (s === 'home' ? pr(v) : 1 - pr(v)), up = Math.abs(m) + 5; return `<b>${E(g[T].abbr)} ties it ${at}</b> → ${P(w(T, 0))} · <b>${E(g[Z].abbr)} up ${up}</b> → ${P(w(Z, m > 0 ? up : -up))}`;
+  }
   function oddsHTML(g) {
-    if (g.state === 'post' && !(g.wpHist?.length > 3)) return '';
-    const live = g.state === 'in', mode = OC.mode[g.id] || (live || g.state === 'post' ? 'game' : 'h2'), W = 340, H = 168, L = 26, R = 8, T = 10, B = 18, now = Date.now(), pj = live ? RADAR.projected(g) : null;
-    const S = []; let x0, x1, ticks = [], fmt, mark = null, nowX = null, band = null;
-    if (mode === 'game') {
-      const h = g.wpHist || []; x0 = 0; x1 = Math.max(48, live ? g.ls.elapsed + g.ls.rem : h.length ? h[h.length - 1].el : 48);
-      S.push({ k: 'exp', n: 'Expected before tip-off', d: RADAR.expected(g).map((p) => [p.el, p.p]) }); S.push({ k: 'mod', n: 'Real chance (model)', d: h.map((p) => [p.el, p.wp]) }); S.push({ k: 'kal', n: 'Kalshi price', d: h.filter((p) => p.kp != null).map((p) => [p.el, p.kp]) });
-      if (pj) { S.push({ k: 'prj', n: 'Projected path', d: pj.mid.map((p) => [p.el, p.p]) }); band = [pj.hi.map((p) => [p.el, p.p]), pj.lo.map((p) => [p.el, p.p])]; nowX = g.ls.elapsed; }
-      ticks = [0, 12, 24, 36].map((v, i) => [v + 6, 'Q' + (i + 1)]); mark = [12, 24, 36, 48].filter((v) => v < x1); fmt = (v) => { const q = Math.min(4, Math.floor(v / 12) + 1); return v >= 48 ? 'End / OT' : `Q${q} ${U.fmtClock((q * 12 - v) * 60)}`; };
+    const D = past(g); if (g.state === 'post' && !D.length && !(g.wpHist?.length > 3)) return '';
+    const live = g.state === 'in', pre = g.state === 'pre', mode = live ? OC.mode[g.id] || 'full' : pre && OC.mode[g.id] ? OC.mode[g.id] : 'full', W = 340, H = 118, L = 30, R = 10, T = 7, B = 15, now = Date.now(), pj = live && mode === 'full' ? RADAR.projected(g) : null, c = RADAR.clock(g, mode === 'h1' ? 1 : mode === 'm15' ? 0.25 : 0);
+    const S = []; let x0, x1, ticks = [], fmt, mark = null, nowX = null, band = null, at = null;
+    if (mode === 'full' && !pre) {
+      const h = g.wpHist || [], m = D.length ? D.map((p) => [p.el, p.p]) : h.map((p) => [p.el, p.wp]); if (live && g.wp != null) m.push([Math.max(g.ls.elapsed, m.length ? m[m.length - 1][0] : 0), g.wp]);
+      const W0 = D.filter((p) => p.t > 0), k = []; let i = 0; if (W0.length > 1) for (const q of c.k) { if (q.t < W0[0].t || q.t > W0[W0.length - 1].t + (live ? 9e5 : 6e4)) continue; while (i < W0.length - 1 && W0[i + 1].t <= q.t) i++; const u = W0[i], v = W0[i + 1]; k.push([v ? u.el + (v.el - u.el) * U.clamp((q.t - u.t) / Math.max(1, v.t - u.t), 0, 1) : live ? g.ls.elapsed : u.el, q.p]); } else for (const p of h) if (p.kp != null) k.push([p.el, p.kp]);
+      x0 = 0; x1 = Math.max(48, live ? g.ls.elapsed + g.ls.rem : m.length ? m[m.length - 1][0] : 48);
+      S.push({ k: 'mod', n: 'Real chance', d: m }, { k: 'kal', n: 'Market price', d: k });
+      if (pj) { const q = (d) => d.slice(0, -1).map((p) => [p.el, p.p]); band = [q(pj.hi), q(pj.lo)]; nowX = g.ls.elapsed; }
+      ticks = [0, 12, 24, 36].map((v, i) => [v + 6, 'Q' + (i + 1)]); mark = [12, 24, 36, 48].filter((v) => v < x1); fmt = (v) => { const q = Math.min(4, Math.floor(v / 12) + 1); return v >= 48 ? 'End / OT' : `Q${q} ${U.fmtClock((q * 12 - v) * 60)}`; }; at = (v) => { let b = null; for (const p of D) { if (p.el > v + 0.01) break; b = p; } return b && (!live || v <= g.ls.elapsed + 0.2) ? b : null; };
     } else {
-      const c = RADAR.clock(g, mode === 'h2' ? 2 : 0), all = [...c.k, ...c.m]; x0 = mode === 'h2' ? now - 2 * 3600e3 : all.length ? Math.min(...all.map((p) => p.t)) : now - 3600e3; const span = live ? g.ls.rem * 2.6 * 60e3 : 0; x1 = now + span; if (x1 - x0 < 6e5) x0 = x1 - 6e5;
-      S.push({ k: 'mod', n: 'Real chance (model)', d: c.m.map((p) => [p.t, p.p]) }, { k: 'kal', n: 'Kalshi price', d: c.k.map((p) => [p.t, p.p]) });
-      if (pj) { const f = (p) => [now + (p.el - g.ls.elapsed) / Math.max(0.1, g.ls.rem) * span, p.p]; S.push({ k: 'prj', n: 'Projected path', d: pj.mid.map(f) }); band = [pj.hi.map(f), pj.lo.map(f)]; nowX = now; }
-      fmt = (v) => new Date(v).toLocaleString([], x1 - x0 > 20 * 3600e3 ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }); ticks = [0.06, 0.5, 0.94].map((f) => [x0 + (x1 - x0) * f, fmt(x0 + (x1 - x0) * f)]); if (g.date > x0 && g.date < x1) mark = [g.date];
+      const span = mode === 'h1' ? 36e5 : mode === 'm15' ? 9e5 : 0, w = D.filter((p) => p.t > 0), M = w.length > 1 ? w.map((p) => [p.t, p.p]) : c.m.map((p) => [p.t, p.p]), K = c.k.map((p) => [p.t, p.p]); x1 = now; x0 = span ? now - span : Math.min(now - 6e5, ...K.map((p) => p[0]), ...M.map((p) => p[0]));
+      // the value the window opens with, so a quiet stretch still draws a line from edge to edge
+      const cut = (d) => { const i = d.findIndex((p) => p[0] >= x0), o = i < 0 ? d.slice(-1) : i ? [d[i - 1]] : []; return [...o.map((p) => [x0, p[1]]), ...(i < 0 ? [] : d.slice(i))]; }, k = cut(K.length || !span ? K : RADAR.clock(g).k.map((p) => [p.t, p.p])), m = cut(M); if (g.kp != null && k.length) k.push([now, g.kp]); if (g.wp != null) m.push([now, g.wp]);
+      S.push({ k: 'mod', n: 'Real chance', d: m }, { k: 'kal', n: 'Market price', d: k });
+      fmt = (v) => new Date(v).toLocaleString([], x1 - x0 > 20 * 3600e3 ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }); ticks = [0.08, 0.5, 0.92].map((f) => [x0 + (x1 - x0) * f, fmt(x0 + (x1 - x0) * f)]); if (g.date > x0 && g.date < x1) mark = [g.date]; at = (v) => { let b = null; for (const p of w) { if (p.t > v) break; b = p; } return b; };
     }
-    // before tip-off prices move a few cents: zoom the scale to them (always at least 20 points tall)
-    let yl = 0, yh = 1, grid = [0, 0.25, 0.5, 0.75, 1]; if (!live && mode !== 'game') { const v = S.flatMap((s) => s.d.map((p) => p[1])); if (v.length) { const c = (Math.min(...v) + Math.max(...v)) / 2, h = Math.max(0.1, (Math.max(...v) - Math.min(...v)) / 2 + 0.03); yl = Math.max(0, Math.floor((c - h) * 20) / 20); yh = Math.min(1, Math.ceil((c + h) * 20) / 20); grid = []; for (let q = yl; q <= yh + 1e-9; q += 0.05 * Math.ceil((yh - yl) / 0.25)) grid.push(q); } }
-    const X = (v) => L + (v - x0) / (x1 - x0) * (W - L - R), Y = (p) => T + (yh - p) / (yh - yl) * (H - T - B), path = (d) => d.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' '), vis = S.filter((s) => s.d.length > 1), lastOf = (k) => { const s = S.find((z) => z.k === k); return s?.d.length ? s.d[s.d.length - 1] : null; };
-    OC.data = { S: vis, x0, x1, L, R, W, fmt, g };
-    let s = `<svg viewBox="0 0 ${W} ${H}" class="oc" role="img" aria-label="${E(g.home.name)} win chance over time">`;
-    for (const v of grid) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="${v === 0.5 ? 'oh' : 'og'}"/><text x="${L - 4}" y="${Y(v) + 3}" text-anchor="end">${Math.round(v * 100)}</text>`;
-    for (const m of mark || []) s += `<line x1="${X(m)}" x2="${X(m)}" y1="${T}" y2="${H - B}" class="og"/>`; for (const [v, t] of ticks) s += `<text x="${X(v).toFixed(1)}" y="${H - 5}" text-anchor="middle">${E(t)}</text>`;
+    // the short windows and the hours before tip-off move a few points: zoom the scale to them (always at least 20 points tall)
+    let yl = 0, yh = 1, grid = [0.25, 0.5, 0.75]; if (pre || mode !== 'full') { const v = S.flatMap((s) => s.d.map((p) => p[1])); if (v.length) { const c = (Math.min(...v) + Math.max(...v)) / 2, h = Math.max(0.1, (Math.max(...v) - Math.min(...v)) / 2 + 0.03); yl = Math.max(0, Math.floor((c - h) * 20) / 20); yh = Math.min(1, Math.ceil((c + h) * 20) / 20); grid = []; for (let q = yl + 0.05; q < yh - 0.02; q += 0.05 * Math.ceil((yh - yl) / 0.2)) grid.push(q); } }
+    // the away team pulls the line up, the home team pulls it down: the same order as the score table above
+    const X = (v) => L + (v - x0) / (x1 - x0) * (W - L - R), flip = yl >= 0.5, Y = (p) => T + (flip ? yh - p : p - yl) / (yh - yl) * (H - T - B), path = (d) => d.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' '), vis = S.filter((s) => s.d.length > 1 && !(pre && s.k === 'mod')), lastOf = (k) => { const s = S.find((z) => z.k === k); return s?.d.length ? s.d[s.d.length - 1] : null; }, [ac, hc] = U.pairColors(g.away, g.home), side = (p) => (p >= 0.5 ? 'home' : 'away'), lab = (p) => (Math.abs(p - 0.5) < 0.004 ? '50' : `${Math.round(Math.max(p, 1 - p) * 100)}`);
+    OC.data = { S: vis, x0, x1, L, R, W, fmt, g, at }; const mid = U.clamp(Y(0.5), T, H - B), M = S.find((z) => z.k === (pre ? 'kal' : 'mod'))?.d || [], tn = mode === 'full' && !pre && D.length ? g._past.turns : [];
+    let s = `<svg viewBox="0 0 ${W} ${H}" class="oc" role="img" aria-label="Win chance over time: ${E(g.away.name)} above the middle line, ${E(g.home.name)} below"><defs><clipPath id="ocU"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="ocD"><rect x="0" y="${mid}" width="${W}" height="${H}"/></clipPath><linearGradient id="ocA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${U.shade('#' + ac, 0.4)}"/><stop offset="1" stop-color="#${ac}" stop-opacity="0.5"/></linearGradient><linearGradient id="ocH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#${hc}" stop-opacity="0.5"/><stop offset="1" stop-color="${U.shade('#' + hc, 0.3)}"/></linearGradient><linearGradient id="ocF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${U.shade('#' + hc, 0.3)}"/><stop offset="1" stop-color="#${hc}" stop-opacity="0.35"/></linearGradient></defs>`;
+    for (const v of grid) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="${Math.abs(v - 0.5) < 0.004 ? 'oh' : 'og'}"/><text x="${L - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${lab(v)}</text>`;
+    for (const m of mark || []) s += `<line x1="${X(m)}" x2="${X(m)}" y1="${T}" y2="${H - B}" class="og"/>`; for (const [v, t] of ticks) s += `<text x="${X(v).toFixed(1)}" y="${H - 3}" text-anchor="middle">${E(t)}</text>`;
     if (band) s += `<polygon points="${path(band[0])} ${path([...band[1]].reverse())}" class="ob"/>`;
-    for (const z of vis) s += `<polyline points="${path(z.d)}" class="ol ${z.k}"/>`;
-    if (nowX != null) s += `<line x1="${X(nowX)}" x2="${X(nowX)}" y1="${T}" y2="${H - B}" class="on"/>`; const lm = lastOf('mod'), lk = lastOf('kal');
-    if (lm) s += `<circle cx="${X(lm[0])}" cy="${Y(lm[1])}" r="4" class="od mod"/>`; if (lk) s += `<circle cx="${X(lk[0])}" cy="${Y(lk[1])}" r="4" class="od kal"/>`;
+    if (M.length > 1) { const pg = `${X(M[0][0]).toFixed(1)},${mid.toFixed(1)} ${path(M)} ${X(M[M.length - 1][0]).toFixed(1)},${mid.toFixed(1)}`; s += `<polygon points="${pg}" fill="url(#ocA)" clip-path="url(#ocU)"${flip ? ' style="display:none"' : ''}/><polygon points="${pg}" fill="url(#${flip ? 'ocF' : 'ocH'})"${flip ? '' : ' clip-path="url(#ocD)"'}/>`; }
+    for (const z of [...vis].reverse()) s += `<polyline points="${path(z.d)}" class="ol ${z.k}"/>`;
+    s += `<text x="${L + 4}" y="${T + 11}" class="ot">${E(g[flip ? 'home' : 'away'].abbr)}</text>`; if (!flip && yh > 0.5) s += `<text x="${L + 4}" y="${H - B - 4}" class="ot">${E(g.home.abbr)}</text>`;
+    const lm = lastOf(pre ? 'kal' : 'mod'); if (lm && (live || pre)) s += `<circle cx="${X(lm[0]).toFixed(1)}" cy="${Y(lm[1]).toFixed(1)}" r="4.5" class="od mod${live ? ' pulse' : ''}"/>`;
+    tn.forEach((t, i) => { const x = X((t.A.el + t.B.el) / 2), y = U.clamp(Y((t.A.p + t.B.p) / 2) + (t.s === 'home' ? -13 : 13), T + 8, H - B - 8); s += `<g class="oturn" data-pj="${E(t.B.id)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle">${i + 1}</text></g>`; });
     s += `<line class="ox" y1="${T}" y2="${H - B}" x1="-9" x2="-9"/></svg>`;
-    const op = CLOUD.odds(g)[0], ch = op && g.kp != null ? g.kp - op.p : null;
-    return `<div class="oc-h"><b>${E(g.home.name)} to win</b><span class="segs m">${[['h2', 'Last 2 hours'], ['game', 'Whole game'], ['all', 'Since open']].map(([k, t]) => `<button class="${mode === k ? 'on' : ''}" data-ocm="${g.id}|${k}">${t}</button>`).join('')}</span></div><div class="oc-w">${s}<div class="oc-tip" hidden></div></div><div class="oc-l">${vis.map((z) => `<span><i class="${z.k}"></i>${z.n}</span>`).join('')}</div>
-      ${vis.some((z) => z.k === 'mod' || z.k === 'kal') ? '' : '<p class="muted small">Price history starts filling in as soon as this game has quotes.</p>'}
-      <p class="oc-n">${live ? `Now ${P(g.wp)}${g.kp != null ? `, Kalshi ${P(g.kp)}` : ''}. ${pj ? `On course for ${E(pj.mu >= 0 ? g.home.name : g.away.name)} by about ${Math.abs(pj.mu).toFixed(0)}. The shaded range covers two outcomes in three.` : ''}` : g.kp != null ? `Kalshi has ${E(g.home.name)} at ${C(g.kp)}${ch != null && Math.abs(ch) >= 0.01 ? `, ${ch > 0 ? 'up' : 'down'} ${Math.round(Math.abs(ch) * 100)}¢ since it was first tracked` : ''}.` : ''}</p>`;
+    const op = CLOUD.odds(g)[0], ch = op && g.kp != null ? g.kp - op.p : null, fs = side(g.kp ?? g.wp ?? 0.5), pf = (p) => (fs === 'home' ? p : 1 - p), gap = g.kp != null && g.wp != null ? Math.round((pf(g.kp) - pf(g.wp)) * 100) : null, nx = nextUp(g);
+    return `<div class="oc-h"><span class="oc-m">${g.kp != null && g.state !== 'post' ? `<i></i>Market <b>${E(g[fs].abbr)} ${C(pf(g.kp))}</b>` : `<b>${g.state === 'post' ? 'How it was won' : 'Win chance'}</b>`}</span>${g.state === 'post' ? '' : `<span class="segs m">${[['full', pre ? 'Since open' : 'Full game'], ['h1', '1 hour'], ['m15', '15 min']].map(([k, t]) => `<button class="${mode === k ? 'on' : ''}" data-ocm="${g.id}|${k}" aria-label="${k === 'h1' ? 'Last hour' : k === 'm15' ? 'Last 15 minutes' : t}">${t}</button>`).join('')}</span>`}</div>
+      <div class="oc-w">${s}<div class="oc-tip" hidden></div></div>
+      ${tn.length ? `<div class="otl">${tn.map((t, i) => `<button data-pj="${E(t.B.id)}" style="--c:#${t.s === 'home' ? hc : ac}"><em>${i + 1}</em><span><b>${E(g[t.s].abbr)} ${t.f}–${t.o}</b><small>${U.periodShort(t.B.per)} · +${Math.round(t.v * 100)}%</small></span></button>`).join('')}</div>` : ''}
+      ${vis.length ? '' : '<p class="muted small">Price history starts filling in as soon as this game has quotes.</p>'}${nx ? `<p class="oc-n"><span>${nx}</span>${gap != null && Math.abs(gap) >= 4 ? `<span>Market is ${Math.abs(gap)}¢ ${gap > 0 ? 'above' : 'below'} our number, but it can be a minute old</span>` : ''}</p>` : pre && ch != null && Math.abs(ch) >= 0.01 ? `<p class="oc-n">${E(g.home.abbr)} is ${ch > 0 ? 'up' : 'down'} ${Math.round(Math.abs(ch) * 100)}¢ since it was first tracked.</p>` : ''}`;
   }
   function ocMove(e) {
     const w = e.target.closest?.('.oc-w'); if (!w || !OC.data) return; const o = OC.data, r = w.querySelector('svg').getBoundingClientRect(), px = U.clamp((e.clientX - r.left) / r.width * o.W, o.L, o.W - o.R), v = o.x0 + (px - o.L) / (o.W - o.L - o.R) * (o.x1 - o.x0), tip = w.querySelector('.oc-tip'), cx = w.querySelector('.ox');
     const at = (d) => { if (v < d[0][0] - (o.x1 - o.x0) * 0.02 || v > d[d.length - 1][0] + (o.x1 - o.x0) * 0.02) return null; let b = d[0]; for (const p of d) if (Math.abs(p[0] - v) < Math.abs(b[0] - v)) b = p; return b[1]; };
-    cx.setAttribute('x1', px); cx.setAttribute('x2', px); touchAt = Date.now(); tip.hidden = false; tip.innerHTML = `<b>${E(o.fmt(v))}</b>` + o.S.map((s) => [s, at(s.d)]).filter((x) => x[1] != null).map(([s, y]) => `<span><i class="${s.k}"></i>${P(y)}</span>`).join('');
+    cx.setAttribute('x1', px); cx.setAttribute('x2', px); touchAt = Date.now(); tip.hidden = false; tip.innerHTML = `<b>${E(o.fmt(v))}${o.at?.(v) ? ` · ${E(o.g.away.abbr)} ${o.at(v).a}–${o.at(v).h} ${E(o.g.home.abbr)}` : ''}</b>` + o.S.map((s) => [s, at(s.d)]).filter((x) => x[1] != null).map(([s, y]) => `<span><i class="${s.k}"></i>${E(o.g[y >= 0.5 ? 'home' : 'away'].abbr)} ${s.k === 'kal' ? C(Math.max(y, 1 - y)) : P(Math.max(y, 1 - y))}</span>`).join('');
     const x = px / o.W * r.width; tip.style.left = U.clamp(x, 48, r.width - 48) + 'px';
   }
 
@@ -321,7 +359,7 @@ const VIEWS = (() => {
 
   /** panels inside the open game window */
   function finder(g, force) {
-    if (!force && touching()) return; set($('#fOdds'), oddsHTML(g)); const h = gaugeHTML(g); set($('#fRadar'), h); const bx = $('#fBoxBox'); if (bx) { bx.hidden = g.state === 'pre'; if (!bx.hidden && bx.open) set($('#fBoxS'), boxHTML(g)); }
+    boxPaint(g); LIVE.paint(g); if (!force && touching()) return; set($('#fOdds'), oddsHTML(g)); set($('#fRadar'), gaugeHTML(g));
   }
 
   // ---------- wallpaper: a lit leather ball over a night court, drawn once ----------
@@ -416,5 +454,5 @@ const VIEWS = (() => {
     navigator.serviceWorker?.addEventListener?.('message', (e) => { if (e.data?.go) go(String(e.data.go)); }); if (/^#fast/.test(location.hash)) setTimeout(goFast, 1200);
     (window.requestIdleCallback || setTimeout)(() => wall()); window.addEventListener('resize', () => setTimeout(wall, 120)); const t = setInterval(() => { splash(); if (spGone) clearInterval(t); }, 150); document.body.dataset.tab = 'games';
   }
-  return { init, show, render, finder, alert, touching, touched: () => touchAt > 0, tab: () => cur, ask, VS };
+  return { boxPaint, init, show, render, finder, alert, touching, touched: () => touchAt > 0, tab: () => cur, ask, VS };
 })();

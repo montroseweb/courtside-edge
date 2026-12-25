@@ -198,3 +198,11 @@ Midnight navy, real glass, real gloss: bright top half, hard line at the middle,
 3. Tune on one part of the season and check on the other.
 4. Keep it only if the held-out part improves. Otherwise show it as context or drop it.
 5. Update the tables here and in the app together.
+
+
+## Live game window (Dec 25, 2026)
+- `src/live.js` owns the open game: the single-game ESPN feed every second, the full box and plays the moment it changes. Score, quarters, box, plays and court are painted from one game object, so they can never disagree for longer than a feed gap. ESPN itself runs about 20–40 seconds behind the real play; the app adds 1–2.
+- Every play comes from the official text or from the box score itself. Never draw a shot spot the feed did not give. A basket known only from the box shows without a spot until the official play arrives.
+- Box order: PTS REB AST 3PT 2PT BLK STL +/−. Green glow = well above the player's own rate for the minutes, or big for anyone. Red = well below.
+- Win chance chart: away team pulls up, home team pulls down, three biggest swings numbered (tap to replay on the court), market price in amber, one line on what the next checkpoint would do. Full game by default, 1 hour and 15 minutes as options.
+- Live win chance uses lead and spread weights by time left (knots in `model.js`), checked on 453 games of 2026-27: log loss 0.4583 → 0.4544. The comeback odds were refitted on it.

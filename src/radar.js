@@ -2,19 +2,20 @@
    radar.js — odds history, the expected and projected lines, and
    the comeback radar. The comeback odds are fitted on 453 real
    2026-27 games and checked on games held out of the fit
-   (said 25% / 35% / 45% / 60% → happened 25% / 38% / 43% / 62%).
+   (said 25% / 35% / 45% / 61% → happened 32% / 39% / 48% / 63%).
    ============================================================ */
 
 const RADAR = (() => {
   const ST = new Map(), EV = [], lg = (p) => Math.log(p / (1 - p)), sg = (z) => 1 / (1 + Math.exp(-z));
   // measured on the same 453 games: an alert gives a median 6 minutes of warning; 54% of alerted teams took the lead, 30% won
-  const RECORD = { alerts: 454, led: 54, won: 30, warn: 6, buy: [3, -6, 13] }; // buy: ¢ a contract at Kalshi’s real ask one minute after 774 replayed alerts (season, first half, second half)
+  const RECORD = { alerts: 467, led: 49, won: 28, warn: 6, buy: [-2, -7, 2] }; // buy: ¢ a contract at the real ask one minute after 571 replayed alerts (season, first half, second half)
+  const UP = 0.3, SWING = 0.28; // how far the odds must move before an alert
   let on = U.store.get('radar', true), push = U.store.get('radarPush', false);
   /** chance the trailing team takes the lead at some point before the end */
   function leadChance(g, wp = g.wp) {
     const ls = g.ls; if (!ls || ls.pre || ls.post || !ls.margin || ls.elapsed < 4) return null;
     const side = ls.margin < 0 ? 'home' : 'away', D = Math.abs(ls.margin), pw = side === 'home' ? wp : 1 - wp;
-    return { side, D, win: pw, lead: U.clamp(sg(1.724 + 0.788 * lg(U.clamp(pw, 0.004, 0.99)) - 0.394 * D / Math.sqrt(ls.rem + 0.5)), pw, 0.97) };
+    return { side, D, win: pw, lead: U.clamp(sg(1.933 + 0.709 * lg(U.clamp(pw, 0.004, 0.99)) - 0.675 * D / Math.sqrt(ls.rem + 0.5)), pw, 0.97) };
   }
   function seedHistory(g, S) { // replay the scoring so far, so opening the app mid-game still knows the biggest deficits
     if (S.seeded === (g.events?.length || 0) || !g.events?.length) return; const first = !S.seeded; S.seeded = g.events.length; if (!first) return;
@@ -48,13 +49,13 @@ const RADAR = (() => {
         const s = c.side;
         if (S.max[s] >= 8) S.low[s] = S.low[s] == null ? c.lead : Math.min(S.low[s], c.lead);
         const up = S.low[s] != null ? c.lead - S.low[s] : 0; S.up = up;
-        if (S.max[s] >= 8 && up >= 0.12 && c.D >= 3 && g.ls.elapsed <= 44 && !S.fired[s]) { S.fired[s] = now; fire(g, { k: 'come', side: s, t: `${g[s].name} comeback building`, d: `Down ${c.D} (was ${S.max[s]}). ${Math.round(sh.lead * 100)}% to take the lead, ${Math.round(sh.win * 100)}% to win.`, lead: c.lead }); }
+        if (S.max[s] >= 8 && up >= UP && c.D >= 3 && g.ls.elapsed <= 44 && !S.fired[s]) { S.fired[s] = now; fire(g, { k: 'come', side: s, t: `${g[s].name} comeback building`, d: `Down ${c.D} (was ${S.max[s]}). ${Math.round(sh.lead * 100)}% to take the lead, ${Math.round(sh.win * 100)}% to win.`, lead: c.lead }); }
         if (up < 0.03 && S.fired[s] && now - S.fired[s] > 8 * 60e3) S.fired[s] = 0; // the push died; a new one may be reported
       }
       // big swing: win probability moved 14+ points within three game minutes
       const el = g.ls.elapsed; S.swing.push({ el, w: w0 }); while (S.swing.length && el - S.swing[0].el > 3) S.swing.shift();
       const b = S.swing[0], d = b ? w0 - b.w : 0;
-      if (Math.abs(d) >= 0.14 && now - (S.fired.swing || 0) > 6 * 60e3 && g.ls.rem > 1) { S.fired.swing = now; const s = d > 0 ? 'home' : 'away'; fire(g, { k: 'swing', side: s, t: `Big shift to ${g[s].name}`, d: `Win chance moved ${Math.round(Math.abs(d) * 100)} points in ${Math.max(1, Math.round(el - b.el))} game minute${Math.max(1, Math.round(el - b.el)) > 1 ? 's' : ''}${g.run?.side === s && g.run.pts >= 7 ? ` on a ${g.run.pts}–${g.run.opp} run` : ''}.` }); }
+      if (Math.abs(d) >= SWING && now - (S.fired.swing || 0) > 6 * 60e3 && g.ls.rem > 1) { S.fired.swing = now; const s = d > 0 ? 'home' : 'away'; fire(g, { k: 'swing', side: s, t: `Big shift to ${g[s].name}`, d: `Win chance moved ${Math.round(Math.abs(d) * 100)} points in ${Math.max(1, Math.round(el - b.el))} game minute${Math.max(1, Math.round(el - b.el)) > 1 ? 's' : ''}${g.run?.side === s && g.run.pts >= 7 ? ` on a ${g.run.pts}–${g.run.opp} run` : ''}.` }); }
     }
   }
   function fire(g, e) {

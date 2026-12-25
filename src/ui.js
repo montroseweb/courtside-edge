@@ -310,14 +310,15 @@ const UI = (() => {
         <span class="wbtns"><button class="wb cl" id="fClose" aria-label="Close Pick Finder">✕</button></span></div>
       <div class="fbody">
         <section class="fhero">
-          <div class="courtbox big"><canvas class="court"></canvas></div>
+          <div class="aero"><div class="courtbox big"><canvas class="court"></canvas><i class="shine"></i></div><div id="fPc"></div></div>
           <div class="lcd big">
             <div class="tm away">${logoImg(g.away)}<div><b>${U.esc(g.away.abbr)}</b><small class="rec">${U.esc(g.away.record)}</small></div></div>
             <div class="mid"><span class="sc sa"></span><span class="clk"><b></b><small></small></span><span class="sc sh"></span></div>
             <div class="tm home"><div><b>${U.esc(g.home.abbr)}</b><small class="rec">${U.esc(g.home.record)}</small></div>${logoImg(g.home)}</div>
           </div>
-          ${wpBarHTML()}
+          <details class="pane fold" id="fPbpBox" hidden><summary><h3><span class="ico i-list"></span>Play by Play<small id="fPbpN"></small></h3></summary><div id="fPbp"></div></details>
           <div class="qtab" id="fQtab"></div>
+          ${wpBarHTML()}
           <div class="wpt" id="fOdds"></div>
           <div id="fRadar"></div>
           <details class="pane fold" id="fBoxBox" open hidden><summary><h3><span class="ico i-board"></span>Live Box Score</h3></summary><div id="fBoxS"></div></details>
@@ -350,7 +351,7 @@ const UI = (() => {
     document.body.classList.add('finder-open');
     const court = COURT.create($('canvas', el), { big: true });
     court.setGame(g);
-    finder = { id, court, el };
+    finder = { id, court, el }; LIVE.open(g); $('.fhero', el).addEventListener('click', (e) => { const x = STATE.games.get(id); if (x) LIVE.click(e, x); }); $('#fPbpBox').addEventListener('toggle', () => { const x = STATE.games.get(id); if (x) LIVE.paint(x); });
     $('#fClose').onclick = () => { clearHash(); closeFinder(); };
     $('#fFilter').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; F.filter = b.dataset.f; $$('#fFilter .chip').forEach((x) => x.classList.toggle('on', x === b)); updateFinder(true); };
     $('#fPlay').onchange = (e) => { F.playable = e.target.checked; updateFinder(true); };
@@ -743,18 +744,30 @@ const UI = (() => {
     const cands = (ev.all || []).filter((p) => !(F.noCombo && isCombo(p))).map((p) => ({ p, g }));
     return PARLAY.build(cands, { pool: 24, max: 5, minLeg: Math.max(0.45, F.minP), ...(window.__PXOPT || {}) });
   }
+  /** score, clock, quarters: one read of the game object, so they always agree */
+  function paintTop(g) {
+    const el = finder.el, s = statusLine(g), sa = $('.lcd .sa', el), sh = $('.lcd .sh', el), tx = (x, v) => { if (x.textContent !== v) x.textContent = v; };
+    if (sa.textContent !== String(g.away.score)) { sa.textContent = g.away.score; bump(sa); }
+    if (sh.textContent !== String(g.home.score)) { sh.textContent = g.home.score; bump(sh); }
+    tx($('.lcd .clk b', el), s.main); tx($('.lcd .clk small', el), s.sub); updateWP($('.fhero', el), g); morph($('#fQtab'), qtabHTML(g));
+  }
+  /** new live data just landed: put it on screen now instead of at the next half-second tick */
+  function livePaint(g) { if (finder?.id !== g.id) return; paintTop(g); LIVE.paint(g); VIEWS.boxPaint(g); }
+  const courtPlay = (g, p, ms) => { if (finder?.id === g.id) finder.court.show(p, ms); };
+  /** change only what differs, so photos, scroll and taps survive an update */
+  function morph(el, html) {
+    if (!el || el._h === html) return; const had = el._h != null; el._h = html; if (!had) { el.innerHTML = html; return; }
+    const t = document.createElement('div'); t.innerHTML = html;
+    const same = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && a.childNodes.length === b.childNodes.length && [...a.childNodes].every((x, i) => same(x, b.childNodes[i]));
+    const put = (a, b) => { if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; } if (a.nodeType !== 1) return; for (const n of b.getAttributeNames()) if (a.getAttribute(n) !== b.getAttribute(n)) a.setAttribute(n, b.getAttribute(n)); for (const n of a.getAttributeNames()) if (!b.hasAttribute(n)) a.removeAttribute(n); a.childNodes.forEach((x, i) => put(x, b.childNodes[i])); };
+    const A = [...el.childNodes], B = [...t.childNodes]; if (A.length === B.length) A.forEach((x, i) => { if (same(x, B[i])) put(x, B[i]); else x.replaceWith(B[i]); }); else el.replaceChildren(...B);
+  }
   function updateFinder(force) {
     if (!finder) return;
     const g = STATE.games.get(finder.id); if (!g) return;
     const el = finder.el;
     finder.court.setGame(g);
-    const s = statusLine(g);
-    const sa = $('.lcd .sa', el), sh = $('.lcd .sh', el);
-    if (sa.textContent !== String(g.away.score)) { sa.textContent = g.away.score; bump(sa); }
-    if (sh.textContent !== String(g.home.score)) { sh.textContent = g.home.score; bump(sh); }
-    $('.lcd .clk b', el).textContent = s.main; $('.lcd .clk small', el).textContent = s.sub;
-    updateWP($('.fhero', el), g);
-    const qh = qtabHTML(g), qe = $('#fQtab'); if (qe._h !== qh) { qe.innerHTML = qh; qe._h = qh; }
+    paintTop(g);
     VIEWS.finder(g, force);
     $('#fProbs').innerHTML = probsHTML(g);
     $('#fLines').innerHTML = linesHTML(g);
@@ -832,5 +845,5 @@ const UI = (() => {
     NET.onChange(() => { clearTimeout(init._t); init._t = setTimeout(renderFeeds, 200); });
   }
 
-  return { init, renderGames, updateCard, renderDates, renderFeeds, renderTicker, openFinder, closeFinder, updateFinder, scoreFx, banner, finderId: () => finder?.id || null, heading, avatarHTML, logoImg, statRow, parlaysFor, renderBest, sideTxt: (p, g) => sideTxt(p, g), F };
+  return { livePaint, courtPlay, morph, init, renderGames, updateCard, renderDates, renderFeeds, renderTicker, openFinder, closeFinder, updateFinder, scoreFx, banner, finderId: () => finder?.id || null, heading, avatarHTML, logoImg, statRow, parlaysFor, renderBest, sideTxt: (p, g) => sideTxt(p, g), F };
 })();

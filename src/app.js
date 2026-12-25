@@ -36,12 +36,9 @@ const APP = (() => {
     for (const [side, d] of [['home', dh], ['away', da]]) {
       if (d <= 0) continue;
       g.events.push({ t: now, side, pts: d, el });
-      const shot = g.hasPbp ? null : COURT.synthShot(side, Math.min(3, d), Math.random);
-      if (shot && d >= 2) g.shots.push({ ...shot, side, made: true, t: now });
       UI.scoreFx(g, side, Math.min(d, 3), { leadChange: lead });
     }
     if (g.events.length > 200) g.events.splice(0, g.events.length - 200);
-    if (g.shots.length > 200) g.shots.splice(0, g.shots.length - 200);
     computeRun(g);
   }
   function computeRun(g) {
@@ -57,12 +54,12 @@ const APP = (() => {
       if (!g) { g = makeGame(p); STATE.games.set(p.id, g); continue; }
       const cur = progress(g.state, g.period, g.clockSec, g.home.score + g.away.score);
       const inc = progress(p.state, p.period, p.clockSec, p.home.score + p.away.score);
-      Object.assign(g, { odds: p.odds || g.odds, espnWP: p.espnWP ?? g.espnWP, lastPlay: p.lastPlay || g.lastPlay, broadcast: p.broadcast || g.broadcast, nat: p.nat?.length ? p.nat : g.nat, note: p.note || g.note, venue: p.venue?.name ? p.venue : g.venue });
+      if (p.odds !== undefined || p.name) Object.assign(g, { odds: p.odds || g.odds, espnWP: p.espnWP ?? g.espnWP, lastPlay: p.lastPlay && (!g.lastPlay || inc >= cur) ? p.lastPlay : g.lastPlay, broadcast: p.broadcast || g.broadcast, nat: p.nat?.length ? p.nat : g.nat, note: p.note || g.note, venue: p.venue?.name ? p.venue : g.venue });
       for (const side of ['home', 'away']) { g[side].record = p[side].record || g[side].record; if (p[side].logo) g[side].logo = p[side].logo; }
       if (inc >= cur) {
         Object.assign(g, { state: p.state, statusName: p.statusName, detail: p.detail, shortDetail: p.shortDetail, period: p.period, clockSec: p.clockSec, displayClock: p.displayClock, completed: p.completed });
-        g.home.line = p.home.line; g.away.line = p.away.line;
-        applyScore(g, p.home.score, p.away.score, 'espn');
+        const n = (x) => x.line.length; if (n(p.home) >= n(g.home) || p.state !== 'in') { g.home.line = p.home.line; g.away.line = p.away.line; }
+        const [hs, as] = p.state === 'in' ? LIVE.floor(g, p.home.score, p.away.score) : [p.home.score, p.away.score]; applyScore(g, hs, as, 'espn'); LIVE.quarters(g);
       }
     }
   }
@@ -87,7 +84,7 @@ const APP = (() => {
         if (st === 'post') { g.statusName = 'STATUS_FINAL'; g.detail = n.statusText || 'Final'; }
         if (n.home.line.length) g.home.line = n.home.line;
         if (n.away.line.length) g.away.line = n.away.line;
-        applyScore(g, n.home.score, n.away.score, 'nba');
+        applyScore(g, n.home.score, n.away.score, 'nba'); LIVE.quarters(g);
         if (was !== st) g.srcFlip = Date.now();
       }
     }
@@ -117,7 +114,7 @@ const APP = (() => {
       const quiet = !g.lastScoreAt || now - g.lastScoreAt > 20000;
       // late in games the strength inversion amplifies noise (÷τ), so only calibrate with >~10 min left
       if (kp != null && quiet && g.ls.tau > 0.2 && (mlH || mlA).seenAt > now - 15000) {
-        const d0 = MODEL.marginDist(g.ls, 0), sm = (d0.sd * U.normInv(U.clamp(kp, 0.02, 0.98)) - d0.mu) / g.ls.tau;
+        const sm = MODEL.impliedSpread(g.ls, kp);
         const smc = U.clamp(sm, g.pre.spread - 8, g.pre.spread + 8);
         g.sMkt = g.sMkt == null ? smc : g.sMkt * 0.85 + smc * 0.15;
       }
@@ -141,6 +138,7 @@ const APP = (() => {
       const H = g.wpHist || (g.wpHist = []), el = g.ls.elapsed, last = H[H.length - 1];
       if (!last || el - last.el >= 0.15 || Math.abs(g.wp - last.wp) >= 0.01) { H.push({ el, wp: g.wp, kp: g.kp }); if (H.length > 700) H.splice(1, 1); }
     }
+    if (g.plays?.length) fromPlays(g);
     if (g.state === 'in') computeRun(g);
   }
 
@@ -177,6 +175,12 @@ const APP = (() => {
     const ids = [...new Set([STATE.focus, ...MYB.watch()].filter(Boolean))];
     await Promise.all(ids.map((id) => { const g = STATE.games.get(id); return g ? pollGame(g).catch(() => { }) : null; }));
   }
+  // the open live game: the small feed each second, the full box and plays the moment something changes
+  const mergeOne = (L) => { mergeEspn(L); const g = STATE.games.get(L[0]?.id); if (g) mergeOne.score(g); };
+  mergeOne.score = (g) => { const f = g.floor; if (g.state === 'in' && f && Date.now() - f.t < 15e3) applyScore(g, Math.max(g.home.score, f.hs), Math.max(g.away.score, f.as), 'box'); LIVE.quarters(g); };
+  mergeOne.box = (g, b, src) => { setBox(g, b, src); };
+  const espnSrc = (g) => !g.nbaId || (g._boxFail || 0) > 2; // the league's own feed blocks browsers on most hosts
+  async function pollOpen() { const g = STATE.focus && STATE.games.get(STATE.focus); if (!g || NET.isDemo() || !espnSrc(g) || !INTEL.get(g.id)) return; if (g.state === 'in' || (g.state === 'post' && Date.now() - g.date < 5 * 3600e3 && !g._fin)) { await LIVE.poll(g, mergeOne); if (g.state === 'post' && (g.plays || []).some((p) => /^end of game/i.test(p.raw))) g._fin = 1; } }
   async function pollGame(g) {
     const live = g.state === 'in';
     const tasks = [];
@@ -192,19 +196,11 @@ const APP = (() => {
     }
     const rec = INTEL.get(g.id);
     const propsWaiting = rec && !rec.loading && rec.players.size === 0 && Date.now() - (g._intelAt || 0) > 5000 && KALSHI.marketsFor(g.kkey).some((m) => m.kind === 'prop');
-    const espnLive = live && (!g.nbaId || (g._boxFail || 0) > 2); // ESPN is the live box-score source
+    const own = g.id === STATE.focus && live && espnSrc(g) && !NET.isDemo(), espnLive = live && espnSrc(g) && !own; // own: LIVE.poll brings the box and plays
     if (!rec || propsWaiting || Date.now() - (g._intelAt || 0) > (live ? (espnLive ? 3000 : 15000) : 90000)) {
       g._intelAt = Date.now();
       tasks.push(INTEL.ensure(g, { props: true, focus: true, fast: espnLive }).then((r) => {
-        if ((!g.nbaId || (g._boxFail || 0) > 2) && r.summary?.box?.length && g.state !== 'pre') setBox(g, { players: r.summary.box, at: Date.now() }, 'espn');
-        if (!g.hasPbp && r.summary?.plays?.length) seedFromEspnPlays(g, r.summary.plays);
-        // seed the win-probability timeline from ESPN's per-play probabilities when opening a game mid-way
-        const firstEl = g.wpHist?.[0]?.el ?? Infinity;
-        if (firstEl > 2 && r.summary?.wp?.length && r.summary.plays?.length) {
-          const byId = new Map(r.summary.plays.map((p) => [p.id, p]));
-          const seed = r.summary.wp.map((w) => { const pl = byId.get(w.playId); return pl ? { el: U.minutesElapsed(pl.period, pl.clockSec ?? 0), wp: w.home, kp: null } : null; }).filter((d) => d && d.el < firstEl);
-          if (seed.length > 5) g.wpHist = seed.filter((_, i) => i % Math.ceil(seed.length / 300) === 0).concat(g.wpHist || []);
-        }
+        if (espnSrc(g) && g.state !== 'pre' && r.summary && r.summary !== g._sumSeen) { g._sumSeen = r.summary; if (!own || !STATE.box.get(g.id)) LIVE.take(g, r.summary, setBox); }
         STATE.liveAt = Date.now();
       }));
     } else if (rec && Date.now() - rec.projAt > 30000) INTEL.project(g, rec);
@@ -237,47 +233,14 @@ const APP = (() => {
   }
   function setPbp(g, acts) {
     if (!acts) return;
-    g.hasPbp = true;
-    const shots = [];
-    let poss = null;
-    for (const a of acts) {
-      if (a.shot && a.x != null && a.y != null) {
-        const side = a.team === g.home.code ? 'home' : a.team === g.away.code ? 'away' : null;
-        if (side) { const p = COURT.mapShot(side, { src: 'nba', x: a.x, y: a.y }); shots.push({ ...p, side, made: a.made, t: a.ts || Date.now() }); }
-      }
-    }
+    g.hasPbp = true; let poss = null; LIVE.fromNba(g, acts);
     const last = acts[acts.length - 1];
     if (last?.poss) { const tid = String(last.poss); poss = acts.find((a) => String(a.teamId) === tid)?.team; }
     g.poss = poss ? (poss === g.home.code ? 'home' : 'away') : null;
-    g.shots = shots.slice(-200);
-    // reconstruct scoring events for momentum
-    const ev = []; let ph = 0, pa = 0;
-    for (const a of acts) {
-      if (a.hs == null || a.as == null) continue;
-      const el = U.minutesElapsed(a.period, a.clockSec ?? 0);
-      if (a.hs > ph) ev.push({ t: a.ts || 0, side: 'home', pts: a.hs - ph, el });
-      if (a.as > pa) ev.push({ t: a.ts || 0, side: 'away', pts: a.as - pa, el });
-      ph = Math.max(ph, a.hs); pa = Math.max(pa, a.as);
-    }
-    if (ev.length) { g.events = ev.slice(-200); computeRun(g); }
   }
-  function seedFromEspnPlays(g, plays) {
-    if (g._seedN === plays.length) return; g._seedN = plays.length; // refresh as new plays arrive
-    const ev = []; let ph = 0, pa = 0; const shots = [];
-    for (const p of plays) {
-      if (p.hs == null) continue;
-      const el = U.minutesElapsed(p.period, p.clockSec ?? 0);
-      if (p.hs > ph) ev.push({ t: 0, side: 'home', pts: p.hs - ph, el });
-      if (p.as > pa) ev.push({ t: 0, side: 'away', pts: p.as - pa, el });
-      ph = Math.max(ph, p.hs); pa = Math.max(pa, p.as);
-      if (p.x != null && p.y != null && /shot|jumper|layup|dunk|three|hook|tip/i.test(p.type + ' ' + p.text) && p.x >= 0 && p.x <= 50) {
-        const side = p.teamId === g.home.id ? 'home' : p.teamId === g.away.id ? 'away' : null;
-        if (side) shots.push({ ...COURT.mapShot(side, { src: 'espn', x: p.x, y: p.y }), side, made: /makes/i.test(p.text), t: Date.now() - 60e3 });
-      }
-    }
-    if (ev.length) { g.events = ev.slice(-200); computeRun(g); }
-    if (shots.length) g.shots = shots.slice(-200);
-  }
+
+  // the plays know every basket: momentum and runs read them
+  function fromPlays(g) { if (g._evSig === g.plays) return; g._evSig = g.plays; const ev = []; let ph = 0, pa = 0; for (const p of g.plays) { if (p.hs == null || p.as == null) continue; const el = U.minutesElapsed(p.per, p.clk ?? 0); if (p.hs > ph) ev.push({ t: p.at || 0, side: 'home', pts: p.hs - ph, el }); if (p.as > pa) ev.push({ t: p.at || 0, side: 'away', pts: p.as - pa, el }); ph = Math.max(ph, p.hs); pa = Math.max(pa, p.as); } if (ev.length) { g.events = ev.slice(-200); computeRun(g); } }
 
   // background: deep data + boxes for games that matter soon, so the ticker can include props
   let bgBusy = false;
@@ -350,7 +313,8 @@ const APP = (() => {
     resort();
     UI.renderGames();
     KALSHI.discover().catch(() => { });
-    every(() => (anyLive() ? 1000 : 15000), pollScores, gen);
+    every(() => (anyLive() ? (NET.isDemo() ? 1000 : 3000) : 15000), pollScores, gen); // the slate feed itself only changes every ~10 s
+    every(1000, pollOpen, gen);
     // NBA CDN blocks browsers on proxy-less hosts: after repeated failures check only every 2 min (ESPN covers live data)
     every(() => (NET.health('nba').level === 'down' && NET.state.nba.fail >= 3 ? 120000 : anyLive() ? 1000 : 30000), () => pollNba().catch(() => { }), gen);
     every(250, () => { const f = STATE.focus && STATE.games.get(STATE.focus); KALSHI.tick({ anyLive: anyLive(), soon: soon(), focusKey: f?.kkey, focusLive: f?.state === 'in' }); }, gen);
@@ -409,7 +373,7 @@ const APP = (() => {
     // installable app: cache the shell for instant launch from the home screen
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !inArtifact()) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => { });
     setTimeout(freshen, 1500); setInterval(freshen, 20 * 60e3);
-    if (/debug/.test(location.hash)) window.__CE = { STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI, VISION, FAVS, RADAR, BUDDY, CLOUD, TV, ROTA, VIEWS, APP };
+    if (/debug/.test(location.hash)) window.__ESPN = ESPN.parseSummary, window.__CE = { STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI, VISION, FAVS, RADAR, BUDDY, CLOUD, TV, ROTA, VIEWS, APP, LIVE, COURT };
     VIEWS.init();
     UI.init();
     MYB.init();

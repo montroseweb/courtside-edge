@@ -14,7 +14,7 @@
 <meta name="description" content="Live NBA courts, win probability and a Kalshi pick finder.">
 <title>Courtside Edge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Teko:wght@400;500;600;700&display=swap">
-<script>window.__CEV='4a69e3410b';</script>
+<script>window.__CEV='605b5ba898';</script>
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* Layout: Aero glass windows floating over a night "aurora" wallpaper; a black-glass
@@ -188,7 +188,7 @@ button { font: inherit; color: inherit; }
 .gcard:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 0 22px rgba(73, 176, 255, 0.35), 0 16px 34px rgba(0, 0, 0, 0.55); }
 .gcard.is-live { border-color: rgba(255, 120, 110, 0.55); }
 .courtbox { position: relative; margin: 8px 8px 0; border-radius: 6px; overflow: hidden; border: 1px solid rgba(0, 0, 0, 0.8); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 6px 14px rgba(0, 0, 0, 0.5); background: #111; }
-.courtbox canvas { display: block; width: 100%; height: auto; aspect-ratio: 102 / 58; max-width: 100%; }
+.courtbox canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 0.5686; max-width: 100%; } .courtbox.big canvas { aspect-ratio: 1 / 0.6; }
 .lastplay { position: absolute; left: 6px; right: 6px; bottom: 6px; font-size: 11.5px; padding: 3px 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.62); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid rgba(255, 255, 255, 0.12); }
 
 .lcd {
@@ -961,10 +961,22 @@ body[data-tab="buddy"] .page { padding-bottom: 0; } body[data-tab="buddy"] .page
 .chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px 4px; background: #0b1e42; border-top: 1px solid rgba(160, 205, 255, 0.25); } .chips button { flex: none; padding: 7px 12px; border-radius: 15px; font-size: 12.5px; color: #eaf3ff; cursor: pointer; border: 1px solid #020816; background: var(--gloss), linear-gradient(180deg, #38557f, #0d2246 50%, #14305e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); }
 .send { display: grid; grid-template-columns: minmax(0, 1fr) 42px; gap: 8px; padding: 6px 10px 10px; background: linear-gradient(180deg, #0b1e42, #102b58); } .send input { padding: 10px 15px; border-radius: 21px; color: #0a1a33; border: 1px solid #020816; outline: none; background: linear-gradient(180deg, #c5d2e5, #fff 9px); box-shadow: inset 0 2px 5px rgba(10, 25, 55, 0.6), 0 1px 0 rgba(255, 255, 255, 0.25); } .send input::placeholder { color: #60738f; } .snd { width: 42px; height: 42px; padding: 0; border-radius: 50%; cursor: pointer; border: 1px solid #06351a; position: relative; background: radial-gradient(ellipse 72% 44% at 50% 20%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.14) 88%, transparent 90%), linear-gradient(180deg, #4ed07b, #0f7434); box-shadow: 0 0 10px rgba(80, 215, 120, 0.5), 0 2px 4px rgba(0, 0, 0, 0.5); } .snd::before { content: ""; position: absolute; left: 14px; top: 12px; border: solid transparent; border-width: 8px 0 8px 14px; border-left-color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 40, 10, 0.7)); }
 
+/* the arena window: a sheet of Aero glass around the court, with a black-glass player bar under it */
+.aero { position: relative; padding: 7px 7px 8px; border-radius: 13px; border: 1px solid rgba(0, 5, 18, 0.95); background: linear-gradient(115deg, rgba(255, 255, 255, 0.34) 0 12%, rgba(255, 255, 255, 0.06) 12.4% 30%, rgba(255, 255, 255, 0.22) 30.4% 42%, rgba(255, 255, 255, 0.03) 42.4%), radial-gradient(90% 60% at 50% 104%, rgba(110, 215, 255, 0.75), transparent 75%), linear-gradient(180deg, #7fa9dc 0, #3f6fae 26px, #1a4079 60%, #14376f); box-shadow: inset 0 0 0 1px rgba(235, 247, 255, 0.72), 0 0 0 1px rgba(140, 205, 255, 0.28), 0 10px 26px rgba(0, 4, 18, 0.75), 0 0 26px rgba(80, 175, 255, 0.28); }
+.aero .courtbox.big { border-radius: 7px; border-color: #01050f; box-shadow: 0 0 0 1px rgba(225, 243, 255, 0.55), inset 0 0 14px #000; } .aero .shine { position: absolute; inset: 0; pointer-events: none; border-radius: 6px; background: linear-gradient(168deg, rgba(255, 255, 255, 0.24) 0, rgba(255, 255, 255, 0.07) 21%, transparent 21.4%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 10px rgba(0, 6, 24, 0.7); }
+#fPc:empty { display: none; } #fPc { margin-top: 7px; border-radius: 9px; overflow: hidden; border: 1px solid #000; background: linear-gradient(180deg, #56657c 0, #1d2839 49%, #02050b 50%, #0c1726 100%); box-shadow: 0 0 0 1px rgba(215, 238, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+.pc { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 10px 4px; height: 66px; } .pc-t b { display: block; font: 600 21px/1.05 var(--f-display); letter-spacing: 0.01em; color: #fff; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pc-t small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-size: 13px; line-height: 1.2; color: #cfe2fb; }
+.pf { position: relative; display: block; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; border: 2px solid var(--c); background: linear-gradient(180deg, #f4f9ff, #9db7d8); box-shadow: 0 0 0 1px #000, 0 0 9px var(--c); } .pf img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; } .pf img.pfl { object-fit: contain; padding: 4px; } .pf i { display: grid; place-items: center; height: 100%; font: 700 19px/1 var(--f-display); font-style: normal; color: #fff; background: var(--c); } .pf::after { content: ""; position: absolute; left: 8%; right: 8%; top: 3%; height: 44%; border-radius: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.05)); pointer-events: none; }
+.tg { flex: none; min-width: 34px; padding: 5px 9px 3px; border-radius: 6px; text-align: center; font: 600 17px/1 var(--f-display); font-style: normal; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 0, 0, 0.8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6); --a: #5684c4; --b: #1c4380; background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.08) 49%, transparent 50%), linear-gradient(180deg, var(--a), var(--b)); } .tg.g { --a: #38b364; --b: #0c6a30; } .tg.r { --a: #c74b3c; --b: #7a1a10; } .tg.v { --a: #8d68d8; --b: #46258c; } .tg.y { --a: #c98a12; --b: #7a4d00; }
+.ptb { display: grid; grid-template-columns: 34px 44px 34px minmax(24px, 1fr) auto auto; gap: 5px; align-items: center; padding: 3px 9px 7px; } .pbk, .porb { padding: 0; border: 1px solid #000; cursor: pointer; display: grid; place-items: center; color: #e8f4ff; } .pbk { width: 34px; height: 30px; border-radius: 8px; background: linear-gradient(180deg, #6f829c, #29374c 49%, #0a121e 50%, #223149); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55); } .pbk:disabled { opacity: 0.38; } .pbk svg { width: 17px; fill: currentColor; } .porb { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(ellipse 74% 46% at 50% 19%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.18) 88%, transparent 90%), radial-gradient(80% 60% at 50% 104%, #8fe3ff, transparent 75%), linear-gradient(180deg, #4a93e0, #0b3f8c); box-shadow: 0 0 0 1px rgba(200, 230, 255, 0.45), 0 0 12px rgba(80, 180, 255, 0.75); } .porb svg { width: 24px; fill: #fff; filter: drop-shadow(0 1px 1px rgba(0, 20, 60, 0.8)); } .pbk:active, .porb:active { filter: brightness(1.35); }
+.ptr { height: 8px; border-radius: 5px; background: linear-gradient(180deg, #000, #22304a); box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.22); overflow: hidden; } .ptr i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(180deg, #d3f4ff, #52bdf5 49%, #1583cf 50%, #58ccff); box-shadow: 0 0 8px #54c0ff; transition: width 0.3s; } .ptm { font: 500 14px/1.05 var(--f-display); color: #b9d0ee; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } .ptm b { display: block; font-weight: 600; font-size: 16px; color: #fff; }
+.plv { min-height: 30px; padding: 2px 9px 0; border-radius: 8px; border: 1px solid #000; cursor: pointer; font: 600 15px/1 var(--f-display); color: #c4cfde; background: linear-gradient(180deg, #6f829c, #29374c 49%, #0a121e 50%, #223149); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55); } .plv i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; background: #66758a; } .plv.on { color: #fff; } .plv.on i { background: #ff4a3a; box-shadow: 0 0 7px #ff4a3a; }
+#fPbpBox { margin-top: 8px; } .hys { margin-bottom: 7px; flex-wrap: wrap; } .hyl { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; border-radius: 9px; border: 1px solid #020816; background: rgba(2, 8, 22, 0.55); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7); } .hy { width: 100%; display: grid; grid-template-columns: 38px 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 9px; text-align: left; color: inherit; cursor: pointer; background: none; border: 0; border-left: 3px solid var(--c); border-bottom: 1px solid rgba(160, 205, 255, 0.12); } .hy .pf { width: 32px; height: 32px; border-width: 1px; box-shadow: none; } .hy .pf i { font-size: 14px; } .hy.sc { background: linear-gradient(90deg, rgba(120, 190, 255, 0.17), transparent 75%); } .hy.on { background: linear-gradient(180deg, rgba(130, 205, 255, 0.42), rgba(60, 130, 215, 0.32)); box-shadow: inset 0 0 0 1px rgba(170, 220, 255, 0.55); } .hy-c { font: 500 15px/1 var(--f-display); font-style: normal; color: #a9c2e6; font-variant-numeric: tabular-nums; } .hy span:not(.pf) b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hy small { display: block; font-size: 12px; line-height: 1.25; color: var(--ink-2); } .hy-s { font: 600 18px/1 var(--f-display); font-style: normal; color: #fff; } .hy .tg { font-size: 13px; padding: 4px 6px 2px; } .hyb { display: flex; justify-content: space-between; padding: 7px 11px; font: 600 16px/1 var(--f-display); color: #dcecff; background: linear-gradient(180deg, #41689f, #173a72); }
+
 /* box score, odds chart, radar */
-.bxs { width: 100%; margin-top: 8px; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; } .bxs th:first-child { width: 32%; text-align: left; } .bxs thead th:last-child { width: 13%; } .bxs thead th { padding: 5px 2px; font: 700 11px/1 var(--f-body); color: #cfe2ff; text-align: right; border-bottom: 1px solid rgba(160, 205, 255, 0.35); } .bxs td { padding: 6px 2px; text-align: right; font: 600 18px/1 var(--f-display); } .bxs td.z { color: #6f87ab; } .bxs tbody th { padding: 6px 2px; font-weight: 400; } .bxs tbody th b { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bxs tbody th small { font-size: 11px; color: var(--ink-3); white-space: nowrap; } .bxs em { font-style: normal; color: #ffb3a6; } .bxs tbody tr + tr { border-top: 1px solid rgba(160, 205, 255, 0.12); } .bxs .st { background: rgba(110, 175, 255, 0.09); } .bxs .tt { background: rgba(255, 200, 110, 0.12); } .bxs .fl { color: #062411; background: linear-gradient(180deg, #d5ffdf, #46c86a); border-radius: 4px; animation: fl 3.6s ease-out forwards; } @keyframes fl { to { color: var(--ink); background-color: transparent; } 60%, 100% { background-image: none; color: var(--ink); } } .bxn { margin: 7px 2px 0; }
-.oc-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 6px; } .oc-h > b { font-size: 13px; } .oc-w { position: relative; touch-action: pan-y; } .oc { display: block; width: 100%; height: auto; } .oc text { font: 9.5px var(--f-body); fill: #87a0c4; } .og { stroke: rgba(150, 195, 250, 0.13); } .oh { stroke: rgba(180, 215, 255, 0.42); } .ob { fill: rgba(57, 135, 229, 0.17); } .ol { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ol.mod { stroke: #3987e5; } .ol.kal { stroke: #c98500; } .ol.prj { stroke: #3987e5; stroke-dasharray: 5 4; } .ol.exp { stroke: #8da0bb; stroke-width: 1.5; stroke-dasharray: 2 4; } .od { stroke: #0b1626; stroke-width: 2; } .od.mod { fill: #3987e5; } .od.kal { fill: #c98500; } .on { stroke: rgba(255, 255, 255, 0.4); } .ox { stroke: rgba(255, 255, 255, 0.7); }
-.oc-l { display: flex; flex-wrap: wrap; gap: 3px 13px; margin-top: 5px; font-size: 11.5px; color: var(--ink-2); } .oc-l i, .oc-tip i { display: inline-block; width: 15px; height: 0; margin-right: 5px; vertical-align: 3px; border-top: 2px solid #3987e5; } i.kal { border-color: #c98500 !important; } i.prj { border-top-style: dashed !important; } i.exp { border-top: 2px dotted #8da0bb !important; } .oc-n { margin: 6px 0 2px; font-size: 12.5px; color: var(--ink-2); } .oc-tip { position: absolute; top: 6px; transform: translateX(-50%); display: grid; gap: 1px; padding: 5px 9px; border-radius: 7px; font-size: 11.5px; white-space: nowrap; pointer-events: none; background: #06122a; border: 1px solid rgba(160, 205, 255, 0.45); }
+.bxs { width: 100%; margin-top: 8px; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; } .bxs th:first-child { width: 28%; text-align: left; } .bxs th.fr { width: 11.5%; } .bxs thead th { padding: 5px 2px; font: 700 11px/1 var(--f-body); color: #cfe2ff; text-align: right; border-bottom: 1px solid rgba(160, 205, 255, 0.35); } .bxs td { padding: 6px 1px; text-align: right; font: 600 18px/1 var(--f-display); } .bxs td.z { color: #7f97bb; } .bxs td.hi, .bxn i.hi { color: #5dff96; text-shadow: 0 0 5px rgba(70, 255, 140, 0.95), 0 0 13px rgba(40, 240, 115, 0.8); } .bxs td.lo, .bxn i.lo { color: #ff6f5e; text-shadow: 0 0 7px rgba(255, 70, 50, 0.6); } .bxn i { font-style: normal; font-weight: 600; } .bxs td.fr { font-size: 17px; } .bxs tr > :last-child { padding-right: 4px; } .oc-h { flex-wrap: nowrap; } .oc-h .segs { display: flex; flex: none; } .oc-h .segs button { flex: 0 0 auto; white-space: nowrap; padding-left: 10px; padding-right: 10px; } .wp .fav { padding: 0; } .bxs tbody th { padding: 6px 2px; font-weight: 400; } .bxs tbody th b { display: block; font-size: 12.5px; letter-spacing: -0.01em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bxs tbody th small { font-size: 11px; color: var(--ink-3); white-space: nowrap; } .bxs em { font-style: normal; color: #ffb3a6; } .bxs tbody tr + tr { border-top: 1px solid rgba(160, 205, 255, 0.12); } .bxs .st { background: rgba(110, 175, 255, 0.09); } .bxs .tt { background: rgba(255, 200, 110, 0.12); } .bxs .fl { color: #062411; background: linear-gradient(180deg, #d5ffdf, #46c86a); border-radius: 4px; animation: fl 3.6s ease-out forwards; } @keyframes fl { to { color: var(--ink); background-color: transparent; } 60%, 100% { background-image: none; color: var(--ink); } } .bxn { margin: 7px 2px 0; }
+.oc-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 6px; } .oc-h > b { font-size: 13px; } .oc-w { position: relative; touch-action: pan-y; } .oc { display: block; width: 100%; height: auto; } .oc text { font: 9.5px var(--f-body); fill: #87a0c4; } .og { stroke: rgba(150, 195, 250, 0.13); } .oh { stroke: rgba(180, 215, 255, 0.42); } .ob { fill: rgba(57, 135, 229, 0.17); } .ol { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ol.mod { stroke: #fff; } .ol.kal { stroke: #ffb52e; stroke-width: 1.6; } .ol.prj { stroke: #3987e5; stroke-dasharray: 5 4; } .ol.exp { stroke: #8da0bb; stroke-width: 1.5; stroke-dasharray: 2 4; } .od { stroke: #0b1626; stroke-width: 2; } .od.mod { fill: #fff; } .od.pulse { animation: odp 1.6s ease-in-out infinite; } @keyframes odp { 50% { stroke: #ffffff66; stroke-width: 7; } } .ot { font: 700 13px var(--f-display) !important; fill: #fff !important; paint-order: stroke; stroke: rgba(2, 8, 24, 0.75); stroke-width: 3px; } .oturn { cursor: pointer; } .oturn circle { fill: #06122a; stroke: #fff; stroke-width: 1.5; } .oturn text { font: 700 11px var(--f-body); fill: #fff; } .od.kal { fill: #c98500; } .on { stroke: rgba(255, 255, 255, 0.4); } .ox { stroke: rgba(255, 255, 255, 0.7); }
+.oc-l { display: flex; flex-wrap: wrap; gap: 3px 13px; margin-top: 5px; font-size: 11.5px; color: var(--ink-2); } .oc-l i, .oc-tip i { display: inline-block; width: 15px; height: 0; margin-right: 5px; vertical-align: 3px; border-top: 2px solid #fff; } i.kal { border-color: #ffb52e !important; } i.prj { border-top-style: dashed !important; } i.exp { border-top: 2px dotted #8da0bb !important; } .oc-n { margin: 6px 0 1px; font-size: 13px; color: var(--ink-2); } .oc-n span + span { display: block; margin-top: 2px; } .oc-n b { font-weight: 600; color: #fff; } .oc-m { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; font-size: 13px; color: var(--ink-2); } .oc-m b { font: 600 18px/1 var(--f-display); color: #fff; } .oc-m small { font-size: 12px; } .oc-m > i { width: 14px; height: 0; border-top: 2px solid #ffb52e; align-self: center; } .otl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 6px; } .otl button { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 5px 6px; text-align: left; color: #fff; cursor: pointer; border-radius: 8px; border: 1px solid #020816; border-bottom: 2px solid var(--c); background: linear-gradient(180deg, #38557f, #0d2246 50%, #14305e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); } .otl em { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 700 11px/1 var(--f-body); font-style: normal; background: #06122a; border: 1px solid #fff; } .otl b { display: block; font: 600 15px/1.1 var(--f-display); white-space: nowrap; } .otl small { display: block; font-size: 11px; letter-spacing: -0.01em; color: #cfe2fb; white-space: nowrap; } .oc-tip { position: absolute; top: 6px; transform: translateX(-50%); display: grid; gap: 1px; padding: 5px 9px; border-radius: 7px; font-size: 11.5px; white-space: nowrap; pointer-events: none; background: #06122a; border: 1px solid rgba(160, 205, 255, 0.45); }
 .radlist { padding: 9px; display: grid; gap: 8px; } .rad { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 11px; align-items: center; padding: 8px 10px; border-radius: 11px; border: 1px solid #020816; background: linear-gradient(180deg, rgba(150, 200, 255, 0.26), rgba(5, 16, 38, 0.65) 34px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); } #fRadar .rad { margin-top: 8px; } #fRadar:empty { display: none; } .rad.hot { border-color: #ffb14a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 16px rgba(255, 165, 60, 0.5); } .rad-d { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #06122a 56%, transparent 58%), conic-gradient(#ffb14a calc(var(--v) * 1turn), #17315c 0); box-shadow: 0 0 0 1px #01060f, inset 0 1px 0 rgba(255, 255, 255, 0.4); } .rad-d b { font: 600 18px/1 var(--f-display); } .rad-t { display: grid; gap: 1px; } .rad-t b { font-size: 14px; } .rad-t b em { margin-left: 7px; font: 700 9.5px/1 var(--f-body); font-style: normal; padding: 3px 6px; border-radius: 7px; color: #332200; background: linear-gradient(180deg, #fff2c2, #f0ad2b); } .rad-t span { font-size: 12.5px; color: var(--ink-2); } .rad-t small { font-size: 12px; color: #ffe0a3; } .rad-f { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 2px 3px; } .radlist p { margin: 0 3px; }
 .fast { display: grid; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid #03210f; background: linear-gradient(180deg, rgba(150, 255, 190, 0.3), rgba(6, 40, 34, 0.75) 38px, rgba(4, 18, 36, 0.85)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); } .fast.hot { border-color: #ffb14a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 16px rgba(255, 165, 60, 0.5); } .fast-h { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 11px; align-items: center; } .fast .nb { margin: 0; } .fast a.gbtn { text-align: center; text-decoration: none; } .radlist > .vh { margin: 2px 2px 0; }
 .ph { display: grid; gap: 7px; justify-items: start; padding: 10px 12px; border-radius: 10px; background: rgba(2, 8, 22, 0.5); box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.1); } .ph > b { font: 600 19px/1.1 var(--f-display); } .ph small { font-size: 12.5px; line-height: 1.4; color: var(--ink-2); } .ph ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .ph a.gel { display: inline-block; color: #eaf3ff; text-decoration: none; } .ph .gbtn { width: 100%; } .alert i.flash { background: radial-gradient(ellipse 72% 44% at 50% 20%, rgba(255, 255, 255, 0.9), transparent 90%), linear-gradient(180deg, #3fcb6c, #0a5a28); }
@@ -1618,7 +1630,7 @@ const ESPN = (() => {
         note: (c.notes || []).map((n) => n.headline).filter(Boolean).join(' · '),
         odds: parseOdds((c.odds || [])[0], home, away),
         espnWP: prob && isFinite(+prob.homeWinPercentage) ? +prob.homeWinPercentage : null,
-        lastPlay: lp ? { text: lp.text || '', teamId: String(lp.team?.id || ''), value: +lp.scoreValue || 0, id: String(lp.id || '') } : null,
+        lastPlay: lp ? { text: lp.text || '', type: lp.type?.text || '', teamId: String(lp.team?.id || ''), value: +lp.scoreValue || 0, id: String(lp.id || ''), who: (lp.athletesInvolved || []).map((a) => String(a.id)) } : null,
         src: 'espn', seenAt: Date.now(),
       });
     }
@@ -1673,7 +1685,10 @@ const ESPN = (() => {
     if (!j) return null;
     const hdr = j.header?.competitions?.[0];
     const out = { at: Date.now() };
-    if (hdr) out.status = parseStatus(hdr.status);
+    if (hdr) {
+      out.status = parseStatus(hdr.status); const C = (hdr.competitors || []).map((c) => [c.homeAway, { score: U.num(c.score) ?? 0, line: (c.linescores || []).map((l) => U.num(l.value ?? l.displayValue) ?? 0) }]), t = Object.fromEntries(C);
+      if (t.home && t.away) out.live = { id: String(j.header.id || game?.id || ''), ...out.status, home: t.home, away: t.away };
+    }
     // injuries
     out.injuries = {};
     for (const t of j.injuries || []) {
@@ -1724,7 +1739,7 @@ const ESPN = (() => {
       id: String(p.id), seq: +p.sequenceNumber || 0, period: +p.period?.number || 0, clockSec: U.clockStr(p.clock?.displayValue),
       text: p.text || '', type: p.type?.text || '', scoring: !!p.scoringPlay, value: +p.scoreValue || 0, teamId: String(p.team?.id || ''),
       hs: U.num(p.homeScore), as: U.num(p.awayScore), x: p.coordinate?.x, y: p.coordinate?.y,
-      who: (p.participants || []).map((q) => String(q.athlete?.id || '')),
+      who: (p.participants || []).map((q) => String(q.athlete?.id || '')), att: +p.pointsAttempted || 0, wall: Date.parse(p.wallclock) || 0,
     }));
     out.wp = (j.winprobability || []).map((w) => ({ playId: String(w.playId), home: +w.homeWinPercentage }));
     return out;
@@ -1817,6 +1832,8 @@ const ESPN = (() => {
     news: (teamId) => NET.get('espn', `${P}/news?team=${teamId}&limit=30`).then((j) => (j?.articles || []).map((a) => ({ head: a.headline || '', desc: a.description || '', at: Date.parse(a.published || a.lastModified) || 0, ids: (a.categories || []).filter((c) => c.type === 'athlete' && (c.athleteId || c.athlete?.id)).map((c) => String(c.athleteId || c.athlete?.id)) }))),
     teamStats: (teamId) => NET.get('espn', `${P}/teams/${teamId}/statistics`).then(parseTeamStats),
     scoreboard: (key) => NET.get('espn', `${P}/scoreboard?dates=${key}&limit=50`, { fresh: true, timeout: 6000 }).then(parseScoreboard),
+    one: (id) => NET.get('espn', `${P}/scoreboard/${id}`, { fresh: true, timeout: 5000 }).then((j) => parseScoreboard({ events: [j] })), // one game, 2.5 KB, usually the first to move
+    fresh: (id, game) => NET.get('espn', `${P}/summary?event=${id}&_=${Math.random().toString(36).slice(2, 9)}`, { fresh: true, timeout: 6000 }).then((j) => parseSummary(j, game)), // past the cache: about 8 s newer
     summary: (id, game) => NET.get('espn', `${P}/summary?event=${id}`, { fresh: true }).then((j) => parseSummary(j, game)),
     roster: (teamId) => NET.get('espn', `${P}/teams/${teamId}/roster`).then(parseRoster),
     standings: () => NET.get('espn', `/apis/v2/sports/basketball/nba/standings`).then(parseStandings),
@@ -2357,18 +2374,22 @@ const MODEL = (() => {
     // leads shrink: a margin built with t of the game left keeps only (1 − 0.5·t) of itself on average (fitted on 300
     // real 2026-27 games, checked on 153 later ones: log-loss 0.466 → 0.452; ESPN's own model scores 0.457)
     const t = Math.max(ls.tau, 1e-6), mu = ls.margin * (1 - (ls.elapsed > 0 ? 0.5 * t : 0)) + sEff * ls.tau;
-    const sd = Math.sqrt(11.5 * 11.5 * t + (ls.rem > 0 ? 8 * (1 - Math.exp(-ls.rem / 2)) : 0) + lateVar(ls.rem) * 0.4 + 0.02);
+    // spread of final margins around that path, measured on 453 real 2026-27 games (24 min left 10.6, 12 left 7.6, 3 left 4.2)
+    const sd = ls.elapsed > 0 ? Math.sqrt(190 * t + (ls.rem > 0 ? 12 * (1 - Math.exp(-ls.rem / 5)) : 0) + 0.02) : Math.sqrt(11.5 * 11.5 * t + 8 + lateVar(ls.rem) * 0.4 + 0.02);
     return { mu, sd };
   }
   function pHomeWin(ls, sEff) {
     if (ls.post) return ls.margin > 0 ? 1 : 0;
     if (ls.tau <= 0) return ls.margin > 0 ? 1 : ls.margin < 0 ? 0 : 0.5;
-    const { mu, sd } = marginDist(ls, sEff);
-    const pWin = 1 - U.normCdf((0.5 - mu) / sd);
-    const pTie = U.normCdf((0.5 - mu) / sd) - U.normCdf((-0.5 - mu) / sd);
-    const pOT = U.normCdf((sEff * 5 / 48) / (SIG * Math.sqrt(5 / 48)));
-    return U.clamp(pWin + pTie * pOT, 0.0005, 0.9995);
+    const r = Math.sqrt(Math.max(ls.tau, 1e-6));
+    return U.clamp(U.normCdf(knot(KA, ls.tau) * ls.margin / r + knot(KB, ls.tau) * sEff * r), 0.0005, 0.9995);
   }
+  // how much a lead and the pre-game spread count by share of regulation left. Fitted by others on 7,194 games through 2021-22 and
+  // later refit through 2025-26; on this season's 453 games it beat our own earlier formula in every part of the game (log loss 0.4583 → 0.4543)
+  const KT = [0, 1 / 48, 1 / 16, 1 / 8, 1 / 4, 1 / 2, 3 / 4, 1], KA = [0.028, 0.0504, 0.051, 0.0516, 0.0522, 0.0488, 0.0446, 0.0316], KB = [0.2443, 0.1548, 0.1255, 0.115, 0.0959, 0.0904, 0.0849, 0.0826];
+  function knot(K, t) { for (let i = 1; i < KT.length; i++) if (t <= KT[i]) return K[i - 1] + (K[i] - K[i - 1]) * (Math.max(0, t) - KT[i - 1]) / (KT[i] - KT[i - 1]); return K[K.length - 1]; }
+  /** the pre-game spread that would explain a live win price */
+  const impliedSpread = (ls, p) => { const r = Math.sqrt(Math.max(ls.tau, 1e-6)); return (U.normInv(U.clamp(p, 0.02, 0.98)) - knot(KA, ls.tau) * ls.margin / r) / (knot(KB, ls.tau) * r); };
   function totalDist(ls, tEff, g) {
     if (ls.post) return { mu: ls.total, sd: 0.01 };
     const preRate = tEff / 48;
@@ -2890,7 +2911,7 @@ const MODEL = (() => {
     return { l5: hit(v.slice(0, 5)), l10: hit(v.slice(0, 10)), l20: hit(v.slice(0, 20)), season: hit(cur), streak: first ? streak : -streak, last: v.slice(0, 10), avg5: U.mean(v.slice(0, 5)), avg10: U.mean(v.slice(0, 10)) };
   }
 
-  return { paceMin, remPace, QF, driftOf, propAtLeast, teamRate, segState, probAtLeast, priorVar, SIG, SIG_T, SEGS, mid, noVig, pregame, liveState, pHomeWin, marginDist, totalDist, lineProb, projectPlayer, propPregameProb, propLiveProb, hitHistory, statVal, LABEL, SHORT, COMBO, STATS };
+  return { impliedSpread, paceMin, remPace, QF, driftOf, propAtLeast, teamRate, segState, probAtLeast, priorVar, SIG, SIG_T, SEGS, mid, noVig, pregame, liveState, pHomeWin, marginDist, totalDist, lineProb, projectPlayer, propPregameProb, propLiveProb, hitHistory, statVal, LABEL, SHORT, COMBO, STATS };
 })();
 
 /* ---- flash.js ---- */
@@ -5241,19 +5262,20 @@ const FAVS = (() => {
    radar.js — odds history, the expected and projected lines, and
    the comeback radar. The comeback odds are fitted on 453 real
    2026-27 games and checked on games held out of the fit
-   (said 25% / 35% / 45% / 60% → happened 25% / 38% / 43% / 62%).
+   (said 25% / 35% / 45% / 61% → happened 32% / 39% / 48% / 63%).
    ============================================================ */
 
 const RADAR = (() => {
   const ST = new Map(), EV = [], lg = (p) => Math.log(p / (1 - p)), sg = (z) => 1 / (1 + Math.exp(-z));
   // measured on the same 453 games: an alert gives a median 6 minutes of warning; 54% of alerted teams took the lead, 30% won
-  const RECORD = { alerts: 454, led: 54, won: 30, warn: 6, buy: [3, -6, 13] }; // buy: ¢ a contract at Kalshi’s real ask one minute after 774 replayed alerts (season, first half, second half)
+  const RECORD = { alerts: 467, led: 49, won: 28, warn: 6, buy: [-2, -7, 2] }; // buy: ¢ a contract at the real ask one minute after 571 replayed alerts (season, first half, second half)
+  const UP = 0.3, SWING = 0.28; // how far the odds must move before an alert
   let on = U.store.get('radar', true), push = U.store.get('radarPush', false);
   /** chance the trailing team takes the lead at some point before the end */
   function leadChance(g, wp = g.wp) {
     const ls = g.ls; if (!ls || ls.pre || ls.post || !ls.margin || ls.elapsed < 4) return null;
     const side = ls.margin < 0 ? 'home' : 'away', D = Math.abs(ls.margin), pw = side === 'home' ? wp : 1 - wp;
-    return { side, D, win: pw, lead: U.clamp(sg(1.724 + 0.788 * lg(U.clamp(pw, 0.004, 0.99)) - 0.394 * D / Math.sqrt(ls.rem + 0.5)), pw, 0.97) };
+    return { side, D, win: pw, lead: U.clamp(sg(1.933 + 0.709 * lg(U.clamp(pw, 0.004, 0.99)) - 0.675 * D / Math.sqrt(ls.rem + 0.5)), pw, 0.97) };
   }
   function seedHistory(g, S) { // replay the scoring so far, so opening the app mid-game still knows the biggest deficits
     if (S.seeded === (g.events?.length || 0) || !g.events?.length) return; const first = !S.seeded; S.seeded = g.events.length; if (!first) return;
@@ -5287,13 +5309,13 @@ const RADAR = (() => {
         const s = c.side;
         if (S.max[s] >= 8) S.low[s] = S.low[s] == null ? c.lead : Math.min(S.low[s], c.lead);
         const up = S.low[s] != null ? c.lead - S.low[s] : 0; S.up = up;
-        if (S.max[s] >= 8 && up >= 0.12 && c.D >= 3 && g.ls.elapsed <= 44 && !S.fired[s]) { S.fired[s] = now; fire(g, { k: 'come', side: s, t: `${g[s].name} comeback building`, d: `Down ${c.D} (was ${S.max[s]}). ${Math.round(sh.lead * 100)}% to take the lead, ${Math.round(sh.win * 100)}% to win.`, lead: c.lead }); }
+        if (S.max[s] >= 8 && up >= UP && c.D >= 3 && g.ls.elapsed <= 44 && !S.fired[s]) { S.fired[s] = now; fire(g, { k: 'come', side: s, t: `${g[s].name} comeback building`, d: `Down ${c.D} (was ${S.max[s]}). ${Math.round(sh.lead * 100)}% to take the lead, ${Math.round(sh.win * 100)}% to win.`, lead: c.lead }); }
         if (up < 0.03 && S.fired[s] && now - S.fired[s] > 8 * 60e3) S.fired[s] = 0; // the push died; a new one may be reported
       }
       // big swing: win probability moved 14+ points within three game minutes
       const el = g.ls.elapsed; S.swing.push({ el, w: w0 }); while (S.swing.length && el - S.swing[0].el > 3) S.swing.shift();
       const b = S.swing[0], d = b ? w0 - b.w : 0;
-      if (Math.abs(d) >= 0.14 && now - (S.fired.swing || 0) > 6 * 60e3 && g.ls.rem > 1) { S.fired.swing = now; const s = d > 0 ? 'home' : 'away'; fire(g, { k: 'swing', side: s, t: `Big shift to ${g[s].name}`, d: `Win chance moved ${Math.round(Math.abs(d) * 100)} points in ${Math.max(1, Math.round(el - b.el))} game minute${Math.max(1, Math.round(el - b.el)) > 1 ? 's' : ''}${g.run?.side === s && g.run.pts >= 7 ? ` on a ${g.run.pts}–${g.run.opp} run` : ''}.` }); }
+      if (Math.abs(d) >= SWING && now - (S.fired.swing || 0) > 6 * 60e3 && g.ls.rem > 1) { S.fired.swing = now; const s = d > 0 ? 'home' : 'away'; fire(g, { k: 'swing', side: s, t: `Big shift to ${g[s].name}`, d: `Win chance moved ${Math.round(Math.abs(d) * 100)} points in ${Math.max(1, Math.round(el - b.el))} game minute${Math.max(1, Math.round(el - b.el)) > 1 ? 's' : ''}${g.run?.side === s && g.run.pts >= 7 ? ` on a ${g.run.pts}–${g.run.opp} run` : ''}.` }); }
     }
   }
   function fire(g, e) {
@@ -5592,12 +5614,195 @@ const BUDDY = (() => {
   return { answer, chips, mem, findPlayers, findGames, findLine };
 })();
 
+/* ---- live.js ---- */
+/* ============================================================
+   live.js — the open game, as it happens. One small single-game
+   feed is read every second; the full box score is fetched the
+   moment that feed changes. Plays are read from the official text (all
+   84 play types ESPN writes), shown on the court one at a time,
+   and kept in a history you can replay.
+   ============================================================ */
+
+const LIVE = (() => {
+  const E = U.esc, cap = (s) => s.charAt(0).toUpperCase() + s.slice(1), LASTN = (n) => VISION.last(n);
+  // ---------- who is who: names in the play text → player id and team, from the box score and rosters ----------
+  function people(g) {
+    const box = STATE.box.get(g.id)?.players, rec = INTEL.get(g.id), sig = (box?.length || 0) + '|' + (rec?.rosters?.home?.length || 0) + '|' + (rec?.rosters?.away?.length || 0);
+    if (g._ppl?.sig === sig) return g._ppl; const m = new Map(), id = new Map(), add = (n, x) => { const k = U.normName(n); if (k && !m.has(k)) m.set(k, x); if (x.id && !id.has(x.id)) id.set(x.id, x); };
+    for (const p of box || []) add(p.name, { id: p.espnId || '', name: p.name, side: p.ha || (String(p.teamId) === String(g.home.id) ? 'home' : 'away') });
+    for (const s of ['home', 'away']) for (const p of rec?.rosters?.[s] || []) add(p.name, { id: p.espnId, name: p.name, side: s });
+    return (g._ppl = { sig, m, id });
+  }
+  const who = (g, n, ids = []) => { if (n && ['home', 'away'].some((s) => U.normName(n) === U.normName(g[s].name) || U.normName(n) === U.normName(g[s].abbr))) return null; const P = people(g), x = n && P.m.get(U.normName(n)); if (x) return x; for (const i of ids) if (P.id.has(i) && U.normName(P.id.get(i).name) === U.normName(n)) return P.id.get(i); return n ? { id: '', name: n, side: null } : null; };
+  /** plain words for a shot: the specific type when the text only says "two point shot" */
+  function shotName(txt, type, three) {
+    let s = String(txt).replace(/^\d+-foot\s*/, '').replace(/jumpshot/g, 'jump shot').replace(/three point(er)? ?/g, (m, e) => (e ? 'three' : '')).replace(/\bjumper\b/, 'jump shot').trim();
+    if (!s || /^(two point shot|shot|pullup shot)$/.test(s)) s = String(type).replace(/ Shot$/, '').replace(/^Layup Driving Reverse$/, 'driving reverse layup').replace(/^Layup Running Reverse$/, 'running reverse layup').replace(/^Hook Driving Bank$/, 'driving bank hook').replace(/^Hook Turnaround Bank$/, 'turnaround bank hook').replace(/^Jump( Shot)?$/, 'jump shot').replace(/ Jump$/, ' jump shot').toLowerCase();
+    if (/no shot|default/.test(s)) s = 'shot'; if (s === 'shot') s = three ? 'three' : 'two-point shot'; if (three && !/three|heave/.test(s)) s = /^jump shot$/.test(s) ? 'three' : s.replace(/ ?jump shot$/, '') + ' three';
+    return cap(s.replace(/\bpullup\b/, 'pull-up').replace(/\bfade away\b/, 'fadeaway').trim());
+  }
+  /** one play in our words. k: make miss ft ftm block reb to foul sub time review period jump other */
+  function read(g, r) {
+    const t = r.text.replace(/\s+/g, ' ').trim(), o = { id: r.id, n: r.n, per: r.per, clk: r.clk, hs: r.hs, as: r.as, at: r.at, raw: t, k: 'other', a: null, b: null, h: cap(t), d: '', pts: 0, side: r.side }; let m;
+    const W = (n) => who(g, n, r.ids);
+    if ((m = t.match(/^(.+?) (makes|misses) (?:(technical) free throw|free throw ?(.*)|(.+?))(?: \((.+?) assists\))?$/))) {
+      o.a = W(m[1]); const ok = m[2] === 'makes';
+      if (m[5] == null) { o.k = ok ? 'ft' : 'ftm'; o.pts = ok ? 1 : 0; o.h = ok ? 'Free throw' : 'Missed free throw'; o.d = m[3] ? 'Technical' : cap((m[4] || '').replace(/^(flagrant|clear path) /, (x) => x)); return o; }
+      o.three = r.att === 3 || /three/.test(m[5]) || r.pts === 3; const D = m[5].match(/^(\d+)-foot/); o.ft = D ? +D[1] : r.c ? Math.round(Math.hypot(r.c.x - 25, r.c.y)) : null;
+      o.k = ok ? 'make' : 'miss'; o.pts = ok ? (o.three ? 3 : 2) : 0; o.c = r.c; o.h = (ok ? '' : 'Missed ') + (ok ? shotName(m[5], r.type, o.three) : shotName(m[5], r.type, o.three).toLowerCase()); o.b = m[6] ? W(m[6]) : null; o.d = [o.ft >= 3 ? `${o.ft} ft` : '', o.b ? `assist ${o.b.name}` : ''].filter(Boolean).join(' · '); return o;
+    }
+    if ((m = t.match(/^(.+?) blocks (.+?) ?'s (.+)$/))) { o.k = 'block'; o.b = W(m[1]); o.a = W(m[2]); o.three = /three/.test(m[3]) || r.att === 3; o.c = r.c; o.h = 'Blocked'; const D = m[3].match(/^(\d+)-foot/); o.ft = D ? +D[1] : null; { const z = shotName(m[3], r.type, o.three).toLowerCase(); o.d = `by ${o.b?.name || 'the defense'}${/^(two-point shot|three)$/.test(z) ? '' : ' · ' + z}`; } o.side = o.a?.side || (r.side === 'home' ? 'away' : 'home'); return o; }
+    if ((m = t.match(/^(.+?) (offensive|defensive) (?:team )?rebound$/i))) { o.k = 'reb'; o.off = /off/i.test(m[2]); o.a = W(m[1]); o.c = r.c; o.h = `${cap(m[2].toLowerCase())} rebound`; return o; }
+    if ((m = t.match(/^(.*?) ?((?:out of bounds )?(?:bad pass|lost ball)|steps out of bounds|traveling|double dribble|palming|back court|offensive foul|offensive goaltending|(?:5|8|3) second|shot clock)?(?: violation)? ?(turnover|violation)(?: \((.+?) steals\))?$/i)) && !/kicked|lane|delay|defensive goal/i.test(t)) {
+      o.k = 'to'; o.a = m[1] ? W(m[1]) : null; o.b = m[4] ? W(m[4]) : null; o.c = r.c; const w = (m[2] || '').toLowerCase().replace(/^out of bounds /, ''); o.h = o.b ? 'Steal' : 'Turnover'; o.d = o.b ? `${o.b.name} strips it · ${w || 'turnover'}` : cap(w); if (o.b) o.d = `${w ? cap(w) : 'Turnover'} by ${o.a?.name || 'the offense'}`; return o;
+    }
+    if ((m = t.match(/^(.+?) (bad pass|lost ball|[a-z ]+?) \((.+?) steals\)$/i))) { o.k = 'to'; o.a = W(m[1]); o.b = W(m[3]); o.c = r.c; o.h = 'Steal'; o.d = `${cap(m[2].toLowerCase())} by ${o.a?.name || 'the offense'}`; return o; }
+    if (/foul|ejected|techfoul/i.test(t) && (m = t.match(/^(.+?) ((?:shooting|personal take|personal|loose ball|offensive|technical|flagrant|clear path|away from play|transition take)\b.*|ejected)$/i))) { o.k = 'foul'; o.a = W(m[1]); o.off = /^offensive/i.test(m[2]); o.c = r.c; o.h = cap(m[2].replace(/ type (\d)/, ' $1')); return o; }
+    if ((m = t.match(/^(.+?) offensive charge$/i))) { o.k = 'foul'; o.off = true; o.a = W(m[1]); o.c = r.c; o.h = 'Offensive charge'; return o; }
+    if ((m = t.match(/^(.+?) enters the game for (.+)$/))) { o.k = 'sub'; o.a = W(m[1]); o.b = W(m[2]); o.h = 'Checks in'; o.d = `for ${o.b?.name || 'a teammate'}`; return o; }
+    if ((m = t.match(/^(?:\([\d:.]+\) )?\[?(.*?)\]? ?(COACH'S CHALLENGE|REF-INITIATED REVIEW)(?: \((.+?)\))?/i))) { o.k = 'review'; o.h = /coach/i.test(m[2]) ? "Coach's challenge" : 'Referee review'; o.d = [m[1], m[3] ? cap(m[3].toLowerCase().replace(/^replay /, '').replace('call replaycenter', 'at the replay center')) : ''].filter(Boolean).join(' · '); return o; }
+    if (/timeout$/i.test(t)) { o.k = 'time'; o.h = 'Timeout'; o.d = t.replace(/ ?(full|short)? ?timeout$/i, ''); return o; }
+    if (/^(end|start) of/i.test(t)) { o.k = 'period'; o.h = t; o.d = o.as != null ? `${g.away.abbr} ${o.as}, ${g.home.abbr} ${o.hs}` : ''; return o; }
+    if ((m = t.match(/^(.+?) vs\. (.+?) \((.+?) gains possession\)/))) { o.k = 'jump'; o.a = W(m[3]); o.h = 'Jump ball'; o.d = `${LASTN(m[1])} vs ${LASTN(m[2])}`; return o; }
+    if (/^delay/i.test(t)) { o.k = 'foul'; o.h = /tech/i.test(t) ? 'Delay of game technical' : 'Delay of game'; return o; }
+    if ((m = t.match(/^(.+?) (defensive goaltending|kicked ball|lane)\b/i))) { o.k = 'foul'; o.a = W(m[1]); o.h = cap(m[2].toLowerCase()); o.c = r.c; }
+    return o;
+  }
+  const EDGE = 5.25; // ESPN measures from the rim (checked against the shot distances in the play text), so the baseline is 5.25 ft further
+  /** where it happened, in court feet: away attacks the left rim, home the right; each end is the other turned around */
+  function spot(o) {
+    if (!o.c) return null; const def = o.k === 'reb' ? !o.off : o.k === 'foul' ? !o.off : false, s = def ? (o.side === 'home' ? 'away' : 'home') : o.side; if (!s) return null;
+    const dep = U.clamp(o.c.y + EDGE, 1.2, 92.5); return s === 'away' ? { x: dep, y: 50 - o.c.x, end: s } : { x: 94 - dep, y: o.c.x, end: s };
+  }
+  function fin(g, o) { if (o.a?.side) o.side = o.a.side; o.p = o.xy || spot(o); return o; }
+  function store(g, L) { // running points for the scorer, then shots, momentum and the odds history all read the same list
+    const T = new Map(); for (const o of L) if (o.pts && o.a) { const k = o.a.id || o.a.name; T.set(k, (T.get(k) || 0) + o.pts); o.tot = T.get(k); }
+    g.plays = L; g.shots = L.filter((o) => o.p && /^(make|miss|block)$/.test(o.k)).map((o) => ({ x: o.p.x, y: o.p.y, side: o.side, made: o.k === 'make', three: o.three, t: o.at || 0 })); feed(g);
+  }
+  function fromEspn(g, plays) {
+    const sig = plays.length + '|' + plays[plays.length - 1]?.id + '|' + (people(g).sig); if (g._plSig === sig || !plays.length) return; g._plSig = sig;
+    const L = plays.map((p) => fin(g, read(g, { id: p.id, n: p.seq, per: p.period, clk: p.clockSec ?? 0, hs: p.hs, as: p.as, at: p.wall || 0, text: p.text, type: p.type.replace(/\s+/g, ' '), att: p.att, pts: p.value, ids: p.who, side: p.teamId === String(g.home.id) ? 'home' : p.teamId === String(g.away.id) ? 'away' : null, c: p.x >= 0 && p.x <= 50 && p.y >= -5 && p.y < 95 ? { x: p.x, y: p.y } : null })));
+    store(g, L);
+  }
+  function fromNba(g, acts) { // the league's own feed (demo, and wherever it can be reached)
+    const L = []; for (const a of acts) {
+      if (/^(block|steal)$/.test(a.type)) continue; const side = a.team === g.home.code ? 'home' : a.team === g.away.code ? 'away' : null, xy = a.shot && a.x != null ? COURT.mapShot(side, { src: 'nba', x: a.x, y: a.y }) : null;
+      const o = read(g, { id: 'n' + a.n, n: a.n, per: a.period, clk: a.clockSec ?? 0, hs: a.hs, as: a.as, at: a.ts, text: a.desc, type: a.sub, att: /3pt/.test(a.type) ? 3 : 2, pts: 0, ids: [], side, c: null }); if (xy && !o.ft) o.ft = Math.round(Math.hypot(xy.x - (side === 'away' ? EDGE : 94 - EDGE), xy.y - 25)); if (xy) o.xy = xy; L.push(fin(g, o));
+    } store(g, L);
+  }
+
+  // ---------- one play at a time on the court ----------
+  const Q = { g: null, L: [], seen: new Set(), cur: null, busy: 0, live: true, timer: 0, fresh: 0 }, DUR = { make: 2500, miss: 1900, block: 2100, ft: 1700, ftm: 1500, reb: 1300, to: 1900, foul: 1700, sub: 1100, time: 1800, review: 2000, period: 2200, jump: 1700, other: 1200 };
+  function open(g) { clearTimeout(Q.timer); Object.assign(Q, { g: g.id, L: [], seen: new Set(), cur: null, busy: 0, live: true, fresh: 0, per: null, score: false }); if (g.plays?.length) feed(g); }
+  function feed(g) {
+    if (Q.g !== g.id) return; const L = g.plays || []; if (!L.length) return;
+    if (!Q.seen.size) { for (const p of L) Q.seen.add(p.id); Q.cur = L[L.length - 1].id; show(g, L[L.length - 1], false); return; }
+    for (const p of L) if (!Q.seen.has(p.id)) { Q.seen.add(p.id); const bx = `box:${p.hs}:${p.as}`; if (p.pts && p.id !== bx && Q.seen.has(bx)) { if (Q.cur === bx) Q.cur = p.id; Q.L = Q.L.map((id) => (id === bx ? p.id : id)); continue; } if (g.state === 'in' && (!p.at || Date.now() - p.at < 4 * 60e3)) Q.L.push(p.id); }
+    if (!L.some((p) => p.id === Q.cur)) Q.cur = L[L.length - 1].id; // the league took a play back or replaced it
+    pump(g);
+  }
+  function pump(g) {
+    if (Q.g !== g.id || !Q.live || Q.busy || !Q.L.length) return; if (typeof document !== 'undefined' && document.hidden) { Q.L = Q.L.slice(-1); }
+    // several plays at once: keep the important ones, never fall far behind the game
+    if (Q.L.length > 5) { const by = new Map(g.plays.map((p) => [p.id, p])); Q.L = Q.L.filter((id, i) => i >= Q.L.length - 2 || !/^(sub|reb|ftm|other)$/.test(by.get(id)?.k)).slice(-7); }
+    const p = g.plays.find((x) => x.id === Q.L[0]); Q.L.shift(); if (!p) return pump(g);
+    const rate = Q.L.length > 4 ? 0.5 : Q.L.length > 2 ? 0.7 : 1, ms = DUR[p.k] * rate; Q.busy = 1; show(g, p, true, ms); Q.timer = setTimeout(() => { Q.busy = 0; const n = STATE.games.get(Q.g); if (n) pump(n); }, ms);
+  }
+  function show(g, p, anim, ms) { Q.cur = p.id; if (anim) UI.courtPlay(g, p, ms || DUR[p.k]); paint(g); }
+  function step(g, d) { const L = g.plays || []; if (!L.length) return; let i = L.findIndex((p) => p.id === Q.cur); if (i < 0) i = L.length - 1; clearTimeout(Q.timer); Q.busy = 0; i = U.clamp(i + d, 0, L.length - 1); Q.live = false; show(g, L[i], true); }
+  function jump(g, id) { const p = (g.plays || []).find((x) => x.id === id); if (!p) return; clearTimeout(Q.timer); Q.busy = 0; Q.live = false; show(g, p, true); }
+  function live(g) { clearTimeout(Q.timer); Q.live = true; Q.busy = 0; const L = g.plays || []; Q.L = []; if (L.length) show(g, L[L.length - 1], true); }
+
+  // ---------- the player under the court, and the history ----------
+  const TAG = { make: (p) => ['+' + p.pts, 'g'], ft: () => ['+1', 'g'], miss: () => ['MISS', 'r'], ftm: () => ['MISS', 'r'], block: () => ['BLOCK', 'v'], reb: () => ['REB', 'b'], to: (p) => (p.b ? ['STEAL', 'v'] : ['TO', 'r']), foul: () => ['FOUL', 'y'], sub: () => ['SUB', 'b'], time: () => ['TIME', 'b'], review: () => ['REVIEW', 'y'], period: () => ['', ''], jump: () => ['JUMP', 'b'], other: () => ['', ''] };
+  const face = (g, x, side) => { const c = side ? U.pairColors(g.away, g.home)[side === 'away' ? 0 : 1] || '456' : '2c5fa8', ini = (x?.name || '').split(' ').map((w) => w[0]).slice(0, 2).join(''); return `<span class="pf" style="--c:#${c}">${x?.id && !NET.isDemo() ? `<img src="https://a.espncdn.com/i/headshots/nba/players/full/${E(x.id)}.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${E(ini)}'}))">` : side && !x ? UI.logoImg(g[side], 'pfl') : `<i>${E(ini || '•')}</i>`}</span>`; };
+  const lead = (p) => (p.k === 'to' && p.b ? p.b : p.k === 'block' ? p.b : p.a), leadSide = (p) => ((p.k === 'to' && p.b) || p.k === 'block' ? (p.b?.side || (p.side === 'home' ? 'away' : 'home')) : p.side);
+  const when = (p) => `${U.periodShort(p.per)} ${U.fmtClock(p.clk)}`;
+  const line2 = (p) => (p.k === 'time' ? p.h : p.k === 'block' ? `Blocks ${p.a ? LASTN(p.a.name) : 'the shot'}${p.d.includes('·') ? ' · ' + p.d.split('· ')[1] : ''}` : [p.h, p.d].filter(Boolean).join(' · ')) + (p.tot && p.pts ? ` · ${p.tot} pts` : '');
+  function cardHTML(g) {
+    const L = g.plays || [], i = L.findIndex((p) => p.id === Q.cur), p = L[i]; if (!p) return g.state === 'pre' ? '' : '<div class="pc"><span class="pc-t"><b>Waiting for the first play</b><small>Plays show here and on the court as they happen.</small></span></div>';
+    const x = lead(p), s = leadSide(p), [tg, tc] = TAG[p.k](p), end = i === L.length - 1;
+    return `<div class="pc" data-k="${p.k}">${face(g, x, s)}<span class="pc-t"><b>${E(x?.name || (s && p.k !== 'period' ? g[s].name : p.h))}</b><small>${E(x || (s && p.k !== 'period') ? line2(p) : p.d || (g.state === 'in' ? 'Live' : ''))}</small></span>${tg ? `<em class="tg ${tc}">${tg}</em>` : ''}</div>
+      <div class="ptb"><button class="pbk" data-pl="-1" aria-label="Previous play"${i <= 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M6 5h2.6v14H6zM20 5v14L9.6 12z"/></svg></button><button class="porb" data-pl="0" aria-label="Replay this play"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></button><button class="pbk" data-pl="1" aria-label="Next play"${end ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M15.4 5H18v14h-2.6zM4 5v14l10.4-7z"/></svg></button>
+        <span class="ptr"><i style="width:${L.length > 1 ? (i / (L.length - 1) * 100).toFixed(1) : 100}%"></i></span><span class="ptm">${when(p)}<b>${p.as ?? '–'}–${p.hs ?? '–'}</b></span>${g.state === 'in' ? `<button class="plv${Q.live ? ' on' : ''}" data-pl="live"><i></i>LIVE</button>` : ''}</div>`;
+  }
+  const set = (el, h) => UI.morph(el, h);
+  function histHTML(g) {
+    const L = g.plays || []; if (!L.length) return '<p class="muted small">The list starts with the opening tip.</p>'; const last = L[L.length - 1].per, per = Q.per ?? last, S = L.filter((p) => p.per === per && (!Q.score || p.pts)).reverse();
+    return `<div class="segs m hys">${Array.from({ length: last }, (_, i) => `<button class="${per === i + 1 ? 'on' : ''}" data-plq="${i + 1}">${U.periodShort(i + 1)}</button>`).join('')}<button class="${Q.score ? 'on' : ''}" data-pls="1">Scores only</button></div>
+      <div class="hyl">${S.map((p) => { const x = lead(p), s = leadSide(p), [tg, tc] = TAG[p.k](p); return p.k === 'period' ? `<div class="hyb">${E(p.h)}<b>${p.as}–${p.hs}</b></div>` : `<button class="hy${p.pts ? ' sc' : ''}${p.id === Q.cur ? ' on' : ''}" data-plid="${E(p.id)}" style="--c:#${U.pairColors(g.away, g.home)[s === 'away' ? 0 : 1] || '456'}"><i class="hy-c">${U.fmtClock(p.clk)}</i>${face(g, x, s)}<span><b>${E(x?.name || (s ? g[s].name : p.h))}</b><small>${E(x || s ? line2(p) : p.d)}</small></span>${p.pts ? `<em class="hy-s">${p.as}–${p.hs}</em>` : tg ? `<em class="tg ${tc}">${tg}</em>` : ''}</button>`; }).join('') || '<p class="muted small">Nothing yet in this quarter.</p>'}</div>`;
+  }
+  function paint(g) {
+    if (Q.g !== g.id || typeof document === 'undefined') return; set(document.getElementById('fPc'), cardHTML(g)); const d = document.getElementById('fPbpBox'); if (!d) return; d.hidden = g.state === 'pre'; const n = document.getElementById('fPbpN'), t = `${(g.plays || []).length} plays`; if (n && n.textContent !== t) n.textContent = t; if (d.open) set(document.getElementById('fPbp'), histHTML(g));
+  }
+  function click(e, g) {
+    let b; if ((b = e.target.closest('[data-pl]'))) { if (b.dataset.pl === 'live') live(g); else step(g, +b.dataset.pl); return true; }
+    if ((b = e.target.closest('[data-plq]'))) { Q.per = +b.dataset.plq; const L = g.plays || []; if (Q.per === L[L.length - 1]?.per) Q.per = null; paint(g); return true; }
+    if (e.target.closest('[data-pls]')) { Q.score = !Q.score; paint(g); return true; } if ((b = e.target.closest('[data-plid], [data-pj]'))) { jump(g, b.dataset.plid || b.dataset.pj); document.querySelector('.fhero .aero')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return true; }
+    return false;
+  }
+
+  // ---------- one score for the whole screen ----------
+  const boxSum = (g, s) => { const L = STATE.box.get(g.id)?.players; if (!L?.length) return null; return U.sum(L.filter((p) => (p.ha || (String(p.teamId) === String(g.home.id) ? 'home' : 'away')) === s).map((p) => p.pts || 0)); };
+  /** the current quarter is always the total minus the finished quarters, so the breakdown can never disagree with the score */
+  function quarters(g) { if (g.state !== 'in' || !g.period) return; for (const s of ['home', 'away']) { const L = g[s].line = (g[s].line || []).slice(0, g.period), i = g.period - 1; while (L.length < g.period) L.push(0); const q = g[s].score - U.sum(L.slice(0, i)); if (q >= 0) L[i] = q; } }
+  /** every player's line counted from the plays themselves */
+  function tally(g) {
+    if (g._tal?.p === g.plays) return g._tal.T; const T = new Map(), at = (x) => (x?.id ? T.get(x.id) || T.set(x.id, { pts: 0, fgm: 0, fga: 0, fg3m: 0, fg3a: 0, ftm: 0, fta: 0, reb: 0, ast: 0, stl: 0, blk: 0 }).get(x.id) : {});
+    for (const p of g.plays || []) {
+      const x = at(p.a); x.pts += p.pts; if (p.k === 'make' || p.k === 'miss' || p.k === 'block') { x.fga++; if (p.three) x.fg3a++; if (p.k === 'make') { x.fgm++; if (p.three) x.fg3m++; if (p.b) at(p.b).ast++; } if (p.k === 'block') at(p.b).blk++; }
+      else if (p.k === 'ft' || p.k === 'ftm') { x.fta++; if (p.k === 'ft') x.ftm++; } else if (p.k === 'reb') x.reb++; else if (p.k === 'to' && p.b) at(p.b).stl++;
+    }
+    g._tal = { p: g.plays, T }; return T;
+  }
+  /** the plays often run seconds ahead of the box score and sometimes behind it: show whichever has counted more */
+  function credit(g) { const b = STATE.box.get(g.id); if (g.state !== 'in' || !b?.players?.length || !g.plays?.length) return; for (const [id, t] of tally(g)) { const p = b.players.find((x) => x.espnId === id); if (!p) continue; const a = Math.max(0, t.fgm - (p.fgm || 0)), b3 = Math.max(0, t.fg3m - (p.fg3m || 0)); for (const k in t) if (!/^fg3?a$/.test(k) && t[k] > (p[k] || 0)) p[k] = t[k]; p.fga = (p.fga || 0) + a; p.fg3a = (p.fg3a || 0) + b3; } } // attempts come from the box: a missed shot with a foul is not one
+  /** the newest play is in the small feed first: show it now, the full list replaces it (and adds the spot) when it catches up */
+  function early(g) {
+    const lp = g.lastPlay, L = g.plays; if (g.state !== 'in' || !lp?.id || !lp.text || !L?.length || +lp.id <= +L[L.length - 1].id || L.some((p) => p.id === lp.id)) return;
+    const side = lp.teamId === String(g.home.id) ? 'home' : lp.teamId === String(g.away.id) ? 'away' : null, o = fin(g, read(g, { id: lp.id, n: 0, per: g.period, clk: g.clockSec ?? 0, hs: g.home.score, as: g.away.score, at: Date.now(), text: lp.text, type: lp.type || '', att: 0, pts: lp.value, ids: lp.who || [], side, c: null })); if (o.k === 'other') return; o.soon = true; store(g, [...L.filter((p) => !(p.soon && (p.pts ? o.pts && p.hs === o.hs && p.as === o.as : true))), o]);
+  }
+
+  /** sometimes the box score is first: one player's points are ahead of the play list by exactly one basket, so that basket just happened */
+  function fromBox(g) {
+    const B = STATE.box.get(g.id)?.players, L = (g.plays || []).filter((p) => !p.soon), z = g.plays?.[g.plays.length - 1]; if (g.state !== 'in' || !B?.length || !L.length || !z) return;
+    const dh = g.home.score - z.hs, da = g.away.score - z.as; if ((dh > 0) === (da > 0) || dh < 0 || da < 0 || Math.max(dh, da) > 3 || boxSum(g, 'home') !== g.home.score || boxSum(g, 'away') !== g.away.score) return;
+    const s = dh > 0 ? 'home' : 'away', d = Math.max(dh, da), T = new Map(), at = (id) => T.get(id) || T.set(id, { pts: 0, t3: 0, fg: 0, ast: 0 }).get(id); for (const p of g.plays) { if (p.pts && p.a) { const x = at(p.a.id); x.pts += p.pts; if (p.k === 'make') { x.fg++; if (p.three) x.t3++; if (p.b) at(p.b.id).ast++; } } }
+    const up = B.filter((p) => p.pts > at(p.espnId).pts); if (up.length !== 1 || up[0].pts - at(up[0].espnId).pts !== d) return; const p = up[0], x = at(p.espnId), fg = p.fgm - x.fg, t3 = p.fg3m - x.t3; if (String(p.teamId) !== String(g[s].id) || (d === 3 ? t3 !== 1 || fg !== 1 : d === 2 ? fg !== 1 || t3 : fg)) return;
+    const h = d > 1 ? B.filter((q) => String(q.teamId) === String(g[s].id) && q.espnId !== p.espnId && q.ast - at(q.espnId).ast === 1) : [], W = (q) => ({ id: q.espnId, name: q.name, side: s });
+    store(g, [...g.plays, { id: `box:${g.home.score}:${g.away.score}`, n: 0, per: g.period, clk: g.clockSec ?? 0, hs: g.home.score, as: g.away.score, at: Date.now(), raw: '', k: d === 1 ? 'ft' : 'make', a: W(p), b: h.length === 1 ? W(h[0]) : null, three: d === 3, pts: d, side: s, h: d === 1 ? 'Free throw' : d === 3 ? 'Three' : 'Two-point basket', d: h.length === 1 ? `assist ${h[0].name}` : '', p: null, soon: true }]);
+  }
+
+  // ---------- the feed race for the open game: whichever source is ahead sets the score, and nothing on screen may disagree with it ----------
+  const F = { id: null, sig: '', done: '', at: 0, busy: false, small: false };
+  /** scores never step back while a box score from the last 15 seconds supports them */
+  function floor(g, hs, as) { const f = g.floor && Date.now() - g.floor.t < 15e3 ? g.floor : null; return f ? [Math.max(hs, f.hs), Math.max(as, f.as)] : [hs, as]; }
+  async function poll(g, merge) { // called every second
+    if (F.id !== g.id) Object.assign(F, { id: g.id, sig: '', done: '', at: 0 });
+    if (!F.small) { F.small = true; ESPN.one(g.id).then((L) => { merge(L); early(g); credit(g); fromBox(g); UI.livePaint(g); }).catch(() => { }).finally(() => { F.small = false; }); }
+    const sig = `${g.lastPlay?.id}|${g.home.score}|${g.away.score}|${g.period}|${g.state}`, wait = Date.now() - F.at;
+    if (F.busy || (sig === F.done ? wait < 4000 : F.sig === sig && wait < 1900)) return;
+    F.sig = sig; F.at = Date.now(); F.busy = true;
+    try {
+      const s = await ESPN.fresh(g.id, g); if (!s) return; const rec = INTEL.get(g.id); if (rec) { rec.summary = { ...rec.summary, ...s }; rec.sumAt = Date.now(); }
+      if (s.live) merge([s.live], true); take(g, s, merge.box); merge.score(g); early(g); credit(g); fromBox(g); UI.livePaint(g); STATE.liveAt = Date.now();
+      if (!g.lastPlay?.id || (s.plays.some((p) => p.id === g.lastPlay.id) && boxSum(g, 'home') === g.home.score && boxSum(g, 'away') === g.away.score)) F.done = `${g.lastPlay?.id}|${g.home.score}|${g.away.score}|${g.period}|${g.state}`;
+    } catch { } finally { F.busy = false; }
+  }
+  /** one full summary → box, score floor, plays */
+  function take(g, s, setBox) {
+    if (s.box?.length) { setBox(g, { players: s.box, at: Date.now() }, 'espn'); const h = boxSum(g, 'home'), a = boxSum(g, 'away'); const hs = Math.max(h, g.home.score), as = Math.max(a, g.away.score); if (g.state === 'in' && hs + as > g.home.score + g.away.score - 1 && hs + as - g.home.score - g.away.score <= 9) g.floor = { hs, as, t: Date.now() }; }
+    if (s.plays?.length) fromEspn(g, s.plays);
+  }
+  return { poll, take, floor, fromEspn, fromNba, read, spot, tally, open, feed, paint, click, step, live, jump, boxSum, quarters, credit, Q, DUR, lead, leadSide };
+})();
+
 /* ---- court.js ---- */
 /* ============================================================
-   court.js — top-down arena courts on canvas.
-   Static floor (wood, paint, lines, logo) is cached per size;
-   each frame composites lights, momentum glow, shot chart and
-   scoring animations. Away team attacks the LEFT rim, home the
+   court.js — the arena on canvas. The floor (wood, paint, lines,
+   logo) is drawn flat once, then projected through a sideline
+   camera with stands, lights and baskets, and cached; each frame
+   adds the real shots and the play being shown. Away team attacks the LEFT rim, home the
    RIGHT rim (matching the scoreboard layout).
    ============================================================ */
 
@@ -5686,7 +5891,7 @@ const COURT = (() => {
     ctx.restore();
   }
 
-  function buildStatic(W, H, dpr, game) {
+  function buildFloor(W, H, dpr, game) {
     const home = game.home, prof = home.meta?.court || TEAMS.byCode[home.code]?.court || { wood: 'maple', paint: '#' + home.color, apron: U.shade('#' + home.color, -0.4), line: '#fff', accent: '#' + home.alt };
     const logo = NET.isDemo() ? null : loadLogo(home.logo);
     const key = `${home.code}:${W}:${H}:${dpr}:${logo?.ok ? 1 : 0}`;
@@ -5776,8 +5981,6 @@ const COURT = (() => {
     const spaced = (s) => s.toUpperCase().split('').join(String.fromCharCode(8202));
     c.fillText(spaced(home.city || ''), W / 2, k * AP / 2 + 0.5);
     c.fillText(spaced(home.name || ''), W / 2, H - k * AP / 2 + 0.5);
-    c.font = `600 ${Math.max(6, k * 1.6)}px Teko, "Arial Narrow", sans-serif`; c.fillStyle = 'rgba(255,255,255,0.55)';
-    c.textAlign = 'right'; c.fillText((game.venue?.name || home.meta?.arena || '').toUpperCase(), W - k * 1.2, k * AP / 2 + 0.5);
     // center logo
     const cr = 5.2 * k;
     c.save(); c.beginPath(); c.arc(X(47), Y(25), cr, 0, Math.PI * 2); c.clip();
@@ -5795,10 +5998,6 @@ const COURT = (() => {
     }
     c.restore();
     c.beginPath(); c.arc(X(47), Y(25), cr, 0, Math.PI * 2); c.strokeStyle = '#' + (home.alt && U.lum(home.alt) > 0.12 ? home.alt : 'ffffff'); c.lineWidth = Math.max(1.2, k * 0.35); c.stroke();
-    // arena vignette
-    const vg = c.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, W * 0.62);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.38)');
-    c.fillStyle = vg; c.fillRect(0, 0, W, H);
     const out = { cv, k, X, Y };
     staticCache.set(key, out);
     if (staticCache.size > 60) staticCache.delete(staticCache.keys().next().value);
@@ -5806,199 +6005,138 @@ const COURT = (() => {
     return out;
   }
 
-  // positions (ft) for synthesized shots
-  function synthShot(side, pts, R) {
-    const left = side === 'away';
-    const bx = left ? 5.25 : 94 - 5.25, dir = left ? 1 : -1;
-    let x, y;
-    if (pts === 1) { x = left ? 19 : 75; y = 25; }
-    else if (pts === 3) {
-      const a = (R() - 0.5) * Math.PI * 0.95; const r = 24 + R() * 2.5;
-      x = bx + dir * Math.max(1, r * Math.cos(a)); y = 25 + r * Math.sin(a); y = U.clamp(y, 1.5, 48.5);
-      if (Math.abs(y - 25) > 21.5) x = left ? 2 + R() * 9 : 92 - R() * 9;
-    } else { const a = (R() - 0.5) * Math.PI * 0.9; const r = 1 + R() * 16; x = bx + dir * Math.max(0.5, r * Math.cos(a)); y = 25 + r * Math.sin(a); }
+  // league feed coordinates → our court (away attacks left, home right)
+  function mapShot(side, s) {
+    let x = s.x * 0.94, y = s.y * 0.5; // league feed: percent of the full court; both halves are drawn on the shooter's end
+    if (x > 47) { x = 94 - x; y = 50 - y; }
+    if (side === 'home') { x = 94 - x; y = 50 - y; }
     return { x, y };
   }
-  // map feed coordinates into our orientation
-  function mapShot(side, s) {
-    let x, y;
-    if (s.src === 'nba') { x = s.x * 0.94; y = s.y * 0.5; }
-    else { y = s.x; x = Math.min(s.y, 94 - s.y); } // ESPN half-court: x across, y from baseline
-    if (s.src === 'nba') { if (x > 47) x = 94 - x; }
-    if (side === 'home') x = 94 - x;
-    return { x, y };
+
+  // ---------- the arena: the flat floor above, seen from the sideline seats, under lights and behind glass ----------
+  const DN = 184, FAR = 58, scenes = new Map();
+  /** camera for a canvas size: court feet (x along the floor, y toward us, z up) → screen */
+  function camera(W, H) {
+    const F = W * DN / FT_W, ext = H * 0.765, HC = ext / (F * (1 / DN - 1 / (DN + FAR))), yh = H * 0.992 - F * HC / DN, sc = (y) => F / (DN + 54 - y);
+    return { sc, P: (x, y, z = 0) => { const s = sc(y); return { x: W / 2 + (x - 47) * s, y: yh + (HC - z) * s, s }; }, row: (sy) => 54 - (F * HC / (sy - yh) - DN), top: yh + HC * F / (DN + FAR), tilt: (y) => HC / (DN + 54 - y) };
+  }
+  function buildScene(W, H, dpr, game, big) {
+    const home = game.home, logo = NET.isDemo() ? null : loadLogo(home.logo), key = `${home.code}:${W}:${H}:${dpr}:${logo?.ok ? 1 : 0}:${game.away.code}`; if (scenes.has(key)) return scenes.get(key);
+    const cam = camera(W, H), { P } = cam, fl = buildFloor(W, Math.round(W * FT_H / FT_W), Math.min(3, dpr * 1.15), game), cv = document.createElement('canvas'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const c = cv.getContext('2d'); c.scale(dpr, dpr); const k = W / FT_W, R = U.rng(U.hash(home.code + 'crowd')), [ac, hc] = U.pairColors(game.away, game.home), top = cam.top;
+    // the bowl: dark stands, rows of people, camera sparkles
+    let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#01040c'); g.addColorStop(0.2, '#0b1c3d'); g.addColorStop(1, '#04091a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const rows = big ? 9 : 6, tones = ['#6f88b5', '#4c6596', '#93a5c8', '#364b78', '#b69a86', '#8a6d5c', U.shade('#' + hc, 0.15), '#' + hc];
+    for (let r = 0; r < rows; r++) { const y = top * (0.12 + 0.74 * r / rows), sz = k * (0.62 + 0.4 * r / rows); for (let x = -2; x < W + 2; x += sz * 1.55) { c.globalAlpha = 0.2 + 0.5 * (r + 1) / rows * R(); c.fillStyle = tones[R() * tones.length | 0]; c.beginPath(); c.arc(x + R() * sz * 0.6, y + R() * sz * 0.5, sz * 0.52, 0, 7); c.fill(); c.globalAlpha *= 0.7; c.fillRect(x - sz * 0.45, y + sz * 0.55, sz * 1.1, sz * 0.9); } } c.globalAlpha = 1;
+    // light rig
+    c.save(); c.globalCompositeOperation = 'lighter'; for (const fx of [0.1, 0.3, 0.5, 0.7, 0.9]) { const x = W * fx, rr = W * 0.12; g = c.createRadialGradient(x, 0, 0, x, 0, rr); g.addColorStop(0, 'rgba(225,240,255,0.75)'); g.addColorStop(0.16, 'rgba(140,195,255,0.3)'); g.addColorStop(1, 'rgba(90,160,255,0)'); c.fillStyle = g; c.fillRect(x - rr, 0, rr * 2, rr); g = c.createLinearGradient(0, 0, 0, H * 0.8); g.addColorStop(0, 'rgba(170,215,255,0.13)'); g.addColorStop(1, 'rgba(170,215,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - k, 0); c.lineTo(x + k, 0); c.lineTo(x + W * 0.13, H * 0.8); c.lineTo(x - W * 0.13, H * 0.8); c.fill(); } c.restore();
+    // LED ribbon with the building's name, glass over it
+    const bh = Math.max(9, k * 4.1), by = top - bh - k * 0.5; g = c.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, U.shade('#' + hc, 0.1)); g.addColorStop(0.49, U.shade('#' + hc, -0.35)); g.addColorStop(0.5, U.shade('#' + hc, -0.62)); g.addColorStop(1, U.shade('#' + hc, -0.4)); c.fillStyle = g; c.fillRect(0, by, W, bh); c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillRect(0, by, W, 0.8); c.fillStyle = 'rgba(0,0,0,0.7)'; c.fillRect(0, by + bh, W, k * 0.5);
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${bh * 0.82}px Teko, "Arial Narrow", sans-serif`; c.shadowColor = 'rgba(190,225,255,0.95)'; c.shadowBlur = big ? 7 : 4; c.fillStyle = '#fff'; c.fillText((game.venue?.name || home.meta?.arena || home.name || '').toUpperCase(), W / 2, by + bh * 0.57, W * 0.6);
+    if (big) { c.shadowBlur = 0; c.fillStyle = 'rgba(255,255,255,0.72)'; for (const x of [0.12, 0.88]) c.fillText((home.name || '').toUpperCase(), W * x, by + bh * 0.57, W * 0.2); } c.restore();
+    // floor, one screen row at a time
+    const S = fl.cv.width / FT_W; for (let py = Math.floor(top * dpr); py < cv.height; py++) { const y = cam.row((py + 0.5) / dpr); if (y > 54.6) break; const sy = (y + AP) * S, s = cam.sc(y), w = FT_W * s, x0 = W / 2 - 51 * s; if (sy < 0 || sy >= fl.cv.height - 1) continue; c.drawImage(fl.cv, 0, sy, fl.cv.width, 1.5, x0, py / dpr, w, 1.6 / dpr); }
+    // varnish: the lights lie on the wood, the far end falls into shade
+    c.save(); const A = P(-4, -4), B = P(98, -4), C2 = P(98, 54), D = P(-4, 54); c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.lineTo(C2.x, C2.y); c.lineTo(D.x, D.y); c.clip(); c.globalCompositeOperation = 'lighter';
+    for (const x of [9, 28, 47, 66, 85]) { const p = P(x, 16), rx = k * 7, ry = H * 0.42; c.save(); c.translate(p.x, p.y); c.scale(1, ry / rx); g = c.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, 'rgba(255,250,235,0.34)'); g.addColorStop(0.4, 'rgba(255,245,220,0.12)'); g.addColorStop(1, 'rgba(255,245,220,0)'); c.fillStyle = g; c.fillRect(-rx, -rx, rx * 2, rx * 2); c.restore(); }
+    c.globalCompositeOperation = 'source-over'; g = c.createLinearGradient(0, top, 0, H); g.addColorStop(0, 'rgba(0,6,24,0.42)'); g.addColorStop(0.22, 'rgba(0,6,24,0.06)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,4,16,0.34)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,4,16,0.34)'); g.addColorStop(0.14, 'rgba(0,0,0,0)'); g.addColorStop(0.86, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,4,16,0.34)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+    c.strokeStyle = 'rgba(210,235,255,0.55)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.stroke();
+    // baskets: base, arm, glass, rim, net
+    for (const e of [0, 1]) hoop(c, P, e, k);
+    const out = { cv, cam, k }; scenes.set(key, out); if (scenes.size > 40) scenes.delete(scenes.keys().next().value); if (logo && !logo.ok) logo.cbs.push(() => { for (const i of instances) if (i.game?.home?.logo === home.logo) i.dirty = true; }); return out;
+  }
+  const rimAt = (end) => (end === 'home' || end === 1 ? 94 - 5.25 : 5.25);
+  function hoop(c, P, e, k) {
+    const X = (x) => (e ? 94 - x : x), L = (a, b, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }; c.save(); c.lineCap = 'round';
+    const sh = P(X(3), 25); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(sh.x, sh.y, k * 4, k * 1.5, 0, 0, 7); c.fill();
+    L(P(X(-3), 25), P(X(-2.4), 25, 8.5), k * 1.3, '#0a1428'); L(P(X(-3), 25), P(X(-2.4), 25, 8.5), k * 0.5, '#5f7fae'); L(P(X(-2.4), 25, 8.5), P(X(3.8), 25, 11), k * 0.9, '#12213f'); L(P(X(-2.4), 25, 8.5), P(X(3.8), 25, 11), k * 0.3, '#86a6d6');
+    const b = [P(X(4), 21.6, 9.4), P(X(4), 28.4, 9.4), P(X(4), 28.4, 13.4), P(X(4), 21.6, 13.4)], t = (e ? -1 : 1) * k * 1.15; // a hair wider than life so the glass reads at phone size
+    const face = () => { c.beginPath(); c.moveTo(b[0].x - t, b[0].y); c.lineTo(b[1].x + t, b[1].y); c.lineTo(b[2].x + t, b[2].y); c.lineTo(b[3].x - t, b[3].y); c.closePath(); }; face(); const g = c.createLinearGradient(b[3].x, b[3].y, b[1].x, b[1].y); g.addColorStop(0, 'rgba(235,247,255,0.82)'); g.addColorStop(0.5, 'rgba(150,200,250,0.32)'); g.addColorStop(1, 'rgba(210,235,255,0.6)'); c.fillStyle = g; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = Math.max(0.9, k * 0.3); c.stroke();
+    net(c, P, e, k, 0); c.restore();
+  }
+  function net(c, P, e, k, sw) { // sw: 0–1, how hard the ball just went through
+    const x = rimAt(e), r = P(x, 25, 10), rx = k * 1.35, ry = k * 0.62, d = k * (2.1 + sw * 0.9), w = 0.55 - sw * 0.16; c.save(); c.strokeStyle = `rgba(255,255,255,${0.72 + sw * 0.28})`; c.lineWidth = Math.max(0.6, k * 0.13);
+    for (let i = 0; i <= 5; i++) { const a = -1 + i * 0.4, z = Math.sin(sw * 9 + i) * sw * k * 0.35; c.beginPath(); c.moveTo(r.x + a * rx, r.y); c.quadraticCurveTo(r.x + a * rx * 0.8 + z, r.y + d * 0.5, r.x + a * rx * w + z, r.y + d); c.stroke(); } for (const f of [0.4, 0.75]) { c.beginPath(); c.moveTo(r.x - rx * (1 - f * 0.45), r.y + d * f); c.lineTo(r.x + rx * (1 - f * 0.45), r.y + d * f); c.stroke(); }
+    c.strokeStyle = sw ? '#ffb27a' : '#ff5a12'; c.lineWidth = Math.max(1.3, k * 0.42); c.beginPath(); c.ellipse(r.x, r.y, rx, ry, 0, 0, 7); c.stroke(); c.restore();
   }
 
   function create(canvas, opts = {}) {
-    const inst = { canvas, ctx: canvas.getContext('2d'), game: null, visible: true, big: !!opts.big, fx: [], dirty: true, W: 0, H: 0, R: U.rng(Math.random() * 1e9 | 0), t0: performance.now() };
-    const io = new IntersectionObserver((es) => { for (const e of es) inst.visible = e.isIntersecting; }, { rootMargin: '80px' });
-    io.observe(canvas);
-    inst.io = io;
-    instances.add(inst);
+    const inst = { canvas, ctx: canvas.getContext('2d'), game: null, visible: true, big: !!opts.big, fx: [], play: null, dirty: true, W: 0, H: 0, R: U.rng(Math.random() * 1e9 | 0), t0: performance.now() };
+    const io = new IntersectionObserver((es) => { for (const e of es) inst.visible = e.isIntersecting; }, { rootMargin: '80px' }); io.observe(canvas); inst.io = io; instances.add(inst);
     inst.setGame = (g) => { inst.game = g; };
-    inst.score = (side, pts, extra = {}) => {
-      if (!inst.game) return;
-      const s = extra.shot ? mapShot(side, extra.shot) : synthShot(side, pts, inst.R);
-      inst.fx.push({ type: 'shot', side, pts, x: s.x, y: s.y, t: performance.now(), lead: !!extra.leadChange });
-      if (extra.leadChange) inst.fx.push({ type: 'banner', text: 'LEAD CHANGE', side, t: performance.now() });
-      if (inst.fx.length > 24) inst.fx.splice(0, inst.fx.length - 24);
-    };
+    // cards on the slate: a basket flash at the right rim (no invented shot spots)
+    inst.score = (side, pts, extra = {}) => { if (!inst.game || inst.play) return; inst.fx.push({ type: 'score', side, pts, t: performance.now() }); if (extra.leadChange) inst.fx.push({ type: 'banner', text: 'LEAD CHANGE', side, t: performance.now() }); if (inst.fx.length > 12) inst.fx.splice(0, inst.fx.length - 12); };
     inst.banner = (text, side) => inst.fx.push({ type: 'banner', text, side, t: performance.now() });
-    inst.destroy = () => { io.disconnect(); instances.delete(inst); };
-    start();
-    return inst;
+    inst.show = (p, ms) => { inst.play = { p, t: performance.now(), ms }; inst.dirty = true; };
+    inst.destroy = () => { io.disconnect(); instances.delete(inst); }; start(); return inst;
+  }
+  function size(inst) {
+    const r = inst.canvas.getBoundingClientRect(), W = Math.max(120, Math.round(r.width)), H = Math.round(W * (inst.big ? 0.6 : 0.5686)), dpr = Math.min(window.devicePixelRatio || 1, inst.big ? 3 : 2);
+    if (W !== inst.W || H !== inst.H || dpr !== inst.dpr) { inst.W = W; inst.H = H; inst.dpr = dpr; inst.canvas.width = Math.round(W * dpr); inst.canvas.height = Math.round(H * dpr); inst.canvas.style.height = H + 'px'; }
   }
 
-  function size(inst) {
-    const r = inst.canvas.getBoundingClientRect();
-    const W = Math.max(120, Math.round(r.width)), H = Math.round(W * FT_H / FT_W);
-    const dpr = Math.min(window.devicePixelRatio || 1, inst.big ? 2.5 : 2);
-    if (W !== inst.W || H !== inst.H || dpr !== inst.dpr) {
-      inst.W = W; inst.H = H; inst.dpr = dpr;
-      inst.canvas.width = Math.round(W * dpr); inst.canvas.height = Math.round(H * dpr);
-      inst.canvas.style.height = H + 'px';
+  // ---------- pieces drawn on top of the arena ----------
+  const ease = (t) => 1 - (1 - t) ** 3;
+  function ball(c, p, r) { const g = c.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, r * 0.1, p.x, p.y, r); g.addColorStop(0, '#ffc58e'); g.addColorStop(0.45, '#ee7a24'); g.addColorStop(1, '#8f3205'); c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(50,14,0,0.75)'; c.lineWidth = Math.max(0.5, r * 0.13); c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.moveTo(p.x - r, p.y); c.lineTo(p.x + r, p.y); c.moveTo(p.x, p.y - r); c.lineTo(p.x, p.y + r); c.stroke(); }
+  /** a glass player disc standing on the floor: photo, team ring, name plate */
+  function token(c, S, x, y, who, col, a, o = {}) {
+    if (!who) return; const { P } = S.cam, k = S.k, f = P(x, y), r = k * (o.r || 3.7), q = { x: U.clamp(f.x, r + 2, S.W - r - 2), y: Math.max(r + 2, f.y - r * 1.25) }; c.save(); c.globalAlpha = a;
+    c.strokeStyle = col; c.lineWidth = k * 0.45; const pu = o.pulse || 0; c.beginPath(); c.ellipse(f.x, f.y, k * (1.9 + pu * 2.6), k * (1.9 + pu * 2.6) * S.cam.tilt(y), 0, 0, 7); c.globalAlpha = a * (1 - pu * 0.8); c.stroke(); c.globalAlpha = a; c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(f.x, f.y, k * 1.7, k * 1.2, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = k * 0.25; c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(q.x, q.y + r); c.stroke();
+    let g = c.createLinearGradient(0, q.y - r, 0, q.y + r); g.addColorStop(0, U.shade(col, 0.35)); g.addColorStop(0.5, col); g.addColorStop(1, U.shade(col, -0.45)); c.shadowColor = 'rgba(0,0,0,0.65)'; c.shadowBlur = 6; c.fillStyle = g; c.beginPath(); c.arc(q.x, q.y, r, 0, 7); c.fill(); c.shadowBlur = 0;
+    const im = who.id && !NET.isDemo() ? loadLogo(`https://a.espncdn.com/i/headshots/nba/players/full/${who.id}.png`) : null; c.save(); c.beginPath(); c.arc(q.x, q.y, r * 0.86, 0, 7); c.clip(); if (im?.ok) { const h = r * 2, w = h * im.img.width / im.img.height; c.fillStyle = '#dfe9f7'; c.fillRect(q.x - r, q.y - r, r * 2, r * 2); c.drawImage(im.img, q.x - w / 2, q.y - r * 0.92, w, h); } else { c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${r * 1.05}px Teko, sans-serif`; c.fillText(who.name.split(' ').map((z) => z[0]).slice(0, 2).join(''), q.x, q.y + r * 0.08); }
+    g = c.createLinearGradient(0, q.y - r, 0, q.y + r * 0.1); g.addColorStop(0, 'rgba(255,255,255,0.62)'); g.addColorStop(1, 'rgba(255,255,255,0.06)'); c.fillStyle = g; c.beginPath(); c.ellipse(q.x, q.y - r * 0.52, r * 0.74, r * 0.4, 0, 0, 7); c.fill(); c.restore(); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = Math.max(0.8, k * 0.22); c.beginPath(); c.arc(q.x, q.y, r, 0, 7); c.stroke();
+    const n = VISION.last(who.name).toUpperCase(), fs = Math.max(9.5, k * 2.9); c.font = `600 ${fs}px Teko, sans-serif`; const w = c.measureText(n).width + fs * 0.8, px = U.clamp(q.x, w / 2 + 2, S.W - w / 2 - 2), py = q.y + r + fs * 0.42; glass(c, px - w / 2, py - fs * 0.55, w, fs * 1.1, col); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, px, py + fs * 0.1); c.restore();
+  }
+  function glass(c, x, y, w, h, col) { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, U.shade(col, 0.28)); g.addColorStop(0.49, U.shade(col, -0.12)); g.addColorStop(0.5, U.shade(col, -0.42)); g.addColorStop(1, U.shade(col, -0.22)); c.fillStyle = g; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, Math.min(4, h / 3)); else c.rect(x, y, w, h); c.fill(); c.strokeStyle = 'rgba(255,255,255,0.65)'; c.lineWidth = 0.7; c.stroke(); }
+  function word(c, S, x, y, s, col, a, size = 7) { c.save(); c.globalAlpha = a; c.font = `700 ${S.k * size}px Teko, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(s).width / 2 + 3; x = U.clamp(x, w, S.W - w); y = Math.max(S.k * size * 0.5, y); c.shadowColor = col; c.shadowBlur = 14; c.lineWidth = Math.max(3, S.k * 0.9); c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,8,26,0.85)'; c.strokeText(s, x, y); c.fillStyle = '#fff'; c.fillText(s, x, y); c.shadowBlur = 0; c.restore(); }
+  function burst(c, S, end, e2, col) { const r = S.cam.P(rimAt(end), 25, 10), a = U.clamp(1 - e2, 0, 1); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(r.x, r.y, 0, r.x, r.y, S.k * 13); g.addColorStop(0, `rgba(255,214,130,${0.85 * a})`); g.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = g; c.fillRect(r.x - S.k * 13, r.y - S.k * 13, S.k * 26, S.k * 26); c.restore(); c.save(); c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = S.k * 0.6; c.beginPath(); c.arc(r.x, r.y, S.k * (2 + e2 * 13), 0, 7); c.stroke(); c.restore(); net(c, S.cam.P, end === 'home' ? 1 : 0, S.k, Math.max(0, 1 - e2 * 1.6)); }
+  function bar(c, S, text, col, el, len) { const { k, W, H } = S, a = el < 0.2 ? el / 0.2 : U.clamp((len - el) / 0.3, 0, 1), h = 8.4 * k, y = H * 0.5 - h / 2; c.save(); c.globalAlpha = a; glass(c, -4, y, W + 8, h, col); c.font = `700 ${6 * k}px Teko, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = 'rgba(0,10,40,0.9)'; c.shadowBlur = 5; c.fillStyle = '#fff'; c.fillText(text, W / 2 - (reduce ? 0 : (1 - Math.min(1, el / 0.3)) * W * 0.3), H * 0.5 + 0.5 * k, W * 0.92); c.restore(); }
+
+  /** one play, 0 ≤ u ≤ 1 of its time */
+  function playFx(c, S, g, f, now, cols) {
+    const p = f.p, el = (now - f.t) / 1000, len = f.ms / 1000, u = U.clamp(el / len, 0, 1); if (el > len + 0.6) return false; const col = cols[p.side] || '#5f7fae', oc = cols[p.side === 'home' ? 'away' : 'home'] || col, { P } = S.cam, A = U.clamp(el / 0.18, 0, 1) * U.clamp((len + 0.5 - el) / 0.4, 0, 1), pu = reduce ? 0 : (el * 1.4) % 1;
+    const shot = /^(make|miss|block|ft|ftm)$/.test(p.k), end = p.p?.end || p.side || 'home', rx = rimAt(end), at = p.p || (/^ft/.test(p.k) ? { x: end === 'home' ? 75 : 19, y: 25 } : null);
+    if (shot) {
+      const t0 = 0.16, t1 = p.k === 'block' ? 0.4 : 0.5, T = reduce ? 1 : U.clamp((u - t0) / (t1 - t0), 0, 1), s = at || { x: rx, y: 25 }, dist = Math.hypot(s.x - rx, s.y - 25), hi = 7 + 3 + Math.min(15, dist * 0.42), arc = (t) => ({ x: U.lerp(s.x, rx, t), y: U.lerp(s.y, 25, t), z: U.lerp(7, 10, t) + 4 * (hi - 8.5) * t * (1 - t) });
+      if (at && p.a) token(c, S, s.x, s.y, p.a, col, A, { pulse: pu }); const stop = p.k === 'block' ? 0.42 : 1, tt = T * stop;
+      if (at && u > t0 && dist > 1) { c.save(); c.globalAlpha = A * 0.85; c.strokeStyle = col; c.lineWidth = Math.max(1.4, S.k * 0.42); c.setLineDash([S.k * 1.3, S.k * 0.9]); c.beginPath(); for (let i = 0; i <= 22; i++) { const q = arc(tt * i / 22), w = P(q.x, q.y, q.z); if (i) c.lineTo(w.x, w.y); else c.moveTo(w.x, w.y); } c.stroke(); c.restore(); }
+      const e2 = (u - t1) * len;
+      if (e2 < 0) { if (at) { const q = arc(tt), w = P(q.x, q.y, q.z), z = P(q.x, q.y); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(z.x, z.y, S.k * 0.9, S.k * 0.6, 0, 0, 7); c.fill(); ball(c, w, S.k * 1.3); } }
+      else if (p.k === 'make' || p.k === 'ft') { burst(c, S, end, Math.min(1, e2 / 0.9), col); if (e2 < 0.5) { const w = P(rx, 25, 10 - e2 * 16); ball(c, w, S.k * 1.2); } const r = P(rx, 25, 10); word(c, S, r.x + (end === 'home' ? -1 : 1) * S.k * 11, r.y - S.k * (3 + ease(Math.min(1, e2 / 0.6)) * 5), '+' + p.pts, col, A, p.pts === 3 ? 12 : 9.5); }
+      else if (p.k === 'block') { const q = arc(stop), w = P(U.lerp(q.x, s.x, Math.min(1, e2 * 1.2)) + 3, q.y + e2 * 9, Math.max(0.8, q.z - e2 * e2 * 26)), h = P(q.x, q.y, q.z); ball(c, w, S.k * 1.3); word(c, S, h.x, h.y - S.k * 6, 'BLOCKED', oc, A, 8.5); }
+      else { const d = end === 'home' ? -1 : 1, w = P(rx + d * e2 * 9, 25 + e2 * 7, Math.max(0.8, 10.5 + e2 * 9 - e2 * e2 * 24)), r = P(rx, 25, 10); ball(c, w, S.k * 1.3); word(c, S, r.x + d * S.k * 10, r.y - S.k * 6, 'MISS', '#ff6b5a', A * 0.95, 7.5); }
+      return true;
     }
+    if (p.k === 'reb') { const x = rimAt(p.p?.end || (p.off ? p.side : p.side === 'home' ? 'away' : 'home')), d = x > 47 ? -1 : 1, y = 27, T = reduce ? 1 : ease(U.clamp(u / 0.4, 0, 1)); token(c, S, x + d * 5, y + 3, p.a, col, A, { pulse: pu }); const w = P(x + d * (1 + T * 4), 25 + T * 3, 11 - T * 1.5); ball(c, w, S.k * 1.3); word(c, S, w.x + d * S.k * 9, w.y - S.k * 5, p.off ? 'OFF. BOARD' : 'REBOUND', col, A, 6.4); return true; }
+    if (p.k === 'to') { const s = at || { x: 47, y: 25 }, d = p.side === 'home' ? -1 : 1, T = reduce ? 1 : ease(U.clamp((u - 0.2) / 0.5, 0, 1)); if (p.a && !p.b) token(c, S, s.x, s.y, p.a, col, A, { pulse: pu }); if (p.b) { token(c, S, U.clamp(s.x + d * 4 * T, 5, 89), s.y, p.b, oc, A, { pulse: pu }); } const w = P(U.clamp(s.x + d * (6 + T * 7), 3, 91), s.y + 2, 2.5 + Math.abs(Math.sin(T * 7)) * 1.6); ball(c, w, S.k * 1.3); const h = P(s.x, s.y, 12); word(c, S, h.x, h.y - S.k * 3, p.b ? 'STEAL' : 'TURNOVER', p.b ? oc : '#ff6b5a', A, 7.5); return true; }
+    if (p.k === 'foul') { const s = at || { x: 47, y: 25 }; token(c, S, s.x, s.y, p.a, col, A, { pulse: pu }); const h = P(s.x, s.y, 13); word(c, S, h.x, h.y - S.k * 2, /technical/i.test(p.h) ? 'TECHNICAL' : /goaltending|kicked|lane/i.test(p.h) ? 'VIOLATION' : 'FOUL', '#ffd23f', A, 7.5); return true; }
+    if (p.k === 'sub') { token(c, S, 41, 47, p.a, col, A, { pulse: pu }); token(c, S, 53, 47, p.b, col, A * 0.55, { r: 3 }); const a = P(41, 47, 13), b = P(53, 47, 12); word(c, S, a.x, a.y - S.k * 2, 'IN', '#6dff9a', A, 6); word(c, S, b.x, b.y - S.k * 2, 'OUT', '#ff8b7a', A * 0.8, 5); return true; }
+    if (p.k === 'jump') { const T = reduce ? 0.5 : Math.min(1, u * 1.6), w = P(47, 25, 7 + 18 * T * (1 - T) * 2.2); ball(c, w, S.k * 1.5); if (p.a) token(c, S, 47, 30, p.a, col, A * U.clamp((u - 0.4) * 5, 0, 1), { pulse: pu }); return true; }
+    if (/^(time|review|period)$/.test(p.k)) { bar(c, S, p.k === 'time' ? `TIMEOUT${p.d ? ' · ' + p.d.toUpperCase() : ''}` : p.k === 'review' ? p.h.toUpperCase() : p.h.toUpperCase(), p.side ? col : '#2c5fa8', el, len + 0.4); return el < len + 0.4; }
+    return false;
   }
 
   function draw(inst, now) {
-    const g = inst.game; if (!g) return;
-    size(inst);
-    const { W, H, dpr } = inst, c = inst.ctx;
-    const st = buildStatic(W, H, dpr, g);
-    const { k, X, Y } = st;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.drawImage(st.cv, 0, 0);
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const t = (now - inst.t0) / 1000;
-    const live = g.state === 'in', pre = g.state === 'pre', post = g.state === 'post';
-    const [awc, hmc] = U.pairColors(g.away, g.home); const awayC = '#' + awc, homeC = '#' + hmc;
-
-    // momentum glow on the attacking half of the team on a run
-    if (live && g.run && g.run.pts - g.run.opp >= 5) {
-      const left = g.run.side === 'away';
-      const col = left ? g.away.color : g.home.color;
-      const a = U.clamp((g.run.pts - g.run.opp) / 20, 0.08, 0.38) * (reduce ? 1 : 0.8 + 0.2 * Math.sin(t * 3));
-      const gr = c.createLinearGradient(left ? X(0) : X(94), 0, X(47), 0);
-      gr.addColorStop(0, U.rgba(col, a)); gr.addColorStop(1, U.rgba(col, 0));
-      c.fillStyle = gr; c.fillRect(X(left ? 0 : 47), Y(0), 47 * k, 50 * k);
-    }
-    // pregame spotlights
-    if (pre && !reduce) {
-      c.save(); c.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 2; i++) {
-        const px = W / 2 + Math.sin(t * 0.7 + i * 2.6) * W * 0.32, py = H / 2 + Math.cos(t * 0.9 + i * 1.7) * H * 0.28;
-        const sg = c.createRadialGradient(px, py, 0, px, py, H * 0.42);
-        sg.addColorStop(0, 'rgba(255,248,225,0.20)'); sg.addColorStop(1, 'rgba(255,248,225,0)');
-        c.fillStyle = sg; c.fillRect(0, 0, W, H);
-      }
-      c.restore();
-      const ms = g.date - Date.now();
-      if (ms < 30 * 60e3 && ms > -10 * 60e3) {
-        c.save(); c.translate(X(47), Y(25)); const pulse = 1 + 0.06 * Math.sin(t * 5);
-        c.scale(pulse, pulse); c.fillStyle = 'rgba(0,0,0,0.55)'; c.beginPath(); c.roundRect?.(-11 * k, -2.6 * k, 22 * k, 5.2 * k, 2 * k); c.fill();
-        c.fillStyle = '#ffd36b'; c.font = `700 ${3.6 * k}px Teko, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ms > 0 ? 'TIP-OFF ' + U.countdown(ms) : 'TIP-OFF', 0, 0.3 * k);
-        c.restore();
-      }
-    }
-    // glossy sweep
-    if (!reduce) {
-      const ph = (t % 7) / 7; const sx = -W * 0.4 + ph * W * 1.8;
-      const sw = c.createLinearGradient(sx, 0, sx + W * 0.25, H);
-      sw.addColorStop(0, 'rgba(255,255,255,0)'); sw.addColorStop(0.5, 'rgba(255,255,255,0.10)'); sw.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = sw; c.fillRect(0, 0, W, H);
-    }
-    // shot chart (persisted shots)
-    const shots = g.shots || [];
-    for (let i = Math.max(0, shots.length - (inst.big ? 60 : 16)); i < shots.length; i++) {
-      const s = shots[i]; const p = s.x != null ? s : null; if (!p) continue;
-      const col = s.side === 'away' ? awayC : homeC;
-      const age = (Date.now() - s.t) / 1000;
-      const a = U.clamp(1 - age / (inst.big ? 1800 : 600), 0.25, 1);
-      c.globalAlpha = a;
-      if (s.made) { c.beginPath(); c.arc(X(s.x), Y(s.y), Math.max(1.8, k * 0.75), 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.stroke(); }
-      else { const r = Math.max(1.5, k * 0.6); c.strokeStyle = col; c.lineWidth = Math.max(1, k * 0.22); c.beginPath(); c.moveTo(X(s.x) - r, Y(s.y) - r); c.lineTo(X(s.x) + r, Y(s.y) + r); c.moveTo(X(s.x) + r, Y(s.y) - r); c.lineTo(X(s.x) - r, Y(s.y) + r); c.stroke(); }
-      c.globalAlpha = 1;
-    }
-    // effects
-    const nowp = performance.now();
-    inst.fx = inst.fx.filter((f) => nowp - f.t < (f.type === 'banner' ? 1800 : 1600));
-    for (const f of inst.fx) {
-      const el = (nowp - f.t) / 1000;
-      if (f.type === 'shot') {
-        const left = f.side === 'away';
-        const rx = left ? 5.25 : 94 - 5.25, col = left ? awayC : homeC;
-        const T = reduce ? 0 : U.clamp(el / 0.65, 0, 1);
-        if (T < 1) {
-          const bx = U.lerp(f.x, rx, T), by = U.lerp(f.y, 25, T);
-          const lift = Math.sin(Math.PI * T) * (f.pts === 3 ? 9 : f.pts === 1 ? 5 : 6);
-          const sc = 1 + lift / 9 * 0.9;
-          c.beginPath(); c.arc(X(bx), Y(by), k * 0.7, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,0.25)'; c.fill(); // shadow
-          c.beginPath(); c.arc(X(bx), Y(by) - lift * k * 0.35, k * 0.75 * sc, 0, Math.PI * 2);
-          const bg = c.createRadialGradient(X(bx) - k * 0.3, Y(by) - lift * k * 0.35 - k * 0.3, 0, X(bx), Y(by) - lift * k * 0.35, k * 0.8 * sc);
-          bg.addColorStop(0, '#ffb067'); bg.addColorStop(1, '#c4520f'); c.fillStyle = bg; c.fill();
-          // trail
-          c.strokeStyle = U.rgba(col.replace('#', ''), 0.5); c.lineWidth = k * 0.35; c.setLineDash([k * 0.6, k * 0.6]);
-          c.beginPath(); c.moveTo(X(f.x), Y(f.y)); c.quadraticCurveTo(X((f.x + bx) / 2), Y((f.y + by) / 2) - k * 4, X(bx), Y(by) - lift * k * 0.35); c.stroke(); c.setLineDash([]);
-        } else {
-          const e2 = el - 0.65;
-          const rr = k * (1 + e2 * 14);
-          c.beginPath(); c.arc(X(rx), Y(25), rr, 0, Math.PI * 2);
-          c.strokeStyle = U.rgba(col.replace('#', ''), U.clamp(1 - e2 / 0.9, 0, 1)); c.lineWidth = k * 0.6; c.stroke();
-          c.save(); c.globalCompositeOperation = 'lighter';
-          const fl = c.createRadialGradient(X(rx), Y(25), 0, X(rx), Y(25), k * 7);
-          fl.addColorStop(0, `rgba(255,190,90,${U.clamp(0.7 - e2, 0, 0.7)})`); fl.addColorStop(1, 'rgba(255,190,90,0)');
-          c.fillStyle = fl; c.fillRect(X(rx) - k * 7, Y(25) - k * 7, k * 14, k * 14); c.restore();
-          c.save(); c.globalAlpha = U.clamp(1.1 - e2 / 0.9, 0, 1);
-          c.font = `700 ${k * (inst.big ? 5 : 6)}px Teko, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,0.7)'; const ty = Y(25) - k * (3 + e2 * 6);
-          const tx = X(left ? 13 : 81);
-          c.strokeText('+' + f.pts, tx, ty); c.fillStyle = col; c.fillText('+' + f.pts, tx, ty); c.restore();
-        }
-      } else if (f.type === 'banner') {
-        const a = el < 0.25 ? el / 0.25 : el > 1.4 ? U.clamp((1.8 - el) / 0.4, 0, 1) : 1;
-        c.save(); c.globalAlpha = a;
-        const bh = 7 * k; const y0 = Y(25) - bh / 2;
-        const bgc = c.createLinearGradient(0, y0, 0, y0 + bh);
-        const col = (f.side === 'away' ? g.away.color : g.home.color);
-        bgc.addColorStop(0, U.shade('#' + col, 0.25)); bgc.addColorStop(0.5, '#' + col); bgc.addColorStop(0.51, U.shade('#' + col, -0.2)); bgc.addColorStop(1, U.shade('#' + col, -0.45));
-        c.fillStyle = bgc; c.fillRect(0, y0, W, bh);
-        c.fillStyle = 'rgba(255,255,255,0.9)'; c.fillRect(0, y0, W, 1); c.fillRect(0, y0 + bh - 1, W, 1);
-        c.font = `700 ${5 * k}px Teko, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-        const off = reduce ? 0 : (1 - Math.min(1, el / 0.35)) * W * 0.4;
-        c.fillStyle = '#fff'; c.fillText(f.text, W / 2 - off, Y(25) + 0.4 * k);
-        c.restore();
-      }
-    }
-    // status overlays
-    if (live) {
-      const pulse = reduce ? 1 : 0.55 + 0.45 * Math.sin(t * 4);
-      c.beginPath(); c.arc(k * 2.2, k * 2.2, k * 0.9, 0, Math.PI * 2); c.fillStyle = `rgba(255,59,48,${pulse})`; c.fill();
-      if (/HALFTIME/.test(g.statusName)) overlayText(c, X(47), Y(25), k, 'HALFTIME');
-      else if (/END_PERIOD/.test(g.statusName)) overlayText(c, X(47), Y(25), k, 'END OF ' + U.periodShort(g.period));
-      // possession arrow
-      if (g.poss) {
-        const left = g.poss === 'away';
-        c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath();
-        const ax = left ? X(36) : X(58), dir = left ? -1 : 1;
-        c.moveTo(ax + dir * 2 * k, Y(25)); c.lineTo(ax - dir * 0.5 * k, Y(23.6)); c.lineTo(ax - dir * 0.5 * k, Y(26.4)); c.closePath(); c.fill();
-      }
-    }
-    if (post) {
-      c.fillStyle = 'rgba(10,14,22,0.32)'; c.fillRect(0, 0, W, H);
-      const win = g.home.score > g.away.score ? 'home' : 'away';
-      const gr = c.createLinearGradient(win === 'away' ? 0 : W, 0, W / 2, 0);
-      gr.addColorStop(0, U.rgba(g[win].color, 0.35)); gr.addColorStop(1, U.rgba(g[win].color, 0));
-      c.fillStyle = gr; c.fillRect(win === 'away' ? 0 : W / 2, 0, W / 2, H);
-      overlayText(c, X(47), Y(25), k, 'FINAL');
-    }
+    const g = inst.game; if (!g) return; size(inst); const { W, H, dpr } = inst, c = inst.ctx, sc = buildScene(W, H, dpr, g, inst.big), k = sc.k, { P, tilt } = sc.cam, S = { cam: sc.cam, k, W, H };
+    c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sc.cv, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const t = (now - inst.t0) / 1000, live = g.state === 'in', pre = g.state === 'pre', post = g.state === 'post', [awc, hmc] = U.pairColors(g.away, g.home), cols = { away: '#' + awc, home: '#' + hmc };
+    const quad = (x0, x1) => { const a = P(x0, 0), b = P(x1, 0), d = P(x1, 50), e = P(x0, 50); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.lineTo(d.x, d.y); c.lineTo(e.x, e.y); c.closePath(); };
+    // the end the hot team attacks glows
+    if (live && g.run && g.run.pts - g.run.opp >= 5) { const left = g.run.side === 'away', a = U.clamp((g.run.pts - g.run.opp) / 20, 0.08, 0.36) * (reduce ? 1 : 0.8 + 0.2 * Math.sin(t * 3)), q = P(left ? 0 : 94, 40), m = P(47, 40), gr = c.createLinearGradient(q.x, 0, m.x, 0); gr.addColorStop(0, U.rgba(cols[g.run.side].slice(1), a)); gr.addColorStop(1, U.rgba(cols[g.run.side].slice(1), 0)); c.fillStyle = gr; quad(left ? 0 : 47, left ? 47 : 94); c.fill(); }
+    if (pre && !reduce) { c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const q = P(47 + Math.sin(t * 0.7 + i * 2.6) * 34, 25 + Math.cos(t * 0.9 + i * 1.7) * 16), r = H * 0.36, sg = c.createRadialGradient(q.x, q.y, 0, q.x, q.y, r); sg.addColorStop(0, 'rgba(255,248,225,0.26)'); sg.addColorStop(1, 'rgba(255,248,225,0)'); c.fillStyle = sg; c.fillRect(q.x - r, q.y - r, r * 2, r * 2); } c.restore(); }
+    // every shot so far, on its real spot
+    const shots = g.shots || []; for (let i = Math.max(0, shots.length - (inst.big ? 44 : 14)); i < shots.length; i++) {
+      const s = shots[i], q = P(s.x, s.y), col = cols[s.side], r = Math.max(1.7, k * (s.made ? 0.92 : 0.7)), age = shots.length - i; c.globalAlpha = U.clamp(1.05 - age / (inst.big ? 52 : 18), 0.22, 0.95);
+      if (s.made) { c.fillStyle = col; c.beginPath(); c.ellipse(q.x, q.y, r, r * tilt(s.y), 0, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = Math.max(0.7, k * 0.2); c.stroke(); } else { c.strokeStyle = col; c.lineWidth = Math.max(1, k * 0.3); c.beginPath(); c.moveTo(q.x - r, q.y - r); c.lineTo(q.x + r, q.y + r); c.moveTo(q.x + r, q.y - r); c.lineTo(q.x - r, q.y + r); c.stroke(); } } c.globalAlpha = 1;
+    // small cards: flash the rim on a basket
+    inst.fx = inst.fx.filter((f) => now - f.t < (f.type === 'banner' ? 1800 : 1500)); for (const f of inst.fx) { const el = (now - f.t) / 1000; if (f.type === 'score') { burst(c, S, f.side, Math.min(1, el / 0.9), cols[f.side]); const r = P(rimAt(f.side), 25, 10); word(c, S, r.x + (f.side === 'home' ? -1 : 1) * k * 11, r.y - k * (3 + el * 5), '+' + f.pts, cols[f.side], U.clamp(1.5 - el, 0, 1), 11); } else bar(c, S, f.text, cols[f.side], el, 1.8); }
+    if (inst.play && !playFx(c, S, g, inst.play, now, cols)) inst.play = null;
+    if (live && !inst.play) { const s = /HALFTIME/.test(g.statusName) ? 'HALFTIME' : /END_PERIOD/.test(g.statusName) ? 'END OF ' + U.periodShort(g.period) : ''; if (s) bar(c, S, s, '#1d4a8c', 1, 9); }
+    if (pre) { const ms = g.date - Date.now(); if (ms < 30 * 60e3 && ms > -10 * 60e3) bar(c, S, ms > 0 ? 'TIP-OFF ' + U.countdown(ms) : 'TIP-OFF', '#b8720a', 1, 9); }
+    if (post) { c.fillStyle = 'rgba(2,8,24,0.34)'; c.fillRect(0, 0, W, H); const w = g.home.score > g.away.score ? 'home' : 'away'; bar(c, S, `FINAL · ${g[w].name.toUpperCase()} WIN`, cols[w], 1, 9); }
+    if (!reduce) { const sx = -W * 0.4 + (t % 8) / 8 * W * 1.9, sw = c.createLinearGradient(sx, 0, sx + W * 0.22, H); sw.addColorStop(0, 'rgba(255,255,255,0)'); sw.addColorStop(0.5, 'rgba(255,255,255,0.07)'); sw.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = sw; c.fillRect(0, 0, W, H); }
     inst.dirty = false;
-  }
-  function overlayText(c, x, y, k, s) {
-    c.save(); c.font = `700 ${4.2 * k}px Teko, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const w = c.measureText(s).width + 4 * k;
-    c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(x - w / 2, y - 2.6 * k, w, 5.2 * k);
-    c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1; c.strokeRect(x - w / 2 + 0.5, y - 2.6 * k + 0.5, w - 1, 5.2 * k - 1);
-    c.fillStyle = '#fff'; c.fillText(s, x, y + 0.3 * k); c.restore();
   }
 
   function loop(now) {
@@ -6006,7 +6144,7 @@ const COURT = (() => {
     frame++;
     for (const inst of instances) {
       if (!inst.visible || !inst.canvas.isConnected) continue;
-      const busy = inst.fx.length > 0;
+      const busy = inst.fx.length > 0 || !!inst.play;
       if (reduce && !busy && !inst.dirty && frame % 30) continue;
       if (!inst.big && !busy && frame % 2) continue;
       draw(inst, now);
@@ -6016,7 +6154,7 @@ const COURT = (() => {
   function start() { if (!raf && !noFx) raf = requestAnimationFrame(loop); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else start(); });
 
-  return { create, synthShot, mapShot, instances, invalidate: () => { staticCache.clear(); for (const i of instances) i.dirty = true; } };
+  return { create, mapShot, instances, invalidate: () => { staticCache.clear(); scenes.clear(); for (const i of instances) i.dirty = true; } };
 })();
 
 /* ---- chart.js ---- */
@@ -7726,14 +7864,15 @@ const UI = (() => {
         <span class="wbtns"><button class="wb cl" id="fClose" aria-label="Close Pick Finder">✕</button></span></div>
       <div class="fbody">
         <section class="fhero">
-          <div class="courtbox big"><canvas class="court"></canvas></div>
+          <div class="aero"><div class="courtbox big"><canvas class="court"></canvas><i class="shine"></i></div><div id="fPc"></div></div>
           <div class="lcd big">
             <div class="tm away">${logoImg(g.away)}<div><b>${U.esc(g.away.abbr)}</b><small class="rec">${U.esc(g.away.record)}</small></div></div>
             <div class="mid"><span class="sc sa"></span><span class="clk"><b></b><small></small></span><span class="sc sh"></span></div>
             <div class="tm home"><div><b>${U.esc(g.home.abbr)}</b><small class="rec">${U.esc(g.home.record)}</small></div>${logoImg(g.home)}</div>
           </div>
-          ${wpBarHTML()}
+          <details class="pane fold" id="fPbpBox" hidden><summary><h3><span class="ico i-list"></span>Play by Play<small id="fPbpN"></small></h3></summary><div id="fPbp"></div></details>
           <div class="qtab" id="fQtab"></div>
+          ${wpBarHTML()}
           <div class="wpt" id="fOdds"></div>
           <div id="fRadar"></div>
           <details class="pane fold" id="fBoxBox" open hidden><summary><h3><span class="ico i-board"></span>Live Box Score</h3></summary><div id="fBoxS"></div></details>
@@ -7766,7 +7905,7 @@ const UI = (() => {
     document.body.classList.add('finder-open');
     const court = COURT.create($('canvas', el), { big: true });
     court.setGame(g);
-    finder = { id, court, el };
+    finder = { id, court, el }; LIVE.open(g); $('.fhero', el).addEventListener('click', (e) => { const x = STATE.games.get(id); if (x) LIVE.click(e, x); }); $('#fPbpBox').addEventListener('toggle', () => { const x = STATE.games.get(id); if (x) LIVE.paint(x); });
     $('#fClose').onclick = () => { clearHash(); closeFinder(); };
     $('#fFilter').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; F.filter = b.dataset.f; $$('#fFilter .chip').forEach((x) => x.classList.toggle('on', x === b)); updateFinder(true); };
     $('#fPlay').onchange = (e) => { F.playable = e.target.checked; updateFinder(true); };
@@ -8159,18 +8298,30 @@ const UI = (() => {
     const cands = (ev.all || []).filter((p) => !(F.noCombo && isCombo(p))).map((p) => ({ p, g }));
     return PARLAY.build(cands, { pool: 24, max: 5, minLeg: Math.max(0.45, F.minP), ...(window.__PXOPT || {}) });
   }
+  /** score, clock, quarters: one read of the game object, so they always agree */
+  function paintTop(g) {
+    const el = finder.el, s = statusLine(g), sa = $('.lcd .sa', el), sh = $('.lcd .sh', el), tx = (x, v) => { if (x.textContent !== v) x.textContent = v; };
+    if (sa.textContent !== String(g.away.score)) { sa.textContent = g.away.score; bump(sa); }
+    if (sh.textContent !== String(g.home.score)) { sh.textContent = g.home.score; bump(sh); }
+    tx($('.lcd .clk b', el), s.main); tx($('.lcd .clk small', el), s.sub); updateWP($('.fhero', el), g); morph($('#fQtab'), qtabHTML(g));
+  }
+  /** new live data just landed: put it on screen now instead of at the next half-second tick */
+  function livePaint(g) { if (finder?.id !== g.id) return; paintTop(g); LIVE.paint(g); VIEWS.boxPaint(g); }
+  const courtPlay = (g, p, ms) => { if (finder?.id === g.id) finder.court.show(p, ms); };
+  /** change only what differs, so photos, scroll and taps survive an update */
+  function morph(el, html) {
+    if (!el || el._h === html) return; const had = el._h != null; el._h = html; if (!had) { el.innerHTML = html; return; }
+    const t = document.createElement('div'); t.innerHTML = html;
+    const same = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && a.childNodes.length === b.childNodes.length && [...a.childNodes].every((x, i) => same(x, b.childNodes[i]));
+    const put = (a, b) => { if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; } if (a.nodeType !== 1) return; for (const n of b.getAttributeNames()) if (a.getAttribute(n) !== b.getAttribute(n)) a.setAttribute(n, b.getAttribute(n)); for (const n of a.getAttributeNames()) if (!b.hasAttribute(n)) a.removeAttribute(n); a.childNodes.forEach((x, i) => put(x, b.childNodes[i])); };
+    const A = [...el.childNodes], B = [...t.childNodes]; if (A.length === B.length) A.forEach((x, i) => { if (same(x, B[i])) put(x, B[i]); else x.replaceWith(B[i]); }); else el.replaceChildren(...B);
+  }
   function updateFinder(force) {
     if (!finder) return;
     const g = STATE.games.get(finder.id); if (!g) return;
     const el = finder.el;
     finder.court.setGame(g);
-    const s = statusLine(g);
-    const sa = $('.lcd .sa', el), sh = $('.lcd .sh', el);
-    if (sa.textContent !== String(g.away.score)) { sa.textContent = g.away.score; bump(sa); }
-    if (sh.textContent !== String(g.home.score)) { sh.textContent = g.home.score; bump(sh); }
-    $('.lcd .clk b', el).textContent = s.main; $('.lcd .clk small', el).textContent = s.sub;
-    updateWP($('.fhero', el), g);
-    const qh = qtabHTML(g), qe = $('#fQtab'); if (qe._h !== qh) { qe.innerHTML = qh; qe._h = qh; }
+    paintTop(g);
     VIEWS.finder(g, force);
     $('#fProbs').innerHTML = probsHTML(g);
     $('#fLines').innerHTML = linesHTML(g);
@@ -8248,7 +8399,7 @@ const UI = (() => {
     NET.onChange(() => { clearTimeout(init._t); init._t = setTimeout(renderFeeds, 200); });
   }
 
-  return { init, renderGames, updateCard, renderDates, renderFeeds, renderTicker, openFinder, closeFinder, updateFinder, scoreFx, banner, finderId: () => finder?.id || null, heading, avatarHTML, logoImg, statRow, parlaysFor, renderBest, sideTxt: (p, g) => sideTxt(p, g), F };
+  return { livePaint, courtPlay, morph, init, renderGames, updateCard, renderDates, renderFeeds, renderTicker, openFinder, closeFinder, updateFinder, scoreFx, banner, finderId: () => finder?.id || null, heading, avatarHTML, logoImg, statRow, parlaysFor, renderBest, sideTxt: (p, g) => sideTxt(p, g), F };
 })();
 
 /* ---- views.js ---- */
@@ -8481,55 +8632,93 @@ const VIEWS = (() => {
 
   // ---------- live box score ----------
   const BX = { side: {}, prev: new Map() };
-  const COLS = [['reb', 'REB'], ['pts', 'PTS'], ['ast', 'AST'], ['blk', 'BLK'], ['stl', 'STL'], ['fg3m', '3PM'], ['fg', 'FG%']];
+  const COLS = [['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['t3', '3PT'], ['t2', '2PT'], ['blk', 'BLK'], ['stl', 'STL'], ['pm', '+/−']], MARK = { pts: [25, 8, 6], reb: [12, 5, 4], ast: [10, 4, 3] }; // big number whatever the minutes · smallest that can glow · smallest expectation that can disappoint
+  const tail = (l, n) => { let s = 0, t = Math.exp(-l); for (let i = 0; i <= n; i++) { s += t; t *= l / (i + 1); } return s; }; // Poisson, n or fewer
+  /** how he is doing: against his own season rate for the minutes played, or a number that is big or poor for anyone */
+  function tone(g, p, k) {
+    const v = p[k] || 0, m = p.min || 0, two = [(p.fgm || 0) - (p.fg3m || 0), (p.fga || 0) - (p.fg3a || 0)];
+    if (k === 'pm') return v >= 10 ? 'hi' : v <= -10 ? 'lo' : ''; if (k === 'blk' || k === 'stl') return v >= 3 ? 'hi' : '';
+    if (k === 't3') { const a = p.fg3a || 0, x = p.fg3m || 0; return x >= 5 || (x >= 3 && x / a >= 0.45) ? 'hi' : a >= 4 && x / a <= 0.2 ? 'lo' : ''; }
+    if (k === 't2') return two[1] >= 4 && two[0] / two[1] >= 0.65 ? 'hi' : two[1] >= 5 && two[0] / two[1] <= 0.3 ? 'lo' : '';
+    const [big, fl, need] = MARK[k]; if (v >= big) return 'hi'; const L = INTEL.get(g.id)?.players.get(p.espnId)?.logs?.filter((x) => x.min > 0); if (!L || L.length < 5) return '';
+    const w = k === 'pts' ? 2 : 1, e = U.sum(L.map((x) => x[k] || 0)) / U.sum(L.map((x) => x.min)) * m; // points come in twos and threes, so half as many events
+    if (m >= 6 && v >= fl && 1 - tail(e / w, Math.ceil(v / w) - 1) <= 0.1) return 'hi'; return m >= 12 && e >= need && tail(e / w, Math.floor(v / w)) <= 0.1 ? 'lo' : '';
+  }
   function boxHTML(g) {
     const box = STATE.box.get(g.id); if (g.state === 'pre') return ''; if (!box?.players?.length) return '<p class="muted small">Loading the box score…</p>';
     const side = BX.side[g.id] || 'away', sideOf = (p) => p.ha || (String(p.teamId) === String(g.home.id) ? 'home' : 'away'), L = box.players.filter((p) => sideOf(p) === side && p.min > 0).sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || b.min - a.min), now = Date.now();
-    const pct = (m, a) => (a ? Math.round((m || 0) / a * 100) + '%' : '—'), sum = (k) => U.sum(L.map((p) => p[k] || 0));
-    const cell = (p, k) => { const v = k === 'fg' ? pct(p.fgm, p.fga) : p[k] || 0, id = g.id + p.name + k, o = BX.prev.get(id); if (!o || o.v !== v) BX.prev.set(id, { v, at: o ? now : 0 }); return `<td class="${now - BX.prev.get(id).at < 4000 ? 'fl' : ''}${v === 0 || v === '—' ? ' z' : ''}">${v}</td>`; };
+    const sum = (k) => U.sum(L.map((p) => p[k] || 0)), val = (p, k) => (k === 't3' ? `${p.fg3m || 0}/${p.fg3a || 0}` : k === 't2' ? `${(p.fgm || 0) - (p.fg3m || 0)}/${(p.fga || 0) - (p.fg3a || 0)}` : k === 'pm' ? ((p.pm || 0) > 0 ? '+' : (p.pm || 0) < 0 ? '−' : '') + Math.abs(p.pm || 0) : String(p[k] || 0));
+    const cell = (p, k) => { const v = val(p, k), id = g.id + p.name + k, o = BX.prev.get(id); if (!o || o.v !== v) BX.prev.set(id, { v, at: o ? now : 0 }); return `<td class="${[tone(g, p, k), now - BX.prev.get(id).at < 3000 ? 'fl' : '', v === '0' || v === '0/0' ? 'z' : '', /^t[23]$/.test(k) ? 'fr' : ''].filter(Boolean).join(' ')}">${v}</td>`; };
+    const T = { pts: sum('pts'), reb: sum('reb'), ast: sum('ast'), fg3m: sum('fg3m'), fg3a: sum('fg3a'), fgm: sum('fgm'), fga: sum('fga'), blk: sum('blk'), stl: sum('stl'), pm: g[side].score - g[side === 'home' ? 'away' : 'home'].score };
     return `<div class="segs t">${['away', 'home'].map((s) => `<button class="${s === side ? 'on' : ''}" data-bxs="${g.id}|${s}"><b>${E(g[s].name)}</b><small>${g[s].score}</small></button>`).join('')}</div>
-      <table class="bxs"><thead><tr><th>Player</th>${COLS.map((c) => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map((p) => `<tr class="${p.starter ? 'st' : ''}"><th><b>${E(p.short || p.name)}</b><small>${Math.round(p.min)}m · ${p.fgm ?? 0}/${p.fga ?? 0}${p.pf >= 4 ? ` · <em>${p.pf} fouls</em>` : ''}</small></th>${COLS.map((c) => cell(p, c[0])).join('')}</tr>`).join('')}<tr class="tt"><th>Team</th>${COLS.map(([k]) => `<td>${k === 'fg' ? pct(sum('fgm'), sum('fga')) : sum(k)}</td>`).join('')}</tr></tbody></table>
-      <p class="muted small bxn">${g.state === 'in' ? `Checked every few seconds. Last update ${Math.max(0, Math.round((now - box.at) / 1000))}s ago.` : 'Final box score.'}</p>`;
+      <table class="bxs"><thead><tr><th>Player</th>${COLS.map((c) => `<th class="${/^t[23]$/.test(c[0]) ? 'fr' : ''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map((p) => `<tr class="${p.starter ? 'st' : ''}"><th><b>${E(p.short || p.name)}</b><small>${Math.round(p.min)} min${p.pf >= 4 ? ` · <em>${p.pf} fouls</em>` : ''}</small></th>${COLS.map((c) => cell(p, c[0])).join('')}</tr>`).join('')}<tr class="tt"><th>Team</th>${COLS.map(([k]) => `<td${/^t[23]$/.test(k) ? ' class="fr"' : ''}>${val(T, k)}</td>`).join('')}</tr></tbody></table>
+      <p class="muted small bxn"><i class="hi">Green</i> is well above his own average for the minutes, or big for anyone. <i class="lo">Red</i> is well below.${g.state === 'in' ? ` Updated ${Math.max(0, Math.round((now - box.at) / 1000))}s ago.` : ''}</p>`;
   }
+  function boxPaint(g) { const bx = $('#fBoxBox'); if (!bx) return; bx.hidden = g.state === 'pre'; if (!bx.hidden && bx.open) UI.morph($('#fBoxS'), boxHTML(g)); }
 
   // ---------- odds chart ----------
   const OC = { mode: {}, data: null };
+  /** the win chance at every play so far, from our own model, with the clock time and the score of each play */
+  function past(g) {
+    const P0 = g.plays; if (!P0?.length || g.sEff == null) return []; const k = Math.round(g.sEff * 2); if (g._past?.p === P0 && g._past.k === k) return g._past.d;
+    const d = []; let last = ''; for (const p of P0) { if (p.hs == null || p.as == null || p.per < 1) continue; const el = U.minutesElapsed(p.per, p.clk ?? 0), sig = `${p.hs}|${p.as}|${Math.floor(el * 3)}`; if (sig === last) continue; last = sig; const rem = p.per > 4 ? (p.clk ?? 0) / 60 : 48 - el; d.push({ id: p.id, per: p.per, clk: p.clk ?? 0, el, t: p.at || 0, a: p.as, h: p.hs, p: MODEL.pHomeWin({ pre: false, post: false, margin: p.hs - p.as, elapsed: Math.max(el, 0.01), rem, tau: Math.max(0, rem / 48), period: p.per, clockSec: p.clk ?? 0 }, g.sEff) }); }
+    g._past = { p: P0, k, d, turns: turns(d) }; return d;
+  }
+  /** the stretches (up to five game minutes) that moved the odds most, biggest three, in game order */
+  function turns(d) {
+    const C0 = []; for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length && d[j].el - d[i].el <= 5; j++) { const v = d[j].p - d[i].p; if (Math.abs(v) >= 0.09) C0.push({ i, j, v, w: Math.abs(v) - (d[j].el - d[i].el) * 0.004 }); }
+    C0.sort((a, b) => b.w - a.w); const out = []; for (const c of C0) { if (out.some((o) => c.i < o.j && c.j > o.i)) continue; out.push(c); if (out.length === 3) break; }
+    return out.sort((a, b) => a.i - b.i).map((c) => { const A = d[c.i], B = d[c.j], s = c.v > 0 ? 'home' : 'away', f = s === 'home' ? B.h - A.h : B.a - A.a, o = s === 'home' ? B.a - A.a : B.h - A.h; return { s, v: Math.abs(c.v), f, o, A, B }; });
+  }
+  /** where the odds would go: the trailing team level, or the leader stretching it, by the next checkpoint */
+  function nextUp(g) {
+    const ls = g.ls; if (g.state !== 'in' || ls.rem < 3.5) return ''; const q = Math.min(4, ls.period || 1), left = q * 12 - ls.elapsed, cp = q === 4 ? 46 : left >= 3 ? q * 12 : q === 3 ? 42 : (q + 1) * 12, at = cp === 46 ? 'with 2:00 left' : cp === 42 ? 'by midway in Q4' : cp === 24 ? 'by halftime' : `by the end of Q${cp / 12}`, pr = (m) => MODEL.pHomeWin({ pre: false, post: false, margin: m, elapsed: cp, rem: 48 - cp, tau: (48 - cp) / 48, period: 4, clockSec: 1 }, g.sEff), m = ls.margin;
+    if (Math.abs(m) <= 2) return `<b>${E(g.home.abbr)} up 6 ${at}</b> → ${P(pr(6))} · <b>${E(g.away.abbr)} up 6</b> → ${P(1 - pr(-6))}`;
+    const T = m > 0 ? 'away' : 'home', Z = m > 0 ? 'home' : 'away', w = (s, v) => (s === 'home' ? pr(v) : 1 - pr(v)), up = Math.abs(m) + 5; return `<b>${E(g[T].abbr)} ties it ${at}</b> → ${P(w(T, 0))} · <b>${E(g[Z].abbr)} up ${up}</b> → ${P(w(Z, m > 0 ? up : -up))}`;
+  }
   function oddsHTML(g) {
-    if (g.state === 'post' && !(g.wpHist?.length > 3)) return '';
-    const live = g.state === 'in', mode = OC.mode[g.id] || (live || g.state === 'post' ? 'game' : 'h2'), W = 340, H = 168, L = 26, R = 8, T = 10, B = 18, now = Date.now(), pj = live ? RADAR.projected(g) : null;
-    const S = []; let x0, x1, ticks = [], fmt, mark = null, nowX = null, band = null;
-    if (mode === 'game') {
-      const h = g.wpHist || []; x0 = 0; x1 = Math.max(48, live ? g.ls.elapsed + g.ls.rem : h.length ? h[h.length - 1].el : 48);
-      S.push({ k: 'exp', n: 'Expected before tip-off', d: RADAR.expected(g).map((p) => [p.el, p.p]) }); S.push({ k: 'mod', n: 'Real chance (model)', d: h.map((p) => [p.el, p.wp]) }); S.push({ k: 'kal', n: 'Kalshi price', d: h.filter((p) => p.kp != null).map((p) => [p.el, p.kp]) });
-      if (pj) { S.push({ k: 'prj', n: 'Projected path', d: pj.mid.map((p) => [p.el, p.p]) }); band = [pj.hi.map((p) => [p.el, p.p]), pj.lo.map((p) => [p.el, p.p])]; nowX = g.ls.elapsed; }
-      ticks = [0, 12, 24, 36].map((v, i) => [v + 6, 'Q' + (i + 1)]); mark = [12, 24, 36, 48].filter((v) => v < x1); fmt = (v) => { const q = Math.min(4, Math.floor(v / 12) + 1); return v >= 48 ? 'End / OT' : `Q${q} ${U.fmtClock((q * 12 - v) * 60)}`; };
+    const D = past(g); if (g.state === 'post' && !D.length && !(g.wpHist?.length > 3)) return '';
+    const live = g.state === 'in', pre = g.state === 'pre', mode = live ? OC.mode[g.id] || 'full' : pre && OC.mode[g.id] ? OC.mode[g.id] : 'full', W = 340, H = 118, L = 30, R = 10, T = 7, B = 15, now = Date.now(), pj = live && mode === 'full' ? RADAR.projected(g) : null, c = RADAR.clock(g, mode === 'h1' ? 1 : mode === 'm15' ? 0.25 : 0);
+    const S = []; let x0, x1, ticks = [], fmt, mark = null, nowX = null, band = null, at = null;
+    if (mode === 'full' && !pre) {
+      const h = g.wpHist || [], m = D.length ? D.map((p) => [p.el, p.p]) : h.map((p) => [p.el, p.wp]); if (live && g.wp != null) m.push([Math.max(g.ls.elapsed, m.length ? m[m.length - 1][0] : 0), g.wp]);
+      const W0 = D.filter((p) => p.t > 0), k = []; let i = 0; if (W0.length > 1) for (const q of c.k) { if (q.t < W0[0].t || q.t > W0[W0.length - 1].t + (live ? 9e5 : 6e4)) continue; while (i < W0.length - 1 && W0[i + 1].t <= q.t) i++; const u = W0[i], v = W0[i + 1]; k.push([v ? u.el + (v.el - u.el) * U.clamp((q.t - u.t) / Math.max(1, v.t - u.t), 0, 1) : live ? g.ls.elapsed : u.el, q.p]); } else for (const p of h) if (p.kp != null) k.push([p.el, p.kp]);
+      x0 = 0; x1 = Math.max(48, live ? g.ls.elapsed + g.ls.rem : m.length ? m[m.length - 1][0] : 48);
+      S.push({ k: 'mod', n: 'Real chance', d: m }, { k: 'kal', n: 'Market price', d: k });
+      if (pj) { const q = (d) => d.slice(0, -1).map((p) => [p.el, p.p]); band = [q(pj.hi), q(pj.lo)]; nowX = g.ls.elapsed; }
+      ticks = [0, 12, 24, 36].map((v, i) => [v + 6, 'Q' + (i + 1)]); mark = [12, 24, 36, 48].filter((v) => v < x1); fmt = (v) => { const q = Math.min(4, Math.floor(v / 12) + 1); return v >= 48 ? 'End / OT' : `Q${q} ${U.fmtClock((q * 12 - v) * 60)}`; }; at = (v) => { let b = null; for (const p of D) { if (p.el > v + 0.01) break; b = p; } return b && (!live || v <= g.ls.elapsed + 0.2) ? b : null; };
     } else {
-      const c = RADAR.clock(g, mode === 'h2' ? 2 : 0), all = [...c.k, ...c.m]; x0 = mode === 'h2' ? now - 2 * 3600e3 : all.length ? Math.min(...all.map((p) => p.t)) : now - 3600e3; const span = live ? g.ls.rem * 2.6 * 60e3 : 0; x1 = now + span; if (x1 - x0 < 6e5) x0 = x1 - 6e5;
-      S.push({ k: 'mod', n: 'Real chance (model)', d: c.m.map((p) => [p.t, p.p]) }, { k: 'kal', n: 'Kalshi price', d: c.k.map((p) => [p.t, p.p]) });
-      if (pj) { const f = (p) => [now + (p.el - g.ls.elapsed) / Math.max(0.1, g.ls.rem) * span, p.p]; S.push({ k: 'prj', n: 'Projected path', d: pj.mid.map(f) }); band = [pj.hi.map(f), pj.lo.map(f)]; nowX = now; }
-      fmt = (v) => new Date(v).toLocaleString([], x1 - x0 > 20 * 3600e3 ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }); ticks = [0.06, 0.5, 0.94].map((f) => [x0 + (x1 - x0) * f, fmt(x0 + (x1 - x0) * f)]); if (g.date > x0 && g.date < x1) mark = [g.date];
+      const span = mode === 'h1' ? 36e5 : mode === 'm15' ? 9e5 : 0, w = D.filter((p) => p.t > 0), M = w.length > 1 ? w.map((p) => [p.t, p.p]) : c.m.map((p) => [p.t, p.p]), K = c.k.map((p) => [p.t, p.p]); x1 = now; x0 = span ? now - span : Math.min(now - 6e5, ...K.map((p) => p[0]), ...M.map((p) => p[0]));
+      // the value the window opens with, so a quiet stretch still draws a line from edge to edge
+      const cut = (d) => { const i = d.findIndex((p) => p[0] >= x0), o = i < 0 ? d.slice(-1) : i ? [d[i - 1]] : []; return [...o.map((p) => [x0, p[1]]), ...(i < 0 ? [] : d.slice(i))]; }, k = cut(K.length || !span ? K : RADAR.clock(g).k.map((p) => [p.t, p.p])), m = cut(M); if (g.kp != null && k.length) k.push([now, g.kp]); if (g.wp != null) m.push([now, g.wp]);
+      S.push({ k: 'mod', n: 'Real chance', d: m }, { k: 'kal', n: 'Market price', d: k });
+      fmt = (v) => new Date(v).toLocaleString([], x1 - x0 > 20 * 3600e3 ? { weekday: 'short', hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }); ticks = [0.08, 0.5, 0.92].map((f) => [x0 + (x1 - x0) * f, fmt(x0 + (x1 - x0) * f)]); if (g.date > x0 && g.date < x1) mark = [g.date]; at = (v) => { let b = null; for (const p of w) { if (p.t > v) break; b = p; } return b; };
     }
-    // before tip-off prices move a few cents: zoom the scale to them (always at least 20 points tall)
-    let yl = 0, yh = 1, grid = [0, 0.25, 0.5, 0.75, 1]; if (!live && mode !== 'game') { const v = S.flatMap((s) => s.d.map((p) => p[1])); if (v.length) { const c = (Math.min(...v) + Math.max(...v)) / 2, h = Math.max(0.1, (Math.max(...v) - Math.min(...v)) / 2 + 0.03); yl = Math.max(0, Math.floor((c - h) * 20) / 20); yh = Math.min(1, Math.ceil((c + h) * 20) / 20); grid = []; for (let q = yl; q <= yh + 1e-9; q += 0.05 * Math.ceil((yh - yl) / 0.25)) grid.push(q); } }
-    const X = (v) => L + (v - x0) / (x1 - x0) * (W - L - R), Y = (p) => T + (yh - p) / (yh - yl) * (H - T - B), path = (d) => d.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' '), vis = S.filter((s) => s.d.length > 1), lastOf = (k) => { const s = S.find((z) => z.k === k); return s?.d.length ? s.d[s.d.length - 1] : null; };
-    OC.data = { S: vis, x0, x1, L, R, W, fmt, g };
-    let s = `<svg viewBox="0 0 ${W} ${H}" class="oc" role="img" aria-label="${E(g.home.name)} win chance over time">`;
-    for (const v of grid) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="${v === 0.5 ? 'oh' : 'og'}"/><text x="${L - 4}" y="${Y(v) + 3}" text-anchor="end">${Math.round(v * 100)}</text>`;
-    for (const m of mark || []) s += `<line x1="${X(m)}" x2="${X(m)}" y1="${T}" y2="${H - B}" class="og"/>`; for (const [v, t] of ticks) s += `<text x="${X(v).toFixed(1)}" y="${H - 5}" text-anchor="middle">${E(t)}</text>`;
+    // the short windows and the hours before tip-off move a few points: zoom the scale to them (always at least 20 points tall)
+    let yl = 0, yh = 1, grid = [0.25, 0.5, 0.75]; if (pre || mode !== 'full') { const v = S.flatMap((s) => s.d.map((p) => p[1])); if (v.length) { const c = (Math.min(...v) + Math.max(...v)) / 2, h = Math.max(0.1, (Math.max(...v) - Math.min(...v)) / 2 + 0.03); yl = Math.max(0, Math.floor((c - h) * 20) / 20); yh = Math.min(1, Math.ceil((c + h) * 20) / 20); grid = []; for (let q = yl + 0.05; q < yh - 0.02; q += 0.05 * Math.ceil((yh - yl) / 0.2)) grid.push(q); } }
+    // the away team pulls the line up, the home team pulls it down: the same order as the score table above
+    const X = (v) => L + (v - x0) / (x1 - x0) * (W - L - R), flip = yl >= 0.5, Y = (p) => T + (flip ? yh - p : p - yl) / (yh - yl) * (H - T - B), path = (d) => d.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' '), vis = S.filter((s) => s.d.length > 1 && !(pre && s.k === 'mod')), lastOf = (k) => { const s = S.find((z) => z.k === k); return s?.d.length ? s.d[s.d.length - 1] : null; }, [ac, hc] = U.pairColors(g.away, g.home), side = (p) => (p >= 0.5 ? 'home' : 'away'), lab = (p) => (Math.abs(p - 0.5) < 0.004 ? '50' : `${Math.round(Math.max(p, 1 - p) * 100)}`);
+    OC.data = { S: vis, x0, x1, L, R, W, fmt, g, at }; const mid = U.clamp(Y(0.5), T, H - B), M = S.find((z) => z.k === (pre ? 'kal' : 'mod'))?.d || [], tn = mode === 'full' && !pre && D.length ? g._past.turns : [];
+    let s = `<svg viewBox="0 0 ${W} ${H}" class="oc" role="img" aria-label="Win chance over time: ${E(g.away.name)} above the middle line, ${E(g.home.name)} below"><defs><clipPath id="ocU"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="ocD"><rect x="0" y="${mid}" width="${W}" height="${H}"/></clipPath><linearGradient id="ocA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${U.shade('#' + ac, 0.4)}"/><stop offset="1" stop-color="#${ac}" stop-opacity="0.5"/></linearGradient><linearGradient id="ocH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#${hc}" stop-opacity="0.5"/><stop offset="1" stop-color="${U.shade('#' + hc, 0.3)}"/></linearGradient><linearGradient id="ocF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${U.shade('#' + hc, 0.3)}"/><stop offset="1" stop-color="#${hc}" stop-opacity="0.35"/></linearGradient></defs>`;
+    for (const v of grid) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="${Math.abs(v - 0.5) < 0.004 ? 'oh' : 'og'}"/><text x="${L - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${lab(v)}</text>`;
+    for (const m of mark || []) s += `<line x1="${X(m)}" x2="${X(m)}" y1="${T}" y2="${H - B}" class="og"/>`; for (const [v, t] of ticks) s += `<text x="${X(v).toFixed(1)}" y="${H - 3}" text-anchor="middle">${E(t)}</text>`;
     if (band) s += `<polygon points="${path(band[0])} ${path([...band[1]].reverse())}" class="ob"/>`;
-    for (const z of vis) s += `<polyline points="${path(z.d)}" class="ol ${z.k}"/>`;
-    if (nowX != null) s += `<line x1="${X(nowX)}" x2="${X(nowX)}" y1="${T}" y2="${H - B}" class="on"/>`; const lm = lastOf('mod'), lk = lastOf('kal');
-    if (lm) s += `<circle cx="${X(lm[0])}" cy="${Y(lm[1])}" r="4" class="od mod"/>`; if (lk) s += `<circle cx="${X(lk[0])}" cy="${Y(lk[1])}" r="4" class="od kal"/>`;
+    if (M.length > 1) { const pg = `${X(M[0][0]).toFixed(1)},${mid.toFixed(1)} ${path(M)} ${X(M[M.length - 1][0]).toFixed(1)},${mid.toFixed(1)}`; s += `<polygon points="${pg}" fill="url(#ocA)" clip-path="url(#ocU)"${flip ? ' style="display:none"' : ''}/><polygon points="${pg}" fill="url(#${flip ? 'ocF' : 'ocH'})"${flip ? '' : ' clip-path="url(#ocD)"'}/>`; }
+    for (const z of [...vis].reverse()) s += `<polyline points="${path(z.d)}" class="ol ${z.k}"/>`;
+    s += `<text x="${L + 4}" y="${T + 11}" class="ot">${E(g[flip ? 'home' : 'away'].abbr)}</text>`; if (!flip && yh > 0.5) s += `<text x="${L + 4}" y="${H - B - 4}" class="ot">${E(g.home.abbr)}</text>`;
+    const lm = lastOf(pre ? 'kal' : 'mod'); if (lm && (live || pre)) s += `<circle cx="${X(lm[0]).toFixed(1)}" cy="${Y(lm[1]).toFixed(1)}" r="4.5" class="od mod${live ? ' pulse' : ''}"/>`;
+    tn.forEach((t, i) => { const x = X((t.A.el + t.B.el) / 2), y = U.clamp(Y((t.A.p + t.B.p) / 2) + (t.s === 'home' ? -13 : 13), T + 8, H - B - 8); s += `<g class="oturn" data-pj="${E(t.B.id)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8"/><text x="${x.toFixed(1)}" y="${(y + 3.6).toFixed(1)}" text-anchor="middle">${i + 1}</text></g>`; });
     s += `<line class="ox" y1="${T}" y2="${H - B}" x1="-9" x2="-9"/></svg>`;
-    const op = CLOUD.odds(g)[0], ch = op && g.kp != null ? g.kp - op.p : null;
-    return `<div class="oc-h"><b>${E(g.home.name)} to win</b><span class="segs m">${[['h2', 'Last 2 hours'], ['game', 'Whole game'], ['all', 'Since open']].map(([k, t]) => `<button class="${mode === k ? 'on' : ''}" data-ocm="${g.id}|${k}">${t}</button>`).join('')}</span></div><div class="oc-w">${s}<div class="oc-tip" hidden></div></div><div class="oc-l">${vis.map((z) => `<span><i class="${z.k}"></i>${z.n}</span>`).join('')}</div>
-      ${vis.some((z) => z.k === 'mod' || z.k === 'kal') ? '' : '<p class="muted small">Price history starts filling in as soon as this game has quotes.</p>'}
-      <p class="oc-n">${live ? `Now ${P(g.wp)}${g.kp != null ? `, Kalshi ${P(g.kp)}` : ''}. ${pj ? `On course for ${E(pj.mu >= 0 ? g.home.name : g.away.name)} by about ${Math.abs(pj.mu).toFixed(0)}. The shaded range covers two outcomes in three.` : ''}` : g.kp != null ? `Kalshi has ${E(g.home.name)} at ${C(g.kp)}${ch != null && Math.abs(ch) >= 0.01 ? `, ${ch > 0 ? 'up' : 'down'} ${Math.round(Math.abs(ch) * 100)}¢ since it was first tracked` : ''}.` : ''}</p>`;
+    const op = CLOUD.odds(g)[0], ch = op && g.kp != null ? g.kp - op.p : null, fs = side(g.kp ?? g.wp ?? 0.5), pf = (p) => (fs === 'home' ? p : 1 - p), gap = g.kp != null && g.wp != null ? Math.round((pf(g.kp) - pf(g.wp)) * 100) : null, nx = nextUp(g);
+    return `<div class="oc-h"><span class="oc-m">${g.kp != null && g.state !== 'post' ? `<i></i>Market <b>${E(g[fs].abbr)} ${C(pf(g.kp))}</b>` : `<b>${g.state === 'post' ? 'How it was won' : 'Win chance'}</b>`}</span>${g.state === 'post' ? '' : `<span class="segs m">${[['full', pre ? 'Since open' : 'Full game'], ['h1', '1 hour'], ['m15', '15 min']].map(([k, t]) => `<button class="${mode === k ? 'on' : ''}" data-ocm="${g.id}|${k}" aria-label="${k === 'h1' ? 'Last hour' : k === 'm15' ? 'Last 15 minutes' : t}">${t}</button>`).join('')}</span>`}</div>
+      <div class="oc-w">${s}<div class="oc-tip" hidden></div></div>
+      ${tn.length ? `<div class="otl">${tn.map((t, i) => `<button data-pj="${E(t.B.id)}" style="--c:#${t.s === 'home' ? hc : ac}"><em>${i + 1}</em><span><b>${E(g[t.s].abbr)} ${t.f}–${t.o}</b><small>${U.periodShort(t.B.per)} · +${Math.round(t.v * 100)}%</small></span></button>`).join('')}</div>` : ''}
+      ${vis.length ? '' : '<p class="muted small">Price history starts filling in as soon as this game has quotes.</p>'}${nx ? `<p class="oc-n"><span>${nx}</span>${gap != null && Math.abs(gap) >= 4 ? `<span>Market is ${Math.abs(gap)}¢ ${gap > 0 ? 'above' : 'below'} our number, but it can be a minute old</span>` : ''}</p>` : pre && ch != null && Math.abs(ch) >= 0.01 ? `<p class="oc-n">${E(g.home.abbr)} is ${ch > 0 ? 'up' : 'down'} ${Math.round(Math.abs(ch) * 100)}¢ since it was first tracked.</p>` : ''}`;
   }
   function ocMove(e) {
     const w = e.target.closest?.('.oc-w'); if (!w || !OC.data) return; const o = OC.data, r = w.querySelector('svg').getBoundingClientRect(), px = U.clamp((e.clientX - r.left) / r.width * o.W, o.L, o.W - o.R), v = o.x0 + (px - o.L) / (o.W - o.L - o.R) * (o.x1 - o.x0), tip = w.querySelector('.oc-tip'), cx = w.querySelector('.ox');
     const at = (d) => { if (v < d[0][0] - (o.x1 - o.x0) * 0.02 || v > d[d.length - 1][0] + (o.x1 - o.x0) * 0.02) return null; let b = d[0]; for (const p of d) if (Math.abs(p[0] - v) < Math.abs(b[0] - v)) b = p; return b[1]; };
-    cx.setAttribute('x1', px); cx.setAttribute('x2', px); touchAt = Date.now(); tip.hidden = false; tip.innerHTML = `<b>${E(o.fmt(v))}</b>` + o.S.map((s) => [s, at(s.d)]).filter((x) => x[1] != null).map(([s, y]) => `<span><i class="${s.k}"></i>${P(y)}</span>`).join('');
+    cx.setAttribute('x1', px); cx.setAttribute('x2', px); touchAt = Date.now(); tip.hidden = false; tip.innerHTML = `<b>${E(o.fmt(v))}${o.at?.(v) ? ` · ${E(o.g.away.abbr)} ${o.at(v).a}–${o.at(v).h} ${E(o.g.home.abbr)}` : ''}</b>` + o.S.map((s) => [s, at(s.d)]).filter((x) => x[1] != null).map(([s, y]) => `<span><i class="${s.k}"></i>${E(o.g[y >= 0.5 ? 'home' : 'away'].abbr)} ${s.k === 'kal' ? C(Math.max(y, 1 - y)) : P(Math.max(y, 1 - y))}</span>`).join('');
     const x = px / o.W * r.width; tip.style.left = U.clamp(x, 48, r.width - 48) + 'px';
   }
 
@@ -8575,7 +8764,7 @@ const VIEWS = (() => {
 
   /** panels inside the open game window */
   function finder(g, force) {
-    if (!force && touching()) return; set($('#fOdds'), oddsHTML(g)); const h = gaugeHTML(g); set($('#fRadar'), h); const bx = $('#fBoxBox'); if (bx) { bx.hidden = g.state === 'pre'; if (!bx.hidden && bx.open) set($('#fBoxS'), boxHTML(g)); }
+    boxPaint(g); LIVE.paint(g); if (!force && touching()) return; set($('#fOdds'), oddsHTML(g)); set($('#fRadar'), gaugeHTML(g));
   }
 
   // ---------- wallpaper: a lit leather ball over a night court, drawn once ----------
@@ -8670,7 +8859,7 @@ const VIEWS = (() => {
     navigator.serviceWorker?.addEventListener?.('message', (e) => { if (e.data?.go) go(String(e.data.go)); }); if (/^#fast/.test(location.hash)) setTimeout(goFast, 1200);
     (window.requestIdleCallback || setTimeout)(() => wall()); window.addEventListener('resize', () => setTimeout(wall, 120)); const t = setInterval(() => { splash(); if (spGone) clearInterval(t); }, 150); document.body.dataset.tab = 'games';
   }
-  return { init, show, render, finder, alert, touching, touched: () => touchAt > 0, tab: () => cur, ask, VS };
+  return { boxPaint, init, show, render, finder, alert, touching, touched: () => touchAt > 0, tab: () => cur, ask, VS };
 })();
 
 /* ---- mybets.js ---- */
@@ -9337,12 +9526,9 @@ const APP = (() => {
     for (const [side, d] of [['home', dh], ['away', da]]) {
       if (d <= 0) continue;
       g.events.push({ t: now, side, pts: d, el });
-      const shot = g.hasPbp ? null : COURT.synthShot(side, Math.min(3, d), Math.random);
-      if (shot && d >= 2) g.shots.push({ ...shot, side, made: true, t: now });
       UI.scoreFx(g, side, Math.min(d, 3), { leadChange: lead });
     }
     if (g.events.length > 200) g.events.splice(0, g.events.length - 200);
-    if (g.shots.length > 200) g.shots.splice(0, g.shots.length - 200);
     computeRun(g);
   }
   function computeRun(g) {
@@ -9358,12 +9544,12 @@ const APP = (() => {
       if (!g) { g = makeGame(p); STATE.games.set(p.id, g); continue; }
       const cur = progress(g.state, g.period, g.clockSec, g.home.score + g.away.score);
       const inc = progress(p.state, p.period, p.clockSec, p.home.score + p.away.score);
-      Object.assign(g, { odds: p.odds || g.odds, espnWP: p.espnWP ?? g.espnWP, lastPlay: p.lastPlay || g.lastPlay, broadcast: p.broadcast || g.broadcast, nat: p.nat?.length ? p.nat : g.nat, note: p.note || g.note, venue: p.venue?.name ? p.venue : g.venue });
+      if (p.odds !== undefined || p.name) Object.assign(g, { odds: p.odds || g.odds, espnWP: p.espnWP ?? g.espnWP, lastPlay: p.lastPlay && (!g.lastPlay || inc >= cur) ? p.lastPlay : g.lastPlay, broadcast: p.broadcast || g.broadcast, nat: p.nat?.length ? p.nat : g.nat, note: p.note || g.note, venue: p.venue?.name ? p.venue : g.venue });
       for (const side of ['home', 'away']) { g[side].record = p[side].record || g[side].record; if (p[side].logo) g[side].logo = p[side].logo; }
       if (inc >= cur) {
         Object.assign(g, { state: p.state, statusName: p.statusName, detail: p.detail, shortDetail: p.shortDetail, period: p.period, clockSec: p.clockSec, displayClock: p.displayClock, completed: p.completed });
-        g.home.line = p.home.line; g.away.line = p.away.line;
-        applyScore(g, p.home.score, p.away.score, 'espn');
+        const n = (x) => x.line.length; if (n(p.home) >= n(g.home) || p.state !== 'in') { g.home.line = p.home.line; g.away.line = p.away.line; }
+        const [hs, as] = p.state === 'in' ? LIVE.floor(g, p.home.score, p.away.score) : [p.home.score, p.away.score]; applyScore(g, hs, as, 'espn'); LIVE.quarters(g);
       }
     }
   }
@@ -9388,7 +9574,7 @@ const APP = (() => {
         if (st === 'post') { g.statusName = 'STATUS_FINAL'; g.detail = n.statusText || 'Final'; }
         if (n.home.line.length) g.home.line = n.home.line;
         if (n.away.line.length) g.away.line = n.away.line;
-        applyScore(g, n.home.score, n.away.score, 'nba');
+        applyScore(g, n.home.score, n.away.score, 'nba'); LIVE.quarters(g);
         if (was !== st) g.srcFlip = Date.now();
       }
     }
@@ -9418,7 +9604,7 @@ const APP = (() => {
       const quiet = !g.lastScoreAt || now - g.lastScoreAt > 20000;
       // late in games the strength inversion amplifies noise (÷τ), so only calibrate with >~10 min left
       if (kp != null && quiet && g.ls.tau > 0.2 && (mlH || mlA).seenAt > now - 15000) {
-        const d0 = MODEL.marginDist(g.ls, 0), sm = (d0.sd * U.normInv(U.clamp(kp, 0.02, 0.98)) - d0.mu) / g.ls.tau;
+        const sm = MODEL.impliedSpread(g.ls, kp);
         const smc = U.clamp(sm, g.pre.spread - 8, g.pre.spread + 8);
         g.sMkt = g.sMkt == null ? smc : g.sMkt * 0.85 + smc * 0.15;
       }
@@ -9442,6 +9628,7 @@ const APP = (() => {
       const H = g.wpHist || (g.wpHist = []), el = g.ls.elapsed, last = H[H.length - 1];
       if (!last || el - last.el >= 0.15 || Math.abs(g.wp - last.wp) >= 0.01) { H.push({ el, wp: g.wp, kp: g.kp }); if (H.length > 700) H.splice(1, 1); }
     }
+    if (g.plays?.length) fromPlays(g);
     if (g.state === 'in') computeRun(g);
   }
 
@@ -9478,6 +9665,12 @@ const APP = (() => {
     const ids = [...new Set([STATE.focus, ...MYB.watch()].filter(Boolean))];
     await Promise.all(ids.map((id) => { const g = STATE.games.get(id); return g ? pollGame(g).catch(() => { }) : null; }));
   }
+  // the open live game: the small feed each second, the full box and plays the moment something changes
+  const mergeOne = (L) => { mergeEspn(L); const g = STATE.games.get(L[0]?.id); if (g) mergeOne.score(g); };
+  mergeOne.score = (g) => { const f = g.floor; if (g.state === 'in' && f && Date.now() - f.t < 15e3) applyScore(g, Math.max(g.home.score, f.hs), Math.max(g.away.score, f.as), 'box'); LIVE.quarters(g); };
+  mergeOne.box = (g, b, src) => { setBox(g, b, src); };
+  const espnSrc = (g) => !g.nbaId || (g._boxFail || 0) > 2; // the league's own feed blocks browsers on most hosts
+  async function pollOpen() { const g = STATE.focus && STATE.games.get(STATE.focus); if (!g || NET.isDemo() || !espnSrc(g) || !INTEL.get(g.id)) return; if (g.state === 'in' || (g.state === 'post' && Date.now() - g.date < 5 * 3600e3 && !g._fin)) { await LIVE.poll(g, mergeOne); if (g.state === 'post' && (g.plays || []).some((p) => /^end of game/i.test(p.raw))) g._fin = 1; } }
   async function pollGame(g) {
     const live = g.state === 'in';
     const tasks = [];
@@ -9493,19 +9686,11 @@ const APP = (() => {
     }
     const rec = INTEL.get(g.id);
     const propsWaiting = rec && !rec.loading && rec.players.size === 0 && Date.now() - (g._intelAt || 0) > 5000 && KALSHI.marketsFor(g.kkey).some((m) => m.kind === 'prop');
-    const espnLive = live && (!g.nbaId || (g._boxFail || 0) > 2); // ESPN is the live box-score source
+    const own = g.id === STATE.focus && live && espnSrc(g) && !NET.isDemo(), espnLive = live && espnSrc(g) && !own; // own: LIVE.poll brings the box and plays
     if (!rec || propsWaiting || Date.now() - (g._intelAt || 0) > (live ? (espnLive ? 3000 : 15000) : 90000)) {
       g._intelAt = Date.now();
       tasks.push(INTEL.ensure(g, { props: true, focus: true, fast: espnLive }).then((r) => {
-        if ((!g.nbaId || (g._boxFail || 0) > 2) && r.summary?.box?.length && g.state !== 'pre') setBox(g, { players: r.summary.box, at: Date.now() }, 'espn');
-        if (!g.hasPbp && r.summary?.plays?.length) seedFromEspnPlays(g, r.summary.plays);
-        // seed the win-probability timeline from ESPN's per-play probabilities when opening a game mid-way
-        const firstEl = g.wpHist?.[0]?.el ?? Infinity;
-        if (firstEl > 2 && r.summary?.wp?.length && r.summary.plays?.length) {
-          const byId = new Map(r.summary.plays.map((p) => [p.id, p]));
-          const seed = r.summary.wp.map((w) => { const pl = byId.get(w.playId); return pl ? { el: U.minutesElapsed(pl.period, pl.clockSec ?? 0), wp: w.home, kp: null } : null; }).filter((d) => d && d.el < firstEl);
-          if (seed.length > 5) g.wpHist = seed.filter((_, i) => i % Math.ceil(seed.length / 300) === 0).concat(g.wpHist || []);
-        }
+        if (espnSrc(g) && g.state !== 'pre' && r.summary && r.summary !== g._sumSeen) { g._sumSeen = r.summary; if (!own || !STATE.box.get(g.id)) LIVE.take(g, r.summary, setBox); }
         STATE.liveAt = Date.now();
       }));
     } else if (rec && Date.now() - rec.projAt > 30000) INTEL.project(g, rec);
@@ -9538,47 +9723,14 @@ const APP = (() => {
   }
   function setPbp(g, acts) {
     if (!acts) return;
-    g.hasPbp = true;
-    const shots = [];
-    let poss = null;
-    for (const a of acts) {
-      if (a.shot && a.x != null && a.y != null) {
-        const side = a.team === g.home.code ? 'home' : a.team === g.away.code ? 'away' : null;
-        if (side) { const p = COURT.mapShot(side, { src: 'nba', x: a.x, y: a.y }); shots.push({ ...p, side, made: a.made, t: a.ts || Date.now() }); }
-      }
-    }
+    g.hasPbp = true; let poss = null; LIVE.fromNba(g, acts);
     const last = acts[acts.length - 1];
     if (last?.poss) { const tid = String(last.poss); poss = acts.find((a) => String(a.teamId) === tid)?.team; }
     g.poss = poss ? (poss === g.home.code ? 'home' : 'away') : null;
-    g.shots = shots.slice(-200);
-    // reconstruct scoring events for momentum
-    const ev = []; let ph = 0, pa = 0;
-    for (const a of acts) {
-      if (a.hs == null || a.as == null) continue;
-      const el = U.minutesElapsed(a.period, a.clockSec ?? 0);
-      if (a.hs > ph) ev.push({ t: a.ts || 0, side: 'home', pts: a.hs - ph, el });
-      if (a.as > pa) ev.push({ t: a.ts || 0, side: 'away', pts: a.as - pa, el });
-      ph = Math.max(ph, a.hs); pa = Math.max(pa, a.as);
-    }
-    if (ev.length) { g.events = ev.slice(-200); computeRun(g); }
   }
-  function seedFromEspnPlays(g, plays) {
-    if (g._seedN === plays.length) return; g._seedN = plays.length; // refresh as new plays arrive
-    const ev = []; let ph = 0, pa = 0; const shots = [];
-    for (const p of plays) {
-      if (p.hs == null) continue;
-      const el = U.minutesElapsed(p.period, p.clockSec ?? 0);
-      if (p.hs > ph) ev.push({ t: 0, side: 'home', pts: p.hs - ph, el });
-      if (p.as > pa) ev.push({ t: 0, side: 'away', pts: p.as - pa, el });
-      ph = Math.max(ph, p.hs); pa = Math.max(pa, p.as);
-      if (p.x != null && p.y != null && /shot|jumper|layup|dunk|three|hook|tip/i.test(p.type + ' ' + p.text) && p.x >= 0 && p.x <= 50) {
-        const side = p.teamId === g.home.id ? 'home' : p.teamId === g.away.id ? 'away' : null;
-        if (side) shots.push({ ...COURT.mapShot(side, { src: 'espn', x: p.x, y: p.y }), side, made: /makes/i.test(p.text), t: Date.now() - 60e3 });
-      }
-    }
-    if (ev.length) { g.events = ev.slice(-200); computeRun(g); }
-    if (shots.length) g.shots = shots.slice(-200);
-  }
+
+  // the plays know every basket: momentum and runs read them
+  function fromPlays(g) { if (g._evSig === g.plays) return; g._evSig = g.plays; const ev = []; let ph = 0, pa = 0; for (const p of g.plays) { if (p.hs == null || p.as == null) continue; const el = U.minutesElapsed(p.per, p.clk ?? 0); if (p.hs > ph) ev.push({ t: p.at || 0, side: 'home', pts: p.hs - ph, el }); if (p.as > pa) ev.push({ t: p.at || 0, side: 'away', pts: p.as - pa, el }); ph = Math.max(ph, p.hs); pa = Math.max(pa, p.as); } if (ev.length) { g.events = ev.slice(-200); computeRun(g); } }
 
   // background: deep data + boxes for games that matter soon, so the ticker can include props
   let bgBusy = false;
@@ -9651,7 +9803,8 @@ const APP = (() => {
     resort();
     UI.renderGames();
     KALSHI.discover().catch(() => { });
-    every(() => (anyLive() ? 1000 : 15000), pollScores, gen);
+    every(() => (anyLive() ? (NET.isDemo() ? 1000 : 3000) : 15000), pollScores, gen); // the slate feed itself only changes every ~10 s
+    every(1000, pollOpen, gen);
     // NBA CDN blocks browsers on proxy-less hosts: after repeated failures check only every 2 min (ESPN covers live data)
     every(() => (NET.health('nba').level === 'down' && NET.state.nba.fail >= 3 ? 120000 : anyLive() ? 1000 : 30000), () => pollNba().catch(() => { }), gen);
     every(250, () => { const f = STATE.focus && STATE.games.get(STATE.focus); KALSHI.tick({ anyLive: anyLive(), soon: soon(), focusKey: f?.kkey, focusLive: f?.state === 'in' }); }, gen);
@@ -9710,7 +9863,7 @@ const APP = (() => {
     // installable app: cache the shell for instant launch from the home screen
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !inArtifact()) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => { });
     setTimeout(freshen, 1500); setInterval(freshen, 20 * 60e3);
-    if (/debug/.test(location.hash)) window.__CE = { STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI, VISION, FAVS, RADAR, BUDDY, CLOUD, TV, ROTA, VIEWS, APP };
+    if (/debug/.test(location.hash)) window.__ESPN = ESPN.parseSummary, window.__CE = { STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI, VISION, FAVS, RADAR, BUDDY, CLOUD, TV, ROTA, VIEWS, APP, LIVE, COURT };
     VIEWS.init();
     UI.init();
     MYB.init();
