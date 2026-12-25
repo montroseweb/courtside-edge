@@ -176,11 +176,12 @@ const PICKS = (() => {
   // in-game props: on 40,030 real live prices our model added almost nothing to Kalshi's own number (fitted weight 0.06 in the
   // first half of the season, 0.00 in the second), so the price is the chance and no live prop is sold as an edge
   const LIVE_W = 0.04;
-  // NEXT MAN UP. On 63,000 settled props, one group was priced too low: points and assists when 25+ regular minutes are newly
+  // NEXT MAN UP. On 63,000 settled props, one group was priced too low: points and assists when 32+ regular minutes are newly
   // missing on the player's own team. The market's middle price sat 0.14 (±0.04) log-odds under the results, 0.18 in the first half
   // of the season and 0.10 in the second; rebounds and threes showed nothing, and neither did smaller absences. Slightly shrunk here.
   // rec = this exact rule, bought the first time it showed 1¢+ after Robinhood's fees, any hour before tip.
-  const NMU = { min: 25, proj: 24, base: 0.12, w: 0.2, rec: { n: 961, hit: 55, ask: 47, profit: 5.3, lo: 2.2, hi: 8.3, halves: [5.1, 5.3] } };
+  // (25–32 missing minutes broke even, +0.5¢ over 421 buys. A cutoff chosen on either half of the season is 33, and it earned 8.8¢ and 12.4¢ on the other half.)
+  const NMU = { min: 32, proj: 24, base: 0.12, w: 0.2, rec: { n: 540, hit: 58, ask: 47, profit: 9, lo: 4.9, hi: 13.1, halves: [10.8, 8.2] } };
   const nextUp = (pl, stat) => (COACH.on('nmu') && pl?.proj?.usage?.fresh?.min >= NMU.min && pl.proj.minProj >= NMU.proj && (stat === 'pts' || stat === 'ast') ? pl.proj.usage.fresh : null);
   // steals sat 0.12 log-odds under their price in both halves of the season (blocks a little), whatever our model said
   const LEAK = { stl: -0.12, blk: -0.05 }, adj = (pl, stat) => (LEAK[stat] ? { leak: LEAK[stat] } : nextUp(pl, stat));

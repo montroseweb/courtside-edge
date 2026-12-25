@@ -214,7 +214,7 @@ Midnight navy, real glass, real gloss: bright top half, hard line at the middle,
 
 **Never show a negative number as an "edge".** Below the bar, show the price that would make it a buy.
 
-**Next man up** is the only place our model beat the market: points and assists of players projected for 24+ minutes when 25+ regular minutes are newly missing on their own team. The app's exact rule, bought the first time it shows 1¢+ after fees at any hour before tip: +5.3¢ a contract on 961 props (90% range +2.2 to +8.3; halves +5.1/+5.3). The replay assumes the absence was already public; the app only acts once it is official. A shuffle test on the earlier version matched it 1 time in 1,000. Rebounds, threes, smaller absences and opponents' absences did not work. Steals and blocks are overpriced: their chance is pushed down and they never enter a ticket the app builds.
+**Next man up** is the only place our model beat the market: points and assists of players projected for 24+ minutes when 32+ regular minutes are newly missing on their own team. The app's exact rule, bought the first time it shows 1¢+ after fees at any hour before tip: +9.0¢ a contract on 540 props (90% range +4.9 to +13.1; halves +10.8/+8.2). The bar was 25 minutes until Dec 25: the 25–32 band broke even (+0.5¢ on 421), and a cutoff picked on either half of the season (33) held on the other half (+8.8¢, +12.4¢). The number was found on the same data it is quoted from, so expect less going forward. The replay assumes the absence was already public; the app only acts once it is official. A shuffle test on the earlier version matched it 1 time in 1,000. Rebounds, threes, smaller absences and opponents' absences did not work. Steals and blocks are overpriced: their chance is pushed down and they never enter a ticket the app builds.
 
 **Game lines in play:** a wide book is not an edge. No chance may sit more than 1¢ above the market's own middle price.
 
@@ -233,3 +233,13 @@ Midnight navy, real glass, real gloss: bright top half, hard line at the middle,
 - **The game card and the opened game always show the same count.**
 - During a game, the picks from before tip stay on the page with live progress.
 - **Searched and empty** (120 reasoned ideas on 137,000 more contracts, none near the bar): PRA against points + rebounds + assists, team totals against total and spread, halves and quarters against the full game, out-of-step game lines, next man up on PRA and double-doubles, short-handed teams' spreads and totals.
+
+## The court, the log and the look (Dec 25, 2026, evening)
+
+- **Court:** the big court lights the last five shots only, green made and red missed (with a cross, for color-blind readers). Glow, size and opacity step down with age; the newest has a pulsing ring and the shooter's name. A shot without a spot from the feed is never drawn.
+- **Board over the court** (`LIVE.board`): what just happened, or why play is stopped, with who and which foul. Substitutions never hide the reason for a stoppage. Five team fouls (four in overtime) put the OTHER team in the bonus.
+- **Foul names are the league's own.** ESPN's feed says shooting, personal, loose ball, offensive, take, flagrant, technical. It does not say reach-in or blocking. Those words show only if the feed uses them. Never guess one.
+- **Log** (`logPaint`): newest first, ten at a time back to the opening tip, five or so on screen. Sentence form: "Name made 3pt pull-up shot from 26 ft (Assisted by Name)". Under it, each man's line after the play. The running lines come from the plays and were checked against the box score. Someone reading older plays is never scrolled.
+- **Day:** the basketball day turns at 4 am Eastern (`U.dayKey`). A phone that wakes on a new day drops yesterday's games, picks and tickets at once (`rollover`). Finished picks leave the parlay builder with a note. Settled bets fold away; a bet two days old with no result is filed as "no result".
+- **Injury report** is read every minute in the last 90 minutes before tip, every two minutes in the last four hours.
+- **Look** (`src/gloss.css`): bright blue, wet pill buttons with a white oval of light on top, orange for "selected", green for "buy". Racing Sans One for titles and buttons, Teko for numbers and names. Text panels stay deep blue so everything reads. No label on two lines.

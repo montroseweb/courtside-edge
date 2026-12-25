@@ -180,9 +180,9 @@ const UI = (() => {
     const [who, sel] = heading(p, g);
     return `<span class="bn-rank">${rank}</span><span class="bn-body">
         <span class="bn-top"><b>${U.esc(who)}</b>${fresh ? '<em class="bn-new">NEW</em>' : ''}${extra || ''}</span>
-        <small>${U.esc(sel)} · ${sideTxt(p, g)} · ${U.esc(g.away.abbr)}@${U.esc(g.home.abbr)} · ${clock}${p.lag ? ' · <em class="lagx">LAG</em>' : ''}${p.delayed ? ` · price ${Math.max(1, Math.round(p.delayed))}m old` : ''}</small>
+        <small>${U.esc(sel)}${p.kind === 'prop' ? '' : ' · ' + sideTxt(p, g)} · ${U.esc(g.away.abbr)}@${U.esc(g.home.abbr)} · ${clock}${p.lag ? ' · <em class="lagx">LAG</em>' : ''}</small>
         <span class="bn-vals"><span><label>${askName(p)}</label><b>${c0(p.price)}</b></span><span><label>True Probability</label><b>${P2(p.fair)}</b></span><span class="e"><label>Edge</label><b>${U.signed(p.netEdge * 100, 2)}%</b></span></span>
-        <span class="bn-foot"><span class="bn-age${fresh ? ' new' : ''}">found ${secs(first)} ago · updated ${secs(t.changed)} ago</span>${addBtn(MYB.has(p.id), 'data-rowadd="1"')}</span>
+        <span class="bn-foot"><span class="bn-age${fresh ? ' new' : ''}">found ${secs(first)} ago · ${p.delayed ? `price ${Math.max(1, Math.round(p.delayed))}m old` : `updated ${secs(t.changed)} ago`}</span>${addBtn(MYB.has(p.id), 'data-rowadd="1"')}</span>
       </span>`;
   }
   // where the shown price comes from: Robinhood itself, or Kalshi's quote while Robinhood has not opened the line
@@ -228,7 +228,7 @@ const UI = (() => {
   }
 
   // ---------- home: Best Edges across every game on the selected day ----------
-  let bestAt = 0;
+  let bestAt = 0, bestOpen = false;
   function renderBest(force) {
     const box = $('#best'); if (!box || $('#bestBox').hidden) return;
     if (!force && Date.now() - bestAt < 1000) return;
@@ -243,15 +243,16 @@ const UI = (() => {
     if (!F.allRungs) { const ks = new Set(bestRungs(rows.map((x) => x.p))); list = rows.filter((x) => ks.has(x.p)); }
     list.sort((a, b) => (b.p.playable - a.p.playable) || (b.p.netEdge - a.p.netEdge));
     const loading = games.filter((g) => !INTEL.get(g.id)?.players?.size).length;
-    const nTxt = `${list.length} cleared · ${games.length} game${games.length === 1 ? '' : 's'}${loading ? ` · loading players for ${loading}` : ''}`;
+    const nTxt = `${list.length} cleared · ${games.length} game${games.length === 1 ? '' : 's'}${loading ? ` · ${loading} loading` : ''}`; if (list.length <= 3) $('#bestAll').hidden = true;
     if ($('#bestN').textContent !== nTxt) $('#bestN').textContent = nTxt;
     if (!list.length) {
       const h = `<p class="muted small">${!games.length ? 'No games left on this date.' : !STATE.loaded ? 'Loading the slate…' : 'Nothing clears every stress test right now. Props appear as each game’s player data loads; edges are re-checked every second.'}</p>`;
       if (box._h !== h || box._rows) { box.innerHTML = h; box._h = h; box._rows = null; }
       return;
     }
+    const more = $('#bestAll'); more.hidden = list.length <= 3; { const t = bestOpen ? 'Show top 3' : `Show all ${Math.min(12, list.length)}`; if (more.textContent !== t) more.textContent = t; } more.onclick = () => { bestOpen = !bestOpen; renderBest(true); };
     const feed = new Map(PICKS.allFeed().map((e) => [e.key, e]));
-    keyed(box, list.slice(0, 12).map(({ p, g }, i) => ({ key: p.id, p, g, cls: `tk bn best tier-${(p.tier || 'none').toLowerCase()}${p.playable ? '' : ' wait'}`,
+    keyed(box, list.slice(0, bestOpen ? 12 : 3).map(({ p, g }, i) => ({ key: p.id, p, g, cls: `tk bn best tier-${(p.tier || 'none').toLowerCase()}${p.playable ? '' : ' wait'}`,
       html: buyInner(p, g, i + 1, feed.get(p.id), p.playable ? '<em class="bn-zone">BUY ZONE</em>' : `<em class="bn-wait">WAIT ≤ ${c0(p.buyMax)}</em>`) })));
   }
   // + on any live list row (Buy Now, Best Edges): same add flow as the pick cards
@@ -299,6 +300,15 @@ const UI = (() => {
   }
   function renderTicker() { renderBest(); }
 
+  /** section bar: jump to a part of the game, and show which part is on screen; arrows move to the next game of the day */
+  function navInit(el, id) {
+    const nav = $('#fNav'), sc = $('#finder'), off = () => nav.getBoundingClientRect().bottom + 6;
+    nav.onclick = (e) => { const b = e.target.closest('[data-jump]'), t = b && document.getElementById(b.dataset.jump); if (!t) return; if (t.tagName === 'DETAILS') t.open = true; nav._hold = Date.now() + 900; mark(b); sc.scrollTo({ top: b.dataset.jump === 'aero' ? 0 : sc.scrollTop + t.getBoundingClientRect().top - off(), behavior: 'smooth' }); };
+    const mark = (b) => { for (const x of nav.children) x.classList.toggle('on', x === b); };
+    sc.onscroll = () => { if (nav._raf || Date.now() < (nav._hold || 0)) return; nav._raf = requestAnimationFrame(() => { nav._raf = 0; let best = nav.firstElementChild, by = -1e9; const o = off() + 60; for (const b of nav.children) { const t = document.getElementById(b.dataset.jump); if (!t || t.hidden) continue; const y = t.getBoundingClientRect().top - o; if (y <= 0 && y > by) { by = y; best = b; } } mark(best); }); };
+    el.querySelector('.wbtns').addEventListener('click', (e) => { const b = e.target.closest('[data-gstep]'); if (!b) return; const L = STATE.list.filter((x) => x.dateKey === STATE.games.get(id)?.dateKey).sort((a, c) => a.date - c.date || (a.id < c.id ? -1 : 1)), i = L.findIndex((x) => x.id === id), n = L[(i + +b.dataset.gstep + L.length) % L.length]; if (n && n.id !== id) { location.hash = 'game-' + n.id; sc.scrollTop = 0; } });
+  }
+  function navPaint(g, buys) { const nav = $('#fNav'); if (!nav) return; for (const b of nav.children) { const t = document.getElementById(b.dataset.jump); b.hidden = !t || t.hidden; if (b.dataset.jump === 'fSec1' && buys != null) { const n = buys ? String(buys) : ''; if (b.lastElementChild.textContent !== n) b.lastElementChild.textContent = n; } } }
   // ---------- Pick Finder ----------
   function openFinder(id) {
     const g = STATE.games.get(id);
@@ -307,38 +317,39 @@ const UI = (() => {
     closeFinder(true);
     const el = $('#finder');
     el.innerHTML = `<div class="fwin window" role="dialog" aria-label="Pick Finder">
-      <div class="titlebar big"><span class="ticon"></span><span class="tb-t">Pick Finder — ${U.esc(g.away.abbr)} @ ${U.esc(g.home.abbr)}</span>
-        <span class="wbtns"><button class="wb cl" id="fClose" aria-label="Close Pick Finder">✕</button></span></div>
+      <div class="titlebar big"><span class="ticon"></span><span class="tb-t">${U.esc(g.away.abbr)} @ ${U.esc(g.home.abbr)}</span>
+        <span class="wbtns"><button class="wb nx" data-gstep="-1" aria-label="Previous game">‹</button><button class="wb nx" data-gstep="1" aria-label="Next game">›</button><button class="wb cl" id="fClose" aria-label="Close Pick Finder">✕</button></span></div>
+      <nav class="fnav" id="fNav" aria-label="Sections of this game">${[['aero', 'Court'], ['fPbpBox', 'Plays'], ['fSec1', 'Picks'], ['fSec2', 'Parlay'], ['fBoxBox', 'Box'], ['fRosBox', 'Injuries']].map(([id, t], i) => `<button data-jump="${id}"${i ? '' : ' class="on"'}>${t}<i></i></button>`).join('')}</nav>
       <div class="fbody">
-        <section class="fhero">
-          <div class="aero"><div class="courtbox big"><canvas class="court"></canvas><i class="shine"></i></div><div id="fPc"></div></div>
+        <section class="fhero" id="aero">
+          <div class="aero"><div class="courtbox big"><canvas class="court"></canvas><i class="shine"></i><div class="jumbo" id="fJumbo" role="status"></div></div><div id="fPc"></div></div>
           <div class="lcd big">
             <div class="tm away">${logoImg(g.away)}<div><b>${U.esc(g.away.abbr)}</b><small class="rec">${U.esc(g.away.record)}</small></div></div>
             <div class="mid"><span class="sc sa"></span><span class="clk"><b></b><small></small></span><span class="sc sh"></span></div>
             <div class="tm home"><div><b>${U.esc(g.home.abbr)}</b><small class="rec">${U.esc(g.home.record)}</small></div>${logoImg(g.home)}</div>
           </div>
-          <details class="pane fold" id="fPbpBox" hidden><summary><h3><span class="ico i-list"></span>Play by Play<small id="fPbpN"></small></h3></summary><div id="fPbp"></div></details>
+          <section class="pane plg" id="fPbpBox" hidden><h3><span class="ico i-list"></span>Play by Play<small id="fPbpN"></small><button class="gel xs" id="fPbpS" data-pls>Scores only</button></h3><div id="fPlog" class="plog"></div></section>
           <div class="qtab" id="fQtab"></div>
           ${wpBarHTML()}
           <div class="wpt" id="fOdds"></div>
           <div id="fRadar"></div>
           <details class="pane fold" id="fBoxBox" open hidden><summary><h3><span class="ico i-board"></span>Live Box Score</h3></summary><div id="fBoxS"></div></details>
-          <div class="probs" id="fProbs"></div>
-          <div class="lineq" id="fLines"></div>
+          <div class="numb"><div class="probs" id="fProbs"></div><div class="lineq" id="fLines"></div></div>
         </section>
         <div class="toolbar" role="toolbar">
-          <div class="seg" id="fFilter">${[['all', 'All'], ['live', 'Live'], ['prop', 'Props'], ['line', 'Lines'], ['seg', 'Qtrs/Halves']].map(([k, l]) => `<button class="chip${F.filter === k ? ' on' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
+          <div class="seg" id="fFilter">${[['all', 'All'], ['live', 'Live'], ['prop', 'Props'], ['line', 'Lines'], ['seg', 'Quarters']].map(([k, l]) => `<button class="chip${F.filter === k ? ' on' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
+          <details class="fmore"><summary class="gel">Filters</summary><div>
           <label class="chk"><input type="checkbox" id="fPlay" ${F.playable ? 'checked' : ''}> Buy zone only</label>
           <label class="chk"><input type="checkbox" id="fNoCombo" ${F.noCombo ? 'checked' : ''}> Hide PRA &amp; combos</label>
           <label class="chk"><input type="checkbox" id="fBest" ${F.allRungs ? '' : 'checked'}> Best rung only</label>
-          <label class="sel">Min hit <select id="fMinP">${[0, 0.4, 0.5, 0.6, 0.7].map((v) => `<option value="${v}"${Math.abs(F.minP - v) < 1e-6 ? ' selected' : ''}>${v ? v * 100 + '%' : 'Any'}</option>`).join('')}</select></label>
+          <label class="sel">Min hit <select id="fMinP">${[0, 0.4, 0.5, 0.6, 0.7].map((v) => `<option value="${v}"${Math.abs(F.minP - v) < 1e-6 ? ' selected' : ''}>${v ? v * 100 + '%' : 'Any'}</option>`).join('')}</select></label></div></details>
         </div>
         <details class="pane fold" id="fSec1" open><summary><h3><span class="ico i-list"></span>Best Picks<small id="fUpd"></small></h3></summary><div id="fList" class="plist"></div></details>
         <details class="pane fold" id="fSec2" open><summary><h3><span class="ico i-parlay"></span>Best Parlay<small id="fParN"></small></h3></summary><div id="fParlays" class="plist"></div></details>
-        <section class="pane roster"><h3><span class="ico i-roster"></span>Verified Roster / Injury Status</h3><div id="fRoster"></div></section>
+        <section class="pane roster" id="fRosBox"><h3><span class="ico i-roster"></span>Injury Report</h3><div id="fRoster"></div></section>
         <section class="pane"><h3><span class="ico i-map"></span>Edge Map<small id="fCount"></small></h3><div id="fChart" class="chart"></div></section>
         <details class="pane fold buynow" id="fBuyBox"><summary><h3><span class="ico i-buy"></span>Buy Now<small id="fBuyN"></small></h3></summary><div id="fBuy"></div></details>
-        <details class="pane fold" id="fCustomBox"><summary><h3><span class="ico i-custom"></span>Build Your Own Pick<small>any market · any line</small></h3></summary><div id="fCustom" class="cpwrap"></div></details>
+        <details class="pane fold" id="fCustomBox"><summary><h3><span class="ico i-custom"></span>Build a Pick<small>any line</small></h3></summary><div id="fCustom" class="cpwrap"></div></details>
         <details class="pane fold" id="fFeedBox"><summary><h3><span class="ico i-feed"></span>Live Pick Feed<small>buy-zone entries</small></h3></summary><ol id="fFeed" class="feed"></ol></details>
         <details class="pane fold" id="fBoardBox"><summary><h3><span class="ico i-board"></span>Projection Board</h3></summary><div id="fBoard"></div></details>
         <details class="pane fold" id="fIntelBox"><summary><h3><span class="ico i-intel"></span>Matchup Intel</h3></summary><div id="fIntel" class="intel"></div></details>
@@ -352,7 +363,7 @@ const UI = (() => {
     document.body.classList.add('finder-open');
     const court = COURT.create($('canvas', el), { big: true });
     court.setGame(g);
-    finder = { id, court, el }; LIVE.open(g); $('.fhero', el).addEventListener('click', (e) => { const x = STATE.games.get(id); if (x) LIVE.click(e, x); }); $('#fPbpBox').addEventListener('toggle', () => { const x = STATE.games.get(id); if (x) LIVE.paint(x); });
+    finder = { id, court, el }; LIVE.open(g); navInit(el, id); $('.fhero', el).addEventListener('click', (e) => { const x = STATE.games.get(id); if (x) LIVE.click(e, x); });
     $('#fClose').onclick = () => { clearHash(); closeFinder(); };
     $('#fFilter').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; F.filter = b.dataset.f; $$('#fFilter .chip').forEach((x) => x.classList.toggle('on', x === b)); updateFinder(true); };
     $('#fList').addEventListener('click', (e) => { if (!e.target.closest('[data-unfilter]')) return; F.minP = 0; F.noCombo = false; F.playable = false; F.filter = 'all'; U.store.set('minp3', 0); U.store.set('nocombo', false); $('#fMinP').value = '0'; $('#fNoCombo').checked = false; $('#fPlay').checked = false; $$('#fFilter .chip').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all')); updateFinder(true); });
@@ -654,7 +665,7 @@ const UI = (() => {
     } else {
       const side = p.kind === 'total' || p.kind === 'ot' ? 'home' : (p.yes ? p.m.side : (p.m.side === 'home' ? 'away' : 'home')) || 'home';
       const t = g[side] || g.home;
-      inner = t.logo && !NET.isDemo() ? `<img class="tl" src="${U.esc(t.logo)}" alt="" loading="lazy">` : `<i class="tp" style="--c:#${t.color};--c2:#${t.alt}">${U.esc(t.abbr)}</i>`;
+      inner = t.logo && !NET.isDemo() ? `<img class="tl" src="${U.esc(t.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'tp',style:'--c:#${t.color};--c2:#${t.alt}',textContent:'${U.esc(t.abbr)}'}))">` : `<i class="tp" style="--c:#${t.color};--c2:#${t.alt}">${U.esc(t.abbr)}</i>`;
     }
     return `<span class="av t-${tierC}">${inner}<b>${p.rating}</b></span>`;
   }
@@ -771,7 +782,7 @@ const UI = (() => {
     const el = finder.el;
     finder.court.setGame(g);
     paintTop(g);
-    VIEWS.finder(g, force);
+    VIEWS.finder(g, force); navPaint(g);
     $('#fProbs').innerHTML = probsHTML(g);
     $('#fLines').innerHTML = linesHTML(g);
     renderBuyNow(g);
@@ -804,7 +815,7 @@ const UI = (() => {
         if (hid) html += `<p class="hidn"><span>Your filters are hiding <b>${hid}</b> buy${hid > 1 ? 's' : ''} in this game.</span><button class="gel xs" data-unfilter>Show ${hid > 1 ? 'them' : 'it'}</button></p>`;
         if (!ord.length && !hid) html += `<p class="muted small">${!ready ? 'Holding all picks until the game-day injury report is loaded.' : g.state === 'post' ? 'This game is final.' : g.state === 'in' ? 'Nothing to buy at live prices. On 40,030 real in-game prices, live player props had no edge to find, so the real buys come before tip.' : 'No line beats its real chance after fees at this minute. Prices are re-checked every minute, and these are the ones to wait for.'}</p>`;
         if (GP) html += GP.tail;
-        $('#fUpd').textContent = ev ? `${ord.length} to buy${GP?.n ? ` · ${GP.n} close` : ''}` : '';
+        navPaint(g, ev ? ord.length : 0); $('#fUpd').textContent = ev ? `${ord.length} to buy${GP?.n ? ` · ${GP.n} close` : ''}` : '';
         if (ms.length) html += `<details class="rejbox" data-k="unpriced"${openDetails.has('unpriced') ? ' open' : ''}><summary>Unpriced model lines — not edge-verifiable (${ms.length})</summary>${openDetails.has('unpriced') ? ms.slice(0, 20).map((p) => pickHTML(p, g)).join('') : ''}</details>`;
         set('#fList', html);
       }

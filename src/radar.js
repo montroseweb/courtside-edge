@@ -29,7 +29,7 @@ const RADAR = (() => {
     for (const g of STATE.list) {
       if (g.state !== 'pre' || !(g.date > now)) continue; const B = (g.eval?.survivors || []).filter((p) => p.kind === 'prop' && p.playable && PICKS.nextUp(p.data?.player, p.stat)); if (!B.length) continue;
       const men = [...new Set(B.flatMap((p) => PICKS.nextUp(p.data.player, p.stat).men.map((m) => VISION.last(m.name))))].sort(), id = 'nmu' + g.id + men.join(); if (told.L.includes(id)) continue; told.L.push(id); U.store.set('fastTold', told);
-      const b = B.sort((x, y) => y.ev - x.ev)[0]; fire(g, { k: 'nmu', t: `Next man up: ${VISION.last(b.data.player.name)} ${b.m.th.k}+ ${MODEL.LABEL[b.stat]} at ${Math.round(b.price * 100)}¢`, d: `${men.slice(0, 3).join(', ')} out. Buy at ${Math.round(b.buyMax * 100)}¢ or less.${B.length > 1 ? ` ${B.length - 1} more in this game.` : ''}` });
+      const b = B.sort((x, y) => y.ev - x.ev)[0], more = new Set(B.map((p) => PICKS.ladderKey(p.m))).size - 1; fire(g, { k: 'nmu', t: `${VISION.last(b.data.player.name)} ${b.m.th.k}+ ${MODEL.LABEL[b.stat]} at ${Math.round(b.price * 100)}¢`, d: `${men.slice(0, 3).join(', ')} out tonight. Pay ${Math.round(b.buyMax * 100)}¢ or less.${more > 0 ? ` ${more} more in this game.` : ''}` });
     }
     for (const l of VISION.fast()) {
       if (told.L.includes(l.p.id)) continue; told.L.push(l.p.id); U.store.set('fastTold', told); const c = (x) => Math.round(x * 100) + '¢';

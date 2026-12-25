@@ -96,6 +96,8 @@ const INTEL = (() => {
     return bs >= 0.8 ? best : null;
   }
 
+  /** how often the injury report is read again: every minute in the last 90 minutes before tip-off */
+  const ttl = (g) => { const h = (g.date - Date.now()) / 3600e3; return h < 1.5 ? 60e3 : h < 4 ? 120e3 : 240e3; };
   /**
    * Ensure deep data for a game. opts.props: load player logs. Returns the record.
    */
@@ -103,7 +105,7 @@ const INTEL = (() => {
     let rec = C.get(g.id);
     if (!rec) { rec = { id: g.id, summary: null, sumAt: 0, rosters: { home: [], away: [] }, players: new Map(), projAt: 0, loading: false, err: '' }; C.set(g.id, rec); }
     const live = g.state === 'in';
-    const sumTTL = live ? (opts.focus ? (opts.fast ? 4500 : 12000) : 45000) : 180000;
+    const sumTTL = live ? (opts.focus ? (opts.fast ? 4500 : 12000) : 45000) : Math.min(180e3, ttl(g) - 5e3);
     const tasks = [];
     if (Date.now() - rec.sumAt > sumTTL) {
       rec.sumAt = Date.now();
@@ -397,5 +399,5 @@ const INTEL = (() => {
     };
   }
 
-  return { playerLogs, leagueDrift, selfCal, calP, calMaps: () => calC.maps, calInfo: () => ({ ...calC }), newsFlags, ensure, get, project, injuriesFor, statusFor, reportSummary, reportLoaded, fatigue, possModel, teamMetrics, PLAY_P, matchPlayer, teamAvgPts, posGroup };
+  return { ttl, playerLogs, leagueDrift, selfCal, calP, calMaps: () => calC.maps, calInfo: () => ({ ...calC }), newsFlags, ensure, get, project, injuriesFor, statusFor, reportSummary, reportLoaded, fatigue, possModel, teamMetrics, PLAY_P, matchPlayer, teamAvgPts, posGroup };
 })();

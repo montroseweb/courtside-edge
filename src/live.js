@@ -22,7 +22,7 @@ const LIVE = (() => {
     let s = String(txt).replace(/^\d+-foot\s*/, '').replace(/jumpshot/g, 'jump shot').replace(/three point(er)? ?/g, (m, e) => (e ? 'three' : '')).replace(/\bjumper\b/, 'jump shot').trim();
     if (!s || /^(two point shot|shot|pullup shot)$/.test(s)) s = String(type).replace(/ Shot$/, '').replace(/^Layup Driving Reverse$/, 'driving reverse layup').replace(/^Layup Running Reverse$/, 'running reverse layup').replace(/^Hook Driving Bank$/, 'driving bank hook').replace(/^Hook Turnaround Bank$/, 'turnaround bank hook').replace(/^Jump( Shot)?$/, 'jump shot').replace(/ Jump$/, ' jump shot').toLowerCase();
     if (/no shot|default/.test(s)) s = 'shot'; if (s === 'shot') s = three ? 'three' : 'two-point shot'; if (three && !/three|heave/.test(s)) s = /^jump shot$/.test(s) ? 'three' : s.replace(/ ?jump shot$/, '') + ' three';
-    return cap(s.replace(/\bpullup\b/, 'pull-up').replace(/\bfade away\b/, 'fadeaway').trim());
+    return cap(s.replace(/\bpullup\b/, 'pull-up').replace(/\bfade away\b/, 'fadeaway').replace(/\blayup shot putback\b/, 'putback layup').replace(/^tip$/, 'tip-in').trim());
   }
   /** one play in our words. k: make miss ft ftm block reb to foul sub time review period jump other */
   function read(g, r) {
@@ -32,15 +32,18 @@ const LIVE = (() => {
       o.a = W(m[1]); const ok = m[2] === 'makes';
       if (m[5] == null) { o.k = ok ? 'ft' : 'ftm'; o.pts = ok ? 1 : 0; o.h = ok ? 'Free throw' : 'Missed free throw'; o.d = m[3] ? 'Technical' : cap((m[4] || '').replace(/^(flagrant|clear path) /, (x) => x)); return o; }
       o.three = r.att === 3 || /three/.test(m[5]) || r.pts === 3; const D = m[5].match(/^(\d+)-foot/); o.ft = D ? +D[1] : r.c ? Math.round(Math.hypot(r.c.x - 25, r.c.y)) : null;
-      o.k = ok ? 'make' : 'miss'; o.pts = ok ? (o.three ? 3 : 2) : 0; o.c = r.c; o.h = (ok ? '' : 'Missed ') + (ok ? shotName(m[5], r.type, o.three) : shotName(m[5], r.type, o.three).toLowerCase()); o.b = m[6] ? W(m[6]) : null; o.d = [o.ft >= 3 ? `${o.ft} ft` : '', o.b ? `assist ${o.b.name}` : ''].filter(Boolean).join(' · '); return o;
+      o.k = ok ? 'make' : 'miss'; o.pts = ok ? (o.three ? 3 : 2) : 0; o.c = r.c; o.h = (ok ? '' : 'Missed ') + (ok ? shotName(m[5], r.type, o.three) : shotName(m[5], r.type, o.three).toLowerCase()); o.b = m[6] ? W(m[6]) : null; o.sn = shotName(m[5], r.type, o.three).toLowerCase(); o.d = [o.ft >= 3 ? `${o.ft} ft` : '', o.b ? `assist ${o.b.name}` : ''].filter(Boolean).join(' · '); return o;
     }
-    if ((m = t.match(/^(.+?) blocks (.+?) ?'s (.+)$/))) { o.k = 'block'; o.b = W(m[1]); o.a = W(m[2]); o.three = /three/.test(m[3]) || r.att === 3; o.c = r.c; o.h = 'Blocked'; const D = m[3].match(/^(\d+)-foot/); o.ft = D ? +D[1] : null; { const z = shotName(m[3], r.type, o.three).toLowerCase(); o.d = `by ${o.b?.name || 'the defense'}${/^(two-point shot|three)$/.test(z) ? '' : ' · ' + z}`; } o.side = o.a?.side || (r.side === 'home' ? 'away' : 'home'); return o; }
+    if ((m = t.match(/^(.+?) blocks (.+?) ?'s (.+)$/))) { o.k = 'block'; o.b = W(m[1]); o.a = W(m[2]); o.three = /three/.test(m[3]) || r.att === 3; o.c = r.c; o.h = 'Blocked'; const D = m[3].match(/^(\d+)-foot/); o.ft = D ? +D[1] : null; { const z = shotName(m[3], r.type, o.three).toLowerCase(); o.sn = z; o.d = `by ${o.b?.name || 'the defense'}${/^(two-point shot|three)$/.test(z) ? '' : ' · ' + z}`; } o.side = o.a?.side || (r.side === 'home' ? 'away' : 'home'); return o; }
     if ((m = t.match(/^(.+?) (offensive|defensive) (?:team )?rebound$/i))) { o.k = 'reb'; o.off = /off/i.test(m[2]); o.a = W(m[1]); o.c = r.c; o.h = `${cap(m[2].toLowerCase())} rebound`; return o; }
     if ((m = t.match(/^(.*?) ?((?:out of bounds )?(?:bad pass|lost ball)|steps out of bounds|traveling|double dribble|palming|back court|offensive foul|offensive goaltending|(?:5|8|3) second|shot clock)?(?: violation)? ?(turnover|violation)(?: \((.+?) steals\))?$/i)) && !/kicked|lane|delay|defensive goal/i.test(t)) {
       o.k = 'to'; o.a = m[1] ? W(m[1]) : null; o.b = m[4] ? W(m[4]) : null; o.c = r.c; const w = (m[2] || '').toLowerCase().replace(/^out of bounds /, ''); o.h = o.b ? 'Steal' : 'Turnover'; o.d = o.b ? `${o.b.name} strips it · ${w || 'turnover'}` : cap(w); if (o.b) o.d = `${w ? cap(w) : 'Turnover'} by ${o.a?.name || 'the offense'}`; return o;
     }
-    if ((m = t.match(/^(.+?) (bad pass|lost ball|[a-z ]+?) \((.+?) steals\)$/i))) { o.k = 'to'; o.a = W(m[1]); o.b = W(m[3]); o.c = r.c; o.h = 'Steal'; o.d = `${cap(m[2].toLowerCase())} by ${o.a?.name || 'the offense'}`; return o; }
-    if (/foul|ejected|techfoul/i.test(t) && (m = t.match(/^(.+?) ((?:shooting|personal take|personal|loose ball|offensive|technical|flagrant|clear path|away from play|transition take)\b.*|ejected)$/i))) { o.k = 'foul'; o.a = W(m[1]); o.off = /^offensive/i.test(m[2]); o.c = r.c; o.h = cap(m[2].replace(/ type (\d)/, ' $1')); return o; }
+    if ((m = t.match(/^(.+?) (bad pass|lost ball|[a-z ]+?) \((.+?) steals\)$/))) { o.k = 'to'; o.a = W(m[1]); o.b = W(m[3]); o.c = r.c; o.h = 'Steal'; o.d = `${cap(m[2].toLowerCase())} by ${o.a?.name || 'the offense'}`; return o; }
+    if ((m = t.match(/^(.+?) (?:(bad pass|lost ball) )?turnover[ ,(]+(.+?) steals?\)?$/i))) { o.k = 'to'; o.a = W(m[1]); o.b = W(m[3]); o.c = r.c; o.h = 'Steal'; o.d = `${cap((m[2] || 'turnover').toLowerCase())} by ${o.a?.name || 'the offense'}`; return o; } // the live feed's first wording
+    if ((m = t.match(/^double technical foul: (.+?) and (.+)$/i))) { o.k = 'foul'; o.a = W(m[1]); o.b = W(m[2]); o.h = 'Double technical foul'; return o; }
+    if ((m = t.match(/^(.+?) defensive 3-seconds/i))) { o.k = 'foul'; o.a = W(m[1]); o.h = 'Defensive three seconds technical'; return o; }
+    if (/foul|ejected|techfoul/i.test(t) && (m = t.match(/^(.+?) ((?:reach(?:ing)?[- ]in|blocking|shooting|personal take|personal|loose ball|offensive|technical|flagrant|clear path|away from play|transition take)\b.*|ejected)$/i))) { o.k = 'foul'; o.a = W(m[1]); o.off = /^offensive/i.test(m[2]); o.c = r.c; o.h = cap(m[2].replace(/ type (\d)/, ' $1')); return o; }
     if ((m = t.match(/^(.+?) offensive charge$/i))) { o.k = 'foul'; o.off = true; o.a = W(m[1]); o.c = r.c; o.h = 'Offensive charge'; return o; }
     if ((m = t.match(/^(.+?) enters the game for (.+)$/))) { o.k = 'sub'; o.a = W(m[1]); o.b = W(m[2]); o.h = 'Checks in'; o.d = `for ${o.b?.name || 'a teammate'}`; return o; }
     if ((m = t.match(/^(?:\([\d:.]+\) )?\[?(.*?)\]? ?(COACH'S CHALLENGE|REF-INITIATED REVIEW)(?: \((.+?)\))?/i))) { o.k = 'review'; o.h = /coach/i.test(m[2]) ? "Coach's challenge" : 'Referee review'; o.d = [m[1], m[3] ? cap(m[3].toLowerCase().replace(/^replay /, '').replace('call replaycenter', 'at the replay center')) : ''].filter(Boolean).join(' · '); return o; }
@@ -58,9 +61,20 @@ const LIVE = (() => {
     const dep = U.clamp(o.c.y + EDGE, 1.2, 92.5); return s === 'away' ? { x: dep, y: 50 - o.c.x, end: s } : { x: 94 - dep, y: o.c.x, end: s };
   }
   function fin(g, o) { if (o.a?.side) o.side = o.a.side; o.p = o.xy || spot(o); return o; }
-  function store(g, L) { // running points for the scorer, then shots, momentum and the odds history all read the same list
-    const T = new Map(); for (const o of L) if (o.pts && o.a) { const k = o.a.id || o.a.name; T.set(k, (T.get(k) || 0) + o.pts); o.tot = T.get(k); }
-    g.plays = L; g.shots = L.filter((o) => o.p && /^(make|miss|block)$/.test(o.k)).map((o) => ({ x: o.p.x, y: o.p.y, side: o.side, made: o.k === 'make', three: o.three, t: o.at || 0 })); feed(g);
+  const TECH = /technical|delay|goaltend|kicked|lane|eject/i;
+  /** walk the whole game once: after every play, what the men in it have now, and the fouls their team has in the quarter */
+  function store(g, L) { // shots, momentum and the odds history all read the same list
+    const T = new Map(), F = {}, at = (x) => { if (!x) return null; const k = x.id || x.name; return T.get(k) || T.set(k, { pts: 0, fgm: 0, fga: 0, fg3m: 0, fg3a: 0, ftm: 0, fta: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, pf: 0 }).get(k); };
+    for (const o of L) {
+      const a = at(o.a), b = at(o.b); o.tot = o.tf = undefined;
+      if (a) {
+        a.pts += o.pts; if (/^(make|miss|block)$/.test(o.k)) { a.fga++; if (o.three) a.fg3a++; if (o.k === 'make') { a.fgm++; if (o.three) a.fg3m++; if (b) b.ast++; } else if (o.k === 'block' && b) b.blk++; }
+        else if (o.k === 'ft' || o.k === 'ftm') { a.fta++; if (o.k === 'ft') a.ftm++; } else if (o.k === 'reb') a.reb++; else if (o.k === 'to') { a.to++; if (b) b.stl++; } else if (o.k === 'foul' && !TECH.test(o.h)) { a.pf++; if (!o.off && o.side) { const k = o.per + o.side; o.tf = F[k] = (F[k] || 0) + 1; } }
+        if (o.pts) o.tot = a.pts;
+      }
+      o.la = a && { ...a }; o.lb = b && { ...b };
+    }
+    g.plays = L; g.shots = L.map((o, i) => ({ o, i })).filter(({ o }) => o.p && /^(make|miss|block)$/.test(o.k)).map(({ o, i }) => ({ id: o.id, i, x: o.p.x, y: o.p.y, side: o.side, made: o.k === 'make', three: o.three, t: o.at || 0 })); feed(g);
   }
   function fromEspn(g, plays) {
     const sig = plays.length + '|' + plays[plays.length - 1]?.id + '|' + (people(g).sig); if (g._plSig === sig || !plays.length) return; g._plSig = sig;
@@ -76,7 +90,7 @@ const LIVE = (() => {
 
   // ---------- one play at a time on the court ----------
   const Q = { g: null, L: [], seen: new Set(), cur: null, busy: 0, live: true, timer: 0, fresh: 0 }, DUR = { make: 2500, miss: 1900, block: 2100, ft: 1700, ftm: 1500, reb: 1300, to: 1900, foul: 1700, sub: 1100, time: 1800, review: 2000, period: 2200, jump: 1700, other: 1200 };
-  function open(g) { clearTimeout(Q.timer); Object.assign(Q, { g: g.id, L: [], seen: new Set(), cur: null, busy: 0, live: true, fresh: 0, per: null, score: false }); if (g.plays?.length) feed(g); }
+  function open(g) { clearTimeout(Q.timer); Object.assign(Q, { g: g.id, L: [], seen: new Set(), cur: null, busy: 0, live: true, fresh: 0, first: null, more: false, score: false }); if (g.plays?.length) feed(g); }
   function feed(g) {
     if (Q.g !== g.id) return; const L = g.plays || []; if (!L.length) return;
     if (!Q.seen.size) { for (const p of L) Q.seen.add(p.id); Q.cur = L[L.length - 1].id; show(g, L[L.length - 1], false); return; }
@@ -91,37 +105,119 @@ const LIVE = (() => {
     const p = g.plays.find((x) => x.id === Q.L[0]); Q.L.shift(); if (!p) return pump(g);
     const rate = Q.L.length > 4 ? 0.5 : Q.L.length > 2 ? 0.7 : 1, ms = DUR[p.k] * rate; Q.busy = 1; show(g, p, true, ms); Q.timer = setTimeout(() => { Q.busy = 0; const n = STATE.games.get(Q.g); if (n) pump(n); }, ms);
   }
+  /** the shots up to the play on screen: the court lights the last five of them */
+  function lastShots(g, n = 5) { const S = g.shots || []; if (Q.g !== g.id || !g.plays) return S.slice(-n); if (Q._ls?.S !== S || Q._ls.cur !== Q.cur) { const i = g.plays.findIndex((p) => p.id === Q.cur); Q._ls = { S, cur: Q.cur, L: (i < 0 ? S : S.filter((s) => s.i <= i)).slice(-n) }; } return Q._ls.L; }
+  const byId = (g, id) => (g.plays || []).find((p) => p.id === id);
   function show(g, p, anim, ms) { Q.cur = p.id; if (anim) UI.courtPlay(g, p, ms || DUR[p.k]); paint(g); }
   function step(g, d) { const L = g.plays || []; if (!L.length) return; let i = L.findIndex((p) => p.id === Q.cur); if (i < 0) i = L.length - 1; clearTimeout(Q.timer); Q.busy = 0; i = U.clamp(i + d, 0, L.length - 1); Q.live = false; show(g, L[i], true); }
   function jump(g, id) { const p = (g.plays || []).find((x) => x.id === id); if (!p) return; clearTimeout(Q.timer); Q.busy = 0; Q.live = false; show(g, p, true); }
   function live(g) { clearTimeout(Q.timer); Q.live = true; Q.busy = 0; const L = g.plays || []; Q.L = []; if (L.length) show(g, L[L.length - 1], true); }
 
-  // ---------- the player under the court, and the history ----------
-  const TAG = { make: (p) => ['+' + p.pts, 'g'], ft: () => ['+1', 'g'], miss: () => ['MISS', 'r'], ftm: () => ['MISS', 'r'], block: () => ['BLOCK', 'v'], reb: () => ['REB', 'b'], to: (p) => (p.b ? ['STEAL', 'v'] : ['TO', 'r']), foul: () => ['FOUL', 'y'], sub: () => ['SUB', 'b'], time: () => ['TIME', 'b'], review: () => ['REVIEW', 'y'], period: () => ['', ''], jump: () => ['JUMP', 'b'], other: () => ['', ''] };
+  // ---------- the board over the court, and the play-by-play ----------
+  const TAG = { ft: () => ['+1', 'g'], miss: () => ['MISS', 'r'], ftm: () => ['MISS', 'r'], block: () => ['BLOCK', 'v'], reb: () => ['REB', 'b'], to: (p) => (p.b ? ['STEAL', 'v'] : ['TO', 'r']), foul: () => ['FOUL', 'y'], sub: () => ['SUB', 'b'], time: () => ['TIME', 'b'], review: () => ['REVIEW', 'y'], jump: () => ['JUMP', 'b'] };
   const face = (g, x, side) => { const c = side ? U.pairColors(g.away, g.home)[side === 'away' ? 0 : 1] || '456' : '2c5fa8', ini = (x?.name || '').split(' ').map((w) => w[0]).slice(0, 2).join(''); return `<span class="pf" style="--c:#${c}">${x?.id && !NET.isDemo() ? `<img src="https://a.espncdn.com/i/headshots/nba/players/full/${E(x.id)}.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${E(ini)}'}))">` : side && !x ? UI.logoImg(g[side], 'pfl') : `<i>${E(ini || '•')}</i>`}</span>`; };
   const lead = (p) => (p.k === 'to' && p.b ? p.b : p.k === 'block' ? p.b : p.a), leadSide = (p) => ((p.k === 'to' && p.b) || p.k === 'block' ? (p.b?.side || (p.side === 'home' ? 'away' : 'home')) : p.side);
-  const when = (p) => `${U.periodShort(p.per)} ${U.fmtClock(p.clk)}`;
-  const line2 = (p) => (p.k === 'time' ? p.h : p.k === 'block' ? `Blocks ${p.a ? LASTN(p.a.name) : 'the shot'}${p.d.includes('·') ? ' · ' + p.d.split('· ')[1] : ''}` : [p.h, p.d].filter(Boolean).join(' · ')) + (p.tot && p.pts ? ` · ${p.tot} pts` : '');
+  const when = (p) => `${U.periodShort(p.per)} ${U.fmtClock(p.clk)}`, nth = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+  /** “3pt step back shot from 26 ft”: points, the kind of shot when the feed names one, and the distance */
+  function shotTxt(p) { const s = (p.sn || '').replace(/ ?three$/, '').replace(/ ?(jump shot|two-point shot|shot)$/, '').trim(), pt = p.three ? '3pt' : '2pt'; return `${pt} ${!s ? 'shot' : /(layup|dunk|hook|heave|roll|tip|tip-in)$/.test(s) ? s : s + ' shot'}${p.ft >= 1 ? ` from ${p.ft} ft` : ''}`; }
+  /** the call exactly as the league's feed names it */
+  function foulTxt(p) { const h = p.h.toLowerCase(); return /reach/.test(h) ? 'Reach-in foul' : /block/.test(h) ? 'Blocking foul' : /charge/.test(h) ? 'Charge' : /take/.test(h) ? 'Take foul' : /three seconds/.test(h) ? 'Defensive 3 seconds' : /flagrant/.test(h) ? cap(h).replace(/ foul/, ' foul') : p.h; }
+  /** the sentence for the log */
+  function say(g, p) {
+    const n = (x) => `<b>${E(x.name)}</b>`, A = p.a ? n(p.a) : p.side ? `<b>${E(g[p.side].name)}</b>` : '', B = p.b && n(p.b), bare = (s) => E(s.toLowerCase());
+    switch (p.k) {
+      case 'make': return `${A} made ${E(shotTxt(p))}${B ? ` <i>(Assisted by ${E(p.b.name)})</i>` : ''}`;
+      case 'miss': return `${A} missed ${E(shotTxt(p))}`;
+      case 'block': return `${A} missed ${E(shotTxt(p))} <i>(Blocked by ${E(p.b?.name || 'the defense')})</i>`;
+      case 'ft': case 'ftm': return `${A} ${p.k === 'ft' ? 'made' : 'missed'} ${/technical/i.test(p.d) ? 'technical free throw' : `free throw${/\d of \d/.test(p.d) ? ' ' + p.d.match(/\d of \d/)[0] : ''}`}`;
+      case 'reb': return `${A} ${p.a ? 'grabbed' : 'get'} ${p.off ? 'an offensive' : 'a defensive'} rebound`;
+      case 'to': { const w = (p.raw.match(/bad pass|lost ball|travel|double dribble|out of bounds|shot clock|offensive foul|back ?court|palming|\d second|goaltend/i) || [''])[0].toLowerCase(), t = { 'bad pass': 'threw a bad pass', 'lost ball': 'lost the ball', travel: 'traveled', 'double dribble': 'double dribbled', 'out of bounds': 'stepped out of bounds', 'shot clock': 'ran out the shot clock', 'offensive foul': 'turned it over on an offensive foul', backcourt: 'committed a backcourt violation', 'back court': 'committed a backcourt violation', palming: 'was called for palming', goaltend: 'was called for offensive goaltending' }[w]; return `${A || 'The offense'} ${t || (/second/.test(w) ? `was called for ${w}s` : 'turned it over')}${B ? ` <i>(Stolen by ${E(p.b.name)})</i>` : ''}`; }
+      case 'foul': return /eject/i.test(p.h) ? `${A} was ejected` : /double technical/i.test(p.h) ? `Double technical on ${A} and ${B}` : `${E(foulTxt(p))}${A ? ` on ${A}` : ''}`;
+      case 'sub': return `${A} checked in for ${B || 'a teammate'}`;
+      case 'time': return `Timeout${p.d ? ` by <b>${E(p.d)}</b>` : ''}`;
+      case 'review': return `${E(p.h)}${p.d ? `: <b>${E(p.d.replace(' · ', ', '))}</b>` : ''}`;
+      case 'jump': return `${A} won the jump ball`;
+      case 'period': return `<b>${E(p.h)}</b>`;
+      default: return E(p.h);
+    }
+  }
+  // five team fouls in a quarter (four in overtime) send the other team to the line
+  const bon = (p) => (p.per > 4 ? 4 : 5), opp = (g, p) => g[p.side === 'home' ? 'away' : 'home'];
+  /** what the play did to each man's line */
+  function effect(g, p) {
+    const l = p.la, m = p.lb, o = [], a = p.a && LASTN(p.a.name), b = p.b && LASTN(p.b.name), fg = (x) => `${x.fgm}/${x.fga} FG`, t3 = (x) => (p.three ? `, ${x.fg3m}/${x.fg3a} 3PT` : '');
+    if (l) {
+      if (p.k === 'make') o.push(['', `${l.pts} PTS`, `${fg(l)}${t3(l)}`]); else if (p.k === 'miss' || p.k === 'block') o.push(['', '', `${fg(l)}${t3(l)}`]); else if (p.k === 'ft' || p.k === 'ftm') o.push(['', `${l.pts} PTS`, `${l.ftm}/${l.fta} FT`]);
+      else if (p.k === 'reb') o.push(['', `${l.reb} REB`, '']); else if (p.k === 'to') o.push(['', `${l.to} TO`, '']); else if (p.k === 'foul' && !TECH.test(p.h)) o.push(['', `${nth(l.pf)} foul`, l.pf >= 6 ? 'fouled out' : '']); else if (p.k === 'sub') o.push(['', `${l.pts} PTS`, `${l.reb} REB, ${l.ast} AST${l.pf > 2 ? `, ${l.pf} PF` : ''}`]);
+    }
+    if (m) { if (p.k === 'make') o.push([b, `${m.ast} AST`, '']); else if (p.k === 'block') o.push([b, `${m.blk} BLK`, '']); else if (p.k === 'to') o.push([b, `${m.stl} STL`, '']); else if (p.k === 'sub') o.push([`${b} out`, `${m.pts} PTS`, `${m.reb} REB, ${m.ast} AST${m.pf > 2 ? `, ${m.pf} PF` : ''}`]); }
+    if (p.tf) o.push([g[p.side].abbr, `${p.tf} team foul${p.tf > 1 ? 's' : ''}`, p.tf >= bon(p) ? `${opp(g, p).abbr} in the bonus` : '']);
+    return o;
+  }
+  const effHTML = (g, p) => effect(g, p).map(([n, v, d]) => `<span>${[E(n), v && `<b>${E(v)}</b>`, E(d)].filter(Boolean).join(' ')}</span>`).join('');
+
+  /** the board: what just happened, or why play is stopped. Substitutions never hide the reason for a stoppage. */
+  function board(g) {
+    const L = g.plays || [], live = g.state === 'in', T = (lamp, c, t, s = '', pt = '') => ({ lamp, c, t, s, pt });
+    if (g.state === 'pre') { const ms = g.date - Date.now(); return T('PREGAME', 'b', ms > 0 ? `TIP-OFF ${ms < 60 * 60e3 ? 'IN ' + U.countdown(ms) : U.localTime(g.date)}` : 'WAITING FOR TIP-OFF', g.venue?.name || ''); }
+    let i = L.findIndex((p) => p.id === Q.cur); if (i < 0) i = L.length - 1; const back = !Q.live || !live;
+    if (g.state === 'post' && (Q.live || i === L.length - 1)) { const w = g.home.score > g.away.score ? 'home' : 'away'; return T('FINAL', 'b', `${g[w].name.toUpperCase()} WIN`, `${g.away.abbr} ${g.away.score}, ${g.home.abbr} ${g.home.score}`); }
+    if (i < 0) return T('LIVE', 'g', 'WAITING FOR THE FIRST PLAY');
+    let subs = 0; const echo = (x) => x.k === 'to' && /offensive foul/i.test(x.raw || '') && !x.b; while (!back && i > 0 && (L[i].k === 'sub' || echo(L[i]))) { if (L[i].k === 'sub') subs++; i--; } const p = L[i];
+    if (!back && /HALFTIME/.test(g.statusName)) return T('STOPPED', 'y', 'HALFTIME', `${g.away.abbr} ${g.away.score}, ${g.home.abbr} ${g.home.score}`);
+    const stop = /^(time|review|period|foul)$/.test(p.k) || (p.k === 'to' && !p.b), line = /^ftm?$/.test(p.k) && /(\d) of (\d)/.test(p.d) && RegExp.$1 !== RegExp.$2, lamp = back ? ['REPLAY ' + when(p), 'b'] : stop ? [`PLAY STOPPED${p.tf ? ` · ${p.tf >= bon(p) ? `${opp(g, p).abbr} IN THE BONUS` : `${g[p.side].abbr} ${p.tf} TEAM FOUL${p.tf > 1 ? 'S' : ''}`}` : ''}`, 'y'] : line ? ['AT THE LINE', 'y'] : ['LIVE', 'g'], nm = p.a?.name || (p.side ? g[p.side].name : ''), ln = p.la, S = (...x) => { const j = (L) => L.filter(Boolean).join(' · '), L = [...x, subs ? `${subs} sub${subs > 1 ? 's' : ''}` : '']; return j(L).length > 36 && p.a ? j(L.map((t) => String(t || '').replace(p.a.name, LASTN(p.a.name)))) : j(L); }, sn = p.sn || '', kind = /dunk/.test(sn) ? 'DUNK' : /layup|finger roll/.test(sn) ? 'LAYUP' : /hook/.test(sn) ? 'HOOK SHOT' : p.three ? '3-POINTER' : /shot/.test(sn) ? 'JUMPER' : '2-POINTER';
+    const o = (t, s, pt) => T(...lamp, t, s, pt);
+    switch (p.k) {
+      case 'make': return o(kind, S(nm, p.ft >= 4 ? `${p.ft} ft` : '', p.b ? `assist ${LASTN(p.b.name)}` : ''), '+' + p.pts);
+      case 'miss': return o(p.three ? 'MISSED 3' : `MISSED ${kind === '2-POINTER' ? 'SHOT' : kind}`, S(nm, p.ft >= 4 ? `${p.ft} ft` : ''));
+      case 'block': return o('BLOCKED', S(`by ${p.b?.name || 'the defense'}`, p.a ? `on ${LASTN(p.a.name)}` : ''));
+      case 'ft': case 'ftm': return o(p.k === 'ft' ? 'FREE THROW' : 'MISSED FREE THROW', S(nm, (p.d.match(/\d of \d/) || [''])[0], ln ? `${ln.pts} PTS` : ''), p.k === 'ft' ? '+1' : '');
+      case 'reb': return o(p.off ? 'OFFENSIVE BOARD' : 'REBOUND', S(nm, ln ? `${ln.reb} REB` : ''));
+      case 'to': return p.b ? o('STEAL', S(p.b.name, p.a ? `from ${LASTN(p.a.name)}` : '')) : o('TURNOVER', S(nm, p.d));
+      case 'foul': return o(foulTxt(p).toUpperCase(), S(nm ? (/eject/i.test(p.h) ? nm : `on ${p.b ? `${LASTN(nm)} and ${LASTN(p.b.name)}` : nm}`) : '', ln && !TECH.test(p.h) ? `${nth(ln.pf)} foul` : ''));
+      case 'time': return o('TIMEOUT', S(p.d ? `by ${p.d}` : ''));
+      case 'review': return o(/coach/i.test(p.h) ? 'COACH’S CHALLENGE' : /overturn/i.test(p.d) ? 'CALL OVERTURNED' : /support|stand|confirm/i.test(p.d) ? 'CALL STANDS' : 'UNDER REVIEW', S(...p.d.split(' · ')));
+      case 'sub': return o('SUBSTITUTION', S(nm, p.b ? `in for ${LASTN(p.b.name)}` : ''));
+      case 'jump': return o('JUMP BALL', S(nm ? `${nm} wins it` : '', p.d));
+      case 'period': return o(p.h.toUpperCase(), S(p.d));
+      default: return o('LATEST PLAY', p.h);
+    }
+  }
+  function boardHTML(g) { const b = board(g), len = b.t.length; return `<span class="jb-l ${b.c}"><i></i>${E(b.lamp)}</span><b class="jb-t${len > 21 ? ' xs' : len > 13 ? ' s' : ''}">${E(b.t)}${b.pt ? ` <em>${b.pt}</em>` : ''}</b><small class="jb-s">${E(b.s) || '&nbsp;'}</small>`; }
+  /** the replay bar */
   function cardHTML(g) {
-    const L = g.plays || [], i = L.findIndex((p) => p.id === Q.cur), p = L[i]; if (!p) return g.state === 'pre' ? '' : '<div class="pc"><span class="pc-t"><b>Waiting for the first play</b><small>Plays show here and on the court as they happen.</small></span></div>';
-    const x = lead(p), s = leadSide(p), [tg, tc] = TAG[p.k](p), end = i === L.length - 1;
-    return `<div class="pc" data-k="${p.k}">${face(g, x, s)}<span class="pc-t"><b>${E(x?.name || (s && p.k !== 'period' ? g[s].name : p.h))}</b><small>${E(x || (s && p.k !== 'period') ? line2(p) : p.d || (g.state === 'in' ? 'Live' : ''))}</small></span>${tg ? `<em class="tg ${tc}">${tg}</em>` : ''}</div>
-      <div class="ptb"><button class="pbk" data-pl="-1" aria-label="Previous play"${i <= 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M6 5h2.6v14H6zM20 5v14L9.6 12z"/></svg></button><button class="porb" data-pl="0" aria-label="Replay this play"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></button><button class="pbk" data-pl="1" aria-label="Next play"${end ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M15.4 5H18v14h-2.6zM4 5v14l10.4-7z"/></svg></button>
-        <span class="ptr"><i style="width:${L.length > 1 ? (i / (L.length - 1) * 100).toFixed(1) : 100}%"></i></span><span class="ptm">${when(p)}<b>${p.as ?? '–'}–${p.hs ?? '–'}</b></span>${g.state === 'in' ? `<button class="plv${Q.live ? ' on' : ''}" data-pl="live"><i></i>LIVE</button>` : ''}</div>`;
+    const L = g.plays || [], i = L.findIndex((p) => p.id === Q.cur), p = L[i]; if (!p) return ''; const end = i === L.length - 1;
+    return `<div class="ptb"><button class="pbk" data-pl="-1" aria-label="Previous play"${i <= 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M6 5h2.6v14H6zM20 5v14L9.6 12z"/></svg></button><button class="porb" data-pl="0" aria-label="Replay this play"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></button><button class="pbk" data-pl="1" aria-label="Next play"${end ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M15.4 5H18v14h-2.6zM4 5v14l10.4-7z"/></svg></button>
+        <span class="lgd"><span><i class="m"></i>Made</span><span><i class="x"></i>Missed</span><small>Last 5 shots</small></span>${g.state === 'in' ? `<button class="plv${Q.live ? ' on' : ''}" data-pl="live"><i></i>LIVE</button>` : `<span class="ptm">${when(p)}</span>`}</div>`;
   }
   const set = (el, h) => UI.morph(el, h);
-  function histHTML(g) {
-    const L = g.plays || []; if (!L.length) return '<p class="muted small">The list starts with the opening tip.</p>'; const last = L[L.length - 1].per, per = Q.per ?? last, S = L.filter((p) => p.per === per && (!Q.score || p.pts)).reverse();
-    return `<div class="segs m hys">${Array.from({ length: last }, (_, i) => `<button class="${per === i + 1 ? 'on' : ''}" data-plq="${i + 1}">${U.periodShort(i + 1)}</button>`).join('')}<button class="${Q.score ? 'on' : ''}" data-pls="1">Scores only</button></div>
-      <div class="hyl">${S.map((p) => { const x = lead(p), s = leadSide(p), [tg, tc] = TAG[p.k](p); return p.k === 'period' ? `<div class="hyb">${E(p.h)}<b>${p.as}–${p.hs}</b></div>` : `<button class="hy${p.pts ? ' sc' : ''}${p.id === Q.cur ? ' on' : ''}" data-plid="${E(p.id)}" style="--c:#${U.pairColors(g.away, g.home)[s === 'away' ? 0 : 1] || '456'}"><i class="hy-c">${U.fmtClock(p.clk)}</i>${face(g, x, s)}<span><b>${E(x?.name || (s ? g[s].name : p.h))}</b><small>${E(x || s ? line2(p) : p.d)}</small></span>${p.pts ? `<em class="hy-s">${p.as}–${p.hs}</em>` : tg ? `<em class="tg ${tc}">${tg}</em>` : ''}</button>`; }).join('') || '<p class="muted small">Nothing yet in this quarter.</p>'}</div>`;
+  // ---------- the log: newest on top, ten at a time, back to the opening tip ----------
+  const STEP = 10;
+  function rowHTML(g, p, fresh) {
+    if (p.k === 'period') return `<span class="pl-b">${E(p.h)}<b>${p.as ?? 0}–${p.hs ?? 0}</b></span>`; const s = leadSide(p), [tg, tc] = TAG[p.k]?.(p) || ['', ''], age = p.at ? Math.max(0, Date.now() - p.at) : null, ef = effHTML(g, p);
+    return `<span class="pl-w"><b>${U.fmtClock(p.clk)}</b><small>${U.periodShort(p.per)}</small></span>${face(g, lead(p), s)}<span class="pl-m"><span>${say(g, p)}</span>${ef ? `<small>${ef}</small>` : ''}</span><span class="pl-r">${p.pts ? `<em class="tg g">+${p.pts}</em><b>${p.as}–${p.hs}</b>` : tg ? `<em class="tg ${tc}">${tg}</em>` : ''}${fresh && age != null && age < 60 * 60e3 ? `<small>${age < 8e3 ? 'now' : age < 60e3 ? Math.round(age / 1e3) + 's ago' : Math.round(age / 6e4) + 'm ago'}</small>` : ''}</span>`;
+  }
+  function logPaint(g) {
+    const box = document.getElementById('fPlog'); if (!box) return; const A = (g.plays || []).filter((p) => !Q.score || p.pts), sig = `${A.length}|${A[A.length - 1]?.id}|${people(g).sig}|${Q.cur}|${Q.score}|${Q.first}|${g.state === 'in' ? Math.floor(Date.now() / 4000) : 0}`;
+    if (box._src === g.plays && box._sig === sig) return; const top = box.scrollTop < 8, kids = box._k || (box._k = new Map()), first = !kids.size;
+    if (Q.first == null || (top && !Q.more)) Q.first = Math.max(0, A.length - STEP); const R = A.slice(Q.first).reverse(), keep = new Set(R.map((p) => p.id)), h0 = box.scrollHeight, y0 = box.scrollTop; box._src = g.plays; box._sig = sig;
+    for (const [id, el] of kids) if (!keep.has(id)) { el.remove(); kids.delete(id); }
+    R.forEach((p, i) => {
+      let el = kids.get(p.id); if (!el) { el = document.createElement('button'); el.dataset.plid = p.id; kids.set(p.id, el); if (!first && i < 4) el._new = Date.now(); }
+      const pr = p.k === 'period', cls = `${pr ? 'pl per' : 'pl'}${p.pts ? ' hit' : ''}${p.id === Q.cur ? ' on' : ''}${Date.now() - (el._new || 0) < 2500 ? ' new' : ''}`; if (el.className !== cls) el.className = cls;
+      if (!el._c) { el._c = 1; el.style.setProperty('--c', '#' + (U.pairColors(g.away, g.home)[leadSide(p) === 'away' ? 0 : 1] || '456')); }
+      const h = rowHTML(g, p, i < STEP); if (el._t !== h) UI.morph(el, el._t = h); if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+    });
+    let m = box._m; if (!m) { m = box._m = document.createElement('div'); m.className = 'pl-more'; } const n = Q.first, mh = !A.length ? `<small>${g.state === 'pre' ? 'Plays start here at tip-off.' : 'Loading the plays…'}</small>` : n ? `<button class="gel" data-plm>Load ${Math.min(STEP, n)} more</button><small>${n} earlier</small>` : '<small>That is the opening tip.</small>'; if (m._h !== mh) UI.morph(m, mh); if (box.lastElementChild !== m) box.appendChild(m);
+    if (!top && !first && !Q.keepY) box.scrollTop = y0 + box.scrollHeight - h0; Q.keepY = false; // someone reading older plays is never pushed around
   }
   function paint(g) {
-    if (Q.g !== g.id || typeof document === 'undefined') return; set(document.getElementById('fPc'), cardHTML(g)); const d = document.getElementById('fPbpBox'); if (!d) return; d.hidden = g.state === 'pre'; const n = document.getElementById('fPbpN'), t = `${(g.plays || []).length} plays`; if (n && n.textContent !== t) n.textContent = t; if (d.open) set(document.getElementById('fPbp'), histHTML(g));
+    if (Q.g !== g.id || typeof document === 'undefined') return; set(document.getElementById('fJumbo'), boardHTML(g)); set(document.getElementById('fPc'), cardHTML(g)); const d = document.getElementById('fPbpBox'); if (!d) return; d.hidden = g.state === 'pre'; const n = document.getElementById('fPbpN'), t = `${(g.plays || []).length} plays`; if (n && n.textContent !== t) n.textContent = t; const s = document.getElementById('fPbpS'); if (s) s.classList.toggle('on', !!Q.score); logPaint(g);
   }
   function click(e, g) {
     let b; if ((b = e.target.closest('[data-pl]'))) { if (b.dataset.pl === 'live') live(g); else step(g, +b.dataset.pl); return true; }
-    if ((b = e.target.closest('[data-plq]'))) { Q.per = +b.dataset.plq; const L = g.plays || []; if (Q.per === L[L.length - 1]?.per) Q.per = null; paint(g); return true; }
-    if (e.target.closest('[data-pls]')) { Q.score = !Q.score; paint(g); return true; } if ((b = e.target.closest('[data-plid], [data-pj]'))) { jump(g, b.dataset.plid || b.dataset.pj); document.querySelector('.fhero .aero')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return true; }
+    if (e.target.closest('[data-plm]')) { Q.more = true; Q.keepY = true; Q.first = Math.max(0, (Q.first || 0) - STEP); paint(g); return true; }
+    if (e.target.closest('[data-pls]')) { Q.score = !Q.score; Q.first = null; Q.more = false; const x = document.getElementById('fPlog'); if (x) x.scrollTop = 0; paint(g); return true; } if ((b = e.target.closest('[data-plid], [data-pj]'))) { jump(g, b.dataset.plid || b.dataset.pj); document.querySelector('.fhero .aero')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return true; }
     return false;
   }
 
@@ -177,5 +273,5 @@ const LIVE = (() => {
     if (s.box?.length) { setBox(g, { players: s.box, at: Date.now() }, 'espn'); const h = boxSum(g, 'home'), a = boxSum(g, 'away'); const hs = Math.max(h, g.home.score), as = Math.max(a, g.away.score); if (g.state === 'in' && hs + as > g.home.score + g.away.score - 1 && hs + as - g.home.score - g.away.score <= 9) g.floor = { hs, as, t: Date.now() }; }
     if (s.plays?.length) fromEspn(g, s.plays);
   }
-  return { poll, take, floor, fromEspn, fromNba, read, spot, tally, open, feed, paint, click, step, live, jump, boxSum, quarters, credit, Q, DUR, lead, leadSide };
+  return { byId, lastShots, say, effect, board, poll, take, floor, fromEspn, fromNba, read, spot, tally, open, feed, paint, click, step, live, jump, boxSum, quarters, credit, Q, DUR, lead, leadSide };
 })();

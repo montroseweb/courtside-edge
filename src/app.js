@@ -253,7 +253,7 @@ const APP = (() => {
         const rec = INTEL.get(g.id);
         const hasProps = KALSHI.marketsFor(g.kkey).some((m) => m.kind === 'prop');
         const needProps = rec && !rec.loading && rec.players.size === 0 && Date.now() - (g._bgAt || 0) > 10000;
-        if (!rec || needProps || Date.now() - (g._bgAt || 0) > (g.state === 'in' ? 60000 : 300000)) {
+        if (!rec || needProps || Date.now() - (g._bgAt || 0) > (g.state === 'in' ? 60000 : INTEL.ttl(g))) {
           g._bgAt = Date.now();
           await INTEL.ensure(g, { props: true, deep: true }); // logs load even without Kalshi props (model picks)
           break; // one game per cycle to stay gentle
@@ -280,8 +280,9 @@ const APP = (() => {
     }
   }
 
-  let vAt = 0;
+  let vAt = 0, dayAt = 0;
   function uiTick() {
+    if (Date.now() - dayAt > 15e3) { dayAt = Date.now(); rollover(); }
     evaluateAll();
     UI.renderGames();
     UI.renderTicker();
@@ -293,13 +294,21 @@ const APP = (() => {
     UI.renderFeeds();
   }
 
+  const today = () => (NET.isDemo() ? U.etDateKey() : U.dayKey());
+  /** a new basketball day: yesterday's games, picks and tickets leave the app */
+  function rollover() {
+    const k = today(); if (NET.isDemo() || !STATE.todayKey || k === STATE.todayKey) return false; const was = STATE.todayKey, keep = new Set([STATE.focus, ...MYB.watch()]);
+    STATE.todayKey = k; STATE.dates = Array.from({ length: 7 }, (_, i) => U.addDaysKey(k, i)); if (STATE.dateKey < k || STATE.dateKey === was) STATE.dateKey = k;
+    for (const [id, g] of STATE.games) if (g.dateKey < k && !keep.has(id)) { STATE.games.delete(id); STATE.box.delete(id); evalAt.delete(id); }
+    got.clear(); resort(); UI.renderDates(); UI.renderGames(); pollScores().then(() => { UI.renderGames(); return KALSHI.discover(); }).catch(() => { }); setTimeout(() => loadDate(STATE.dates[1]).catch(() => { }), 5000); return true;
+  }
   async function boot() {
     U.setGold(!!U.store.get('gold', false));
     STATE.gen++;
     const gen = STATE.gen;
     timers.forEach(clearTimeout); timers.length = 0;
     STATE.games.clear(); got.clear(); STATE.list = []; STATE.box.clear(); STATE.statAt.clear(); STATE.loaded = false;
-    STATE.todayKey = U.etDateKey();
+    STATE.todayKey = today();
     if (!STATE.dateKey || STATE.dateKey < STATE.todayKey) STATE.dateKey = STATE.todayKey;
     STATE.dates = Array.from({ length: 7 }, (_, i) => U.addDaysKey(STATE.todayKey, i));
     UI.renderDates();
@@ -382,7 +391,7 @@ const APP = (() => {
     COACH.init();
     document.fonts?.ready?.then(() => COURT.invalidate());
     window.addEventListener('hashchange', route);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && STATE.loaded) { pollScores(); pollNba().catch(() => { }); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && STATE.loaded) { if (!rollover()) pollScores(); pollNba().catch(() => { }); freshen(); } });
     if (/demo/.test(location.hash) || new URLSearchParams(location.search).has('demo')) startDemo();
     else boot();
   }

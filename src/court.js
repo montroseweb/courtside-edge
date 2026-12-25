@@ -216,18 +216,21 @@ const COURT = (() => {
   // ---------- the arena: the flat floor above, seen from the sideline seats, under lights and behind glass ----------
   const DN = 184, FAR = 58, scenes = new Map();
   /** camera for a canvas size: court feet (x along the floor, y toward us, z up) → screen */
-  function camera(W, H) {
-    const F = W * DN / FT_W, ext = H * 0.765, HC = ext / (F * (1 / DN - 1 / (DN + FAR))), yh = H * 0.992 - F * HC / DN, sc = (y) => F / (DN + 54 - y);
+  function camera(W, H, big) {
+    const F = W * DN / FT_W, ext = big ? W * 0.462 : H * 0.765, HC = ext / (F * (1 / DN - 1 / (DN + FAR))), yh = H * (big ? 0.966 : 0.992) - F * HC / DN, sc = (y) => F / (DN + 54 - y);
     return { sc, P: (x, y, z = 0) => { const s = sc(y); return { x: W / 2 + (x - 47) * s, y: yh + (HC - z) * s, s }; }, row: (sy) => 54 - (F * HC / (sy - yh) - DN), top: yh + HC * F / (DN + FAR), tilt: (y) => HC / (DN + 54 - y) };
   }
   function buildScene(W, H, dpr, game, big) {
     const home = game.home, logo = NET.isDemo() ? null : loadLogo(home.logo), key = `${home.code}:${W}:${H}:${dpr}:${logo?.ok ? 1 : 0}:${game.away.code}`; if (scenes.has(key)) return scenes.get(key);
-    const cam = camera(W, H), { P } = cam, fl = buildFloor(W, Math.round(W * FT_H / FT_W), Math.min(3, dpr * 1.15), game), cv = document.createElement('canvas'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const cam = camera(W, H, big), { P } = cam, fl = buildFloor(W, Math.round(W * FT_H / FT_W), Math.min(3, dpr * 1.15), game), cv = document.createElement('canvas'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     const c = cv.getContext('2d'); c.scale(dpr, dpr); const k = W / FT_W, R = U.rng(U.hash(home.code + 'crowd')), [ac, hc] = U.pairColors(game.away, game.home), top = cam.top;
     // the bowl: dark stands, rows of people, camera sparkles
     let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#01040c'); g.addColorStop(0.2, '#0b1c3d'); g.addColorStop(1, '#04091a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    const rows = big ? 9 : 6, tones = ['#6f88b5', '#4c6596', '#93a5c8', '#364b78', '#b69a86', '#8a6d5c', U.shade('#' + hc, 0.15), '#' + hc];
+    const rows = big ? 13 : 6, tones = ['#6f88b5', '#4c6596', '#93a5c8', '#364b78', '#b69a86', '#8a6d5c', U.shade('#' + hc, 0.15), '#' + hc];
     for (let r = 0; r < rows; r++) { const y = top * (0.12 + 0.74 * r / rows), sz = k * (0.62 + 0.4 * r / rows); for (let x = -2; x < W + 2; x += sz * 1.55) { c.globalAlpha = 0.2 + 0.5 * (r + 1) / rows * R(); c.fillStyle = tones[R() * tones.length | 0]; c.beginPath(); c.arc(x + R() * sz * 0.6, y + R() * sz * 0.5, sz * 0.52, 0, 7); c.fill(); c.globalAlpha *= 0.7; c.fillRect(x - sz * 0.45, y + sz * 0.55, sz * 1.1, sz * 0.9); } } c.globalAlpha = 1;
+    if (big) for (const e of [0, 1]) { // the seats along both ends, right down to the floor
+      const A0 = P(-4, -4), D0 = P(-4, 54); for (let y = top; y < H * 0.95; y += k * 1.5) { const f = (y - A0.y) / (D0.y - A0.y), edge = A0.x + (D0.x - A0.x) * f - k * 3.2, sz = k * (0.85 + f * 0.75); for (let x = edge; x > -sz; x -= sz * 1.5) { const X = e ? W - x : x; c.globalAlpha = 0.22 + 0.5 * R(); c.fillStyle = tones[R() * tones.length | 0]; c.beginPath(); c.arc(X, y + R() * sz * 0.4, sz * 0.5, 0, 7); c.fill(); c.globalAlpha *= 0.65; c.fillRect(X - sz * 0.6, y + sz * 0.5, sz * 1.2, sz * 0.9); } } c.globalAlpha = 1;
+    }
     // light rig
     c.save(); c.globalCompositeOperation = 'lighter'; for (const fx of [0.1, 0.3, 0.5, 0.7, 0.9]) { const x = W * fx, rr = W * 0.12; g = c.createRadialGradient(x, 0, 0, x, 0, rr); g.addColorStop(0, 'rgba(225,240,255,0.75)'); g.addColorStop(0.16, 'rgba(140,195,255,0.3)'); g.addColorStop(1, 'rgba(90,160,255,0)'); c.fillStyle = g; c.fillRect(x - rr, 0, rr * 2, rr); g = c.createLinearGradient(0, 0, 0, H * 0.8); g.addColorStop(0, 'rgba(170,215,255,0.13)'); g.addColorStop(1, 'rgba(170,215,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - k, 0); c.lineTo(x + k, 0); c.lineTo(x + W * 0.13, H * 0.8); c.lineTo(x - W * 0.13, H * 0.8); c.fill(); } c.restore();
     // LED ribbon with the building's name, glass over it
@@ -242,6 +245,20 @@ const COURT = (() => {
     c.globalCompositeOperation = 'source-over'; g = c.createLinearGradient(0, top, 0, H); g.addColorStop(0, 'rgba(0,6,24,0.42)'); g.addColorStop(0.22, 'rgba(0,6,24,0.06)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,4,16,0.34)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,4,16,0.34)'); g.addColorStop(0.14, 'rgba(0,0,0,0)'); g.addColorStop(0.86, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,4,16,0.34)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
     c.strokeStyle = 'rgba(210,235,255,0.55)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.stroke();
+    if (big) {
+      // the lit ribbon and the lights shine back off the varnish
+      c.save(); c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.lineTo(C2.x, C2.y); c.lineTo(D.x, D.y); c.clip(); c.globalCompositeOperation = 'lighter';
+      g = c.createLinearGradient(0, top, 0, top + H * 0.17); g.addColorStop(0, U.rgba(U.shade('#' + hc, 0.25).replace('#', ''), 0.42)); g.addColorStop(0.35, U.rgba(hc, 0.14)); g.addColorStop(1, U.rgba(hc, 0)); c.fillStyle = g; c.fillRect(0, top, W, H * 0.17);
+      for (const x of [16, 31.5, 47, 62.5, 78]) { const p = P(x, 1), w = k * 1.5; g = c.createLinearGradient(0, p.y, 0, p.y + H * 0.34); g.addColorStop(0, 'rgba(255,255,255,0.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(p.x - w, p.y); c.lineTo(p.x + w, p.y); c.lineTo(p.x + w * 2.4, p.y + H * 0.34); c.lineTo(p.x - w * 2.4, p.y + H * 0.34); c.fill(); }
+      c.restore();
+      // scorer's table and benches on the far side
+      const box = (x0, x1, y, z, face, lid) => { const a = P(x0, y), b = P(x1, y), d = P(x1, y, z), e = P(x0, y, z), l = P(x0, y - 2.4, z), m = P(x1, y - 2.4, z); c.fillStyle = 'rgba(0,0,0,0.42)'; c.fillRect(a.x - 2, a.y - 1, b.x - a.x + 4, 3.4); c.fillStyle = lid; c.beginPath(); c.moveTo(e.x, e.y); c.lineTo(l.x, l.y); c.lineTo(m.x, m.y); c.lineTo(d.x, d.y); c.fill(); const q = c.createLinearGradient(0, e.y, 0, a.y); q.addColorStop(0, U.shade(face, 0.32)); q.addColorStop(0.48, face); q.addColorStop(0.5, U.shade(face, -0.35)); q.addColorStop(1, U.shade(face, -0.1)); c.fillStyle = q; c.fillRect(e.x, e.y, d.x - e.x, a.y - e.y); c.fillStyle = 'rgba(255,255,255,0.75)'; c.fillRect(e.x, e.y, d.x - e.x, 0.7); };
+      const men = (x0, x1, n, y, z, col) => { for (let i = 0; i < n; i++) { const p = P(x0 + (x1 - x0) * (i + 0.5) / n, y, z), r = k * 0.62; c.fillStyle = col; c.beginPath(); c.ellipse(p.x, p.y + r * 1.9, r * 1.25, r * 1.5, 0, 0, 7); c.fill(); c.fillStyle = ['#c99a76', '#8a5f45', '#6d4632', '#e0b592'][i % 4]; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill(); } };
+      men(16, 34, 8, -2.6, 4.6, U.shade('#' + ac, -0.1)); box(16, 34, -2, 1.7, U.shade('#' + ac, -0.25), '#16305c'); men(60, 78, 8, -2.6, 4.6, U.shade('#' + hc, -0.1)); box(60, 78, -2, 1.7, U.shade('#' + hc, -0.25), '#16305c'); men(39, 55, 6, -3.6, 5.6, '#22324f'); box(38, 56, -2, 3.2, '#1a6fd6', '#0d2347');
+      { const a = P(38, -2, 3.2), b = P(56, -2), s = 'COURTSIDE EDGE'; c.save(); c.font = `400 ${Math.max(5, (b.y - a.y) * 0.72)}px "Racing Sans One", Teko, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#eaf7ff'; c.shadowColor = '#7fd4ff'; c.shadowBlur = 5; c.fillText(s, W / 2, (a.y + b.y) / 2 + 0.4, (b.x - a.x) * 0.92); c.restore(); }
+      // the thickness of the floor: lacquered edge, metal trim, shadow underneath
+      const e0 = P(-4, 54), e1 = P(98, 54), th = H * 0.028; g = c.createLinearGradient(0, e0.y, 0, e0.y + th); g.addColorStop(0, '#fff2d6'); g.addColorStop(0.12, '#d79a52'); g.addColorStop(0.55, '#7a4617'); g.addColorStop(0.62, '#0c1c38'); g.addColorStop(1, '#02060f'); c.fillStyle = g; c.fillRect(e0.x, e0.y - 0.4, e1.x - e0.x, th + 1);
+    }
     // baskets: base, arm, glass, rim, net
     for (const e of [0, 1]) hoop(c, P, e, k);
     const out = { cv, cam, k }; scenes.set(key, out); if (scenes.size > 40) scenes.delete(scenes.keys().next().value); if (logo && !logo.ok) logo.cbs.push(() => { for (const i of instances) if (i.game?.home?.logo === home.logo) i.dirty = true; }); return out;
@@ -251,6 +268,7 @@ const COURT = (() => {
     const X = (x) => (e ? 94 - x : x), L = (a, b, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }; c.save(); c.lineCap = 'round';
     const sh = P(X(3), 25); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(sh.x, sh.y, k * 4, k * 1.5, 0, 0, 7); c.fill();
     L(P(X(-3), 25), P(X(-2.4), 25, 8.5), k * 1.3, '#0a1428'); L(P(X(-3), 25), P(X(-2.4), 25, 8.5), k * 0.5, '#5f7fae'); L(P(X(-2.4), 25, 8.5), P(X(3.8), 25, 11), k * 0.9, '#12213f'); L(P(X(-2.4), 25, 8.5), P(X(3.8), 25, 11), k * 0.3, '#86a6d6');
+    { const a = P(X(-2.7), 25, 0.2), z = P(X(-2.7), 25, 6), w = k * 1.7, q = c.createLinearGradient(a.x - w, 0, a.x + w, 0); q.addColorStop(0, '#0d2f6e'); q.addColorStop(0.35, '#5aa6ff'); q.addColorStop(0.5, '#2468c8'); q.addColorStop(1, '#07183a'); c.fillStyle = q; c.beginPath(); if (c.roundRect) c.roundRect(a.x - w, z.y, w * 2, a.y - z.y, k * 0.7); else c.rect(a.x - w, z.y, w * 2, a.y - z.y); c.fill(); }
     const b = [P(X(4), 21.6, 9.4), P(X(4), 28.4, 9.4), P(X(4), 28.4, 13.4), P(X(4), 21.6, 13.4)], t = (e ? -1 : 1) * k * 1.15; // a hair wider than life so the glass reads at phone size
     const face = () => { c.beginPath(); c.moveTo(b[0].x - t, b[0].y); c.lineTo(b[1].x + t, b[1].y); c.lineTo(b[2].x + t, b[2].y); c.lineTo(b[3].x - t, b[3].y); c.closePath(); }; face(); const g = c.createLinearGradient(b[3].x, b[3].y, b[1].x, b[1].y); g.addColorStop(0, 'rgba(235,247,255,0.82)'); g.addColorStop(0.5, 'rgba(150,200,250,0.32)'); g.addColorStop(1, 'rgba(210,235,255,0.6)'); c.fillStyle = g; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = Math.max(0.9, k * 0.3); c.stroke();
     net(c, P, e, k, 0); c.restore();
@@ -272,7 +290,7 @@ const COURT = (() => {
     inst.destroy = () => { io.disconnect(); instances.delete(inst); }; start(); return inst;
   }
   function size(inst) {
-    const r = inst.canvas.getBoundingClientRect(), W = Math.max(120, Math.round(r.width)), H = Math.round(W * (inst.big ? 0.6 : 0.5686)), dpr = Math.min(window.devicePixelRatio || 1, inst.big ? 3 : 2);
+    const r = inst.canvas.getBoundingClientRect(), W = Math.max(120, Math.round(r.width)), H = Math.round(W * (inst.big ? 0.735 : 0.5686)), dpr = Math.min(window.devicePixelRatio || 1, inst.big ? 3 : 2);
     if (W !== inst.W || H !== inst.H || dpr !== inst.dpr) { inst.W = W; inst.H = H; inst.dpr = dpr; inst.canvas.width = Math.round(W * dpr); inst.canvas.height = Math.round(H * dpr); inst.canvas.style.height = H + 'px'; }
   }
 
@@ -317,6 +335,26 @@ const COURT = (() => {
     return false;
   }
 
+  // ---------- the last five shots: lit beads on their real spots, green made, red missed, dimmer with age ----------
+  const LIT = [1, 0.7, 0.5, 0.34, 0.22];
+  function lights(c, S, inst, g, now) {
+    const L = LIVE.lastShots(g).slice().reverse(), { P, tilt } = S.cam, k = S.k, pl = inst.play, el = pl ? (now - pl.t) / pl.ms : 9; if (!L.length) return;
+    if (inst._lk !== L) { inst._lk = L; } const at = []; // beads that share a spot are set side by side
+    for (const s of L) { let x = s.x, y = s.y; for (let i = 0; i < 10 && at.some((q) => Math.hypot(q.x - x, q.y - y) < 2.9); i++) { const a = i * 2.4 + 0.6; x = U.clamp(s.x + Math.cos(a) * (2 + i * 0.35), 1, 93); y = U.clamp(s.y + Math.sin(a) * (2 + i * 0.35), 1, 49); } at.push({ x, y }); }
+    for (let i = L.length - 1; i >= 0; i--) {
+      const s = L[i]; if (pl && pl.p.id === s.id && el < 0.5) continue; const q = P(at[i].x, at[i].y), a = LIT[i], T = tilt(at[i].y), rgb = s.made ? '40,255,120' : '255,52,40', beat = i || reduce ? 0 : 0.5 + 0.5 * Math.sin(now / 260), r = k * (1.75 - i * 0.12), R = k * (9.5 - i * 1.35) * (1 + beat * 0.12);
+      c.save(); c.globalCompositeOperation = 'lighter'; // light spilling on the wood, then a halo in the air
+      c.save(); c.translate(q.x, q.y); c.scale(1, Math.max(0.5, T)); let h = c.createRadialGradient(0, 0, 0, 0, 0, R); h.addColorStop(0, `rgba(${rgb},${0.95 * a})`); h.addColorStop(0.3, `rgba(${rgb},${0.46 * a})`); h.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = h; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill(); c.restore();
+      h = c.createRadialGradient(q.x, q.y, 0, q.x, q.y, R * 0.5); h.addColorStop(0, `rgba(255,255,255,${0.55 * a})`); h.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = h; c.beginPath(); c.arc(q.x, q.y, R * 0.5, 0, 7); c.fill(); c.restore();
+      if (!i) { c.strokeStyle = `rgba(${rgb},${0.95 - beat * 0.45})`; c.lineWidth = Math.max(1.2, k * 0.42); c.beginPath(); c.ellipse(q.x, q.y, k * (3 + beat * 1.3), k * (3 + beat * 1.3) * T, 0, 0, 7); c.stroke(); }
+      // the bead: dark rim, colored glass, white window
+      const b = 0.42 + 0.58 * a; c.fillStyle = 'rgba(0,8,20,0.75)'; c.beginPath(); c.arc(q.x, q.y + k * 0.18, r + k * 0.42, 0, 7); c.fill(); const m = (v) => Math.round(v * b); h = c.createRadialGradient(q.x - r * 0.25, q.y + r * 0.45, r * 0.05, q.x, q.y, r); if (s.made) { h.addColorStop(0, `rgb(${m(210)},${m(255)},${m(220)})`); h.addColorStop(0.5, `rgb(${m(34)},${m(232)},${m(96)})`); h.addColorStop(1, `rgb(${m(4)},${m(120)},${m(44)})`); } else { h.addColorStop(0, `rgb(${m(255)},${m(200)},${m(180)})`); h.addColorStop(0.5, `rgb(${m(255)},${m(48)},${m(36)})`); h.addColorStop(1, `rgb(${m(140)},${m(8)},${m(4)})`); } c.fillStyle = h; c.beginPath(); c.arc(q.x, q.y, r, 0, 7); c.fill();
+      if (!s.made) { c.strokeStyle = `rgba(255,255,255,${0.35 + 0.6 * a})`; c.lineWidth = Math.max(1, k * 0.36); const z = r * 0.42; c.beginPath(); c.moveTo(q.x - z, q.y - z); c.lineTo(q.x + z, q.y + z); c.moveTo(q.x + z, q.y - z); c.lineTo(q.x - z, q.y + z); c.stroke(); }
+      h = c.createLinearGradient(0, q.y - r, 0, q.y + r * 0.1); h.addColorStop(0, `rgba(255,255,255,${0.35 + 0.55 * a})`); h.addColorStop(1, 'rgba(255,255,255,0.02)'); c.fillStyle = h; c.beginPath(); c.ellipse(q.x, q.y - r * 0.45, r * 0.68, r * 0.42, 0, 0, 7); c.fill();
+      if (!i && !pl) { const o = LIVE.byId(g, s.id), t = o?.a ? VISION.last(o.a.name).toUpperCase() : 'LATEST', fs = Math.max(9.5, k * 2.9); c.save(); c.font = `600 ${fs}px Teko, sans-serif`; const w = c.measureText(t).width + fs * 0.9, x = U.clamp(q.x, w / 2 + 3, S.W - w / 2 - 3), y = q.y - r - fs * 1.05; glass(c, x - w / 2, y - fs * 0.55, w, fs * 1.12, s.made ? '#17994a' : '#c22a1c'); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y + fs * 0.09); c.restore(); }
+    }
+  }
+
   function draw(inst, now) {
     const g = inst.game; if (!g) return; size(inst); const { W, H, dpr } = inst, c = inst.ctx, sc = buildScene(W, H, dpr, g, inst.big), k = sc.k, { P, tilt } = sc.cam, S = { cam: sc.cam, k, W, H };
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sc.cv, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -325,16 +363,14 @@ const COURT = (() => {
     // the end the hot team attacks glows
     if (live && g.run && g.run.pts - g.run.opp >= 5) { const left = g.run.side === 'away', a = U.clamp((g.run.pts - g.run.opp) / 20, 0.08, 0.36) * (reduce ? 1 : 0.8 + 0.2 * Math.sin(t * 3)), q = P(left ? 0 : 94, 40), m = P(47, 40), gr = c.createLinearGradient(q.x, 0, m.x, 0); gr.addColorStop(0, U.rgba(cols[g.run.side].slice(1), a)); gr.addColorStop(1, U.rgba(cols[g.run.side].slice(1), 0)); c.fillStyle = gr; quad(left ? 0 : 47, left ? 47 : 94); c.fill(); }
     if (pre && !reduce) { c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const q = P(47 + Math.sin(t * 0.7 + i * 2.6) * 34, 25 + Math.cos(t * 0.9 + i * 1.7) * 16), r = H * 0.36, sg = c.createRadialGradient(q.x, q.y, 0, q.x, q.y, r); sg.addColorStop(0, 'rgba(255,248,225,0.26)'); sg.addColorStop(1, 'rgba(255,248,225,0)'); c.fillStyle = sg; c.fillRect(q.x - r, q.y - r, r * 2, r * 2); } c.restore(); }
-    // every shot so far, on its real spot
-    const shots = g.shots || []; for (let i = Math.max(0, shots.length - (inst.big ? 44 : 14)); i < shots.length; i++) {
-      const s = shots[i], q = P(s.x, s.y), col = cols[s.side], r = Math.max(1.7, k * (s.made ? 0.92 : 0.7)), age = shots.length - i; c.globalAlpha = U.clamp(1.05 - age / (inst.big ? 52 : 18), 0.22, 0.95);
-      if (s.made) { c.fillStyle = col; c.beginPath(); c.ellipse(q.x, q.y, r, r * tilt(s.y), 0, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = Math.max(0.7, k * 0.2); c.stroke(); } else { c.strokeStyle = col; c.lineWidth = Math.max(1, k * 0.3); c.beginPath(); c.moveTo(q.x - r, q.y - r); c.lineTo(q.x + r, q.y + r); c.moveTo(q.x + r, q.y - r); c.lineTo(q.x - r, q.y + r); c.stroke(); } } c.globalAlpha = 1;
+    if (inst.big) lights(c, S, inst, g, now);
     // small cards: flash the rim on a basket
     inst.fx = inst.fx.filter((f) => now - f.t < (f.type === 'banner' ? 1800 : 1500)); for (const f of inst.fx) { const el = (now - f.t) / 1000; if (f.type === 'score') { burst(c, S, f.side, Math.min(1, el / 0.9), cols[f.side]); const r = P(rimAt(f.side), 25, 10); word(c, S, r.x + (f.side === 'home' ? -1 : 1) * k * 11, r.y - k * (3 + el * 5), '+' + f.pts, cols[f.side], U.clamp(1.5 - el, 0, 1), 11); } else bar(c, S, f.text, cols[f.side], el, 1.8); }
+    const big = inst.big; if (inst.play && big && /^(time|review|period)$/.test(inst.play.p.k)) inst.play = null; // the board above the court says it
     if (inst.play && !playFx(c, S, g, inst.play, now, cols)) inst.play = null;
-    if (live && !inst.play) { const s = /HALFTIME/.test(g.statusName) ? 'HALFTIME' : /END_PERIOD/.test(g.statusName) ? 'END OF ' + U.periodShort(g.period) : ''; if (s) bar(c, S, s, '#1d4a8c', 1, 9); }
-    if (pre) { const ms = g.date - Date.now(); if (ms < 30 * 60e3 && ms > -10 * 60e3) bar(c, S, ms > 0 ? 'TIP-OFF ' + U.countdown(ms) : 'TIP-OFF', '#b8720a', 1, 9); }
-    if (post) { c.fillStyle = 'rgba(2,8,24,0.34)'; c.fillRect(0, 0, W, H); const w = g.home.score > g.away.score ? 'home' : 'away'; bar(c, S, `FINAL · ${g[w].name.toUpperCase()} WIN`, cols[w], 1, 9); }
+    if (live && !inst.play && !big) { const s = /HALFTIME/.test(g.statusName) ? 'HALFTIME' : /END_PERIOD/.test(g.statusName) ? 'END OF ' + U.periodShort(g.period) : ''; if (s) bar(c, S, s, '#1d4a8c', 1, 9); }
+    if (pre && !big) { const ms = g.date - Date.now(); if (ms < 30 * 60e3 && ms > -10 * 60e3) bar(c, S, ms > 0 ? 'TIP-OFF ' + U.countdown(ms) : 'TIP-OFF', '#b8720a', 1, 9); }
+    if (post && !big) { c.fillStyle = 'rgba(2,8,24,0.34)'; c.fillRect(0, 0, W, H); const w = g.home.score > g.away.score ? 'home' : 'away'; bar(c, S, `FINAL · ${g[w].name.toUpperCase()} WIN`, cols[w], 1, 9); }
     if (!reduce) { const sx = -W * 0.4 + (t % 8) / 8 * W * 1.9, sw = c.createLinearGradient(sx, 0, sx + W * 0.22, H); sw.addColorStop(0, 'rgba(255,255,255,0)'); sw.addColorStop(0.5, 'rgba(255,255,255,0.07)'); sw.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = sw; c.fillRect(0, 0, W, H); }
     inst.dirty = false;
   }

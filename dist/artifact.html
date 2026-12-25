@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A phone-first NBA game tracker and pick finder, shown here as a demo with simulated games. It draws live courts, scores, win chance charts, ranked player prop picks and 3 to 5 leg parlays, a favorites list, a chat helper and a bet tracker. Navy glass look with glossy buttons, like a basketball scoreboard crossed with a trading app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Teko:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Share+Tech+Mono&family=Teko:wght@400;500;600;700&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* Layout: Aero glass windows floating over a night "aurora" wallpaper; a black-glass
@@ -976,7 +976,7 @@ body[data-tab="buddy"] .page { padding-bottom: 0; } body[data-tab="buddy"] .page
 .alert { position: fixed; z-index: 95; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(460px, calc(100% - 16px)); display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 11px; align-items: center; padding: 10px 13px; text-align: left; cursor: pointer; border-radius: 14px; border: 1px solid #5b3200; color: #2c1400; background: linear-gradient(180deg, #fff3cc 0%, #ffd070 49%, #f2a52b 50%, #ffc75c 100%); box-shadow: inset 0 1px 0 #fff, 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 170, 60, 0.5); } .alert.in { animation: alin 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); } @keyframes alin { from { transform: translate(-50%, -120%); } } .alert i { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(ellipse 72% 44% at 50% 20%, rgba(255, 255, 255, 0.9), transparent 90%), linear-gradient(180deg, #f0702e, #8a2300); } .alert b { display: block; font: 600 19px/1.1 var(--f-display); } .alert small { font-size: 12.5px; line-height: 1.35; display: block; }
 
 /* loading screen */
-.splash { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 24px; background: radial-gradient(90% 50% at 50% 0, #2a63b8, transparent 75%), radial-gradient(120% 40% at 50% 100%, #0d3a7d, transparent 75%), linear-gradient(180deg, #0a2352, #040d22); transition: opacity 0.6s, transform 0.6s; } .splash.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.splash { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 24px; background: radial-gradient(90% 46% at 50% 0, #9fe2ff, transparent 75%), radial-gradient(120% 40% at 50% 100%, #2e9bf5, transparent 75%), linear-gradient(180deg, #1c8df0, #0a55b8 52%, #052a6c); transition: opacity 0.6s, transform 0.6s; } .splash.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
 .sp-brand { font: 600 44px/1 var(--f-display); letter-spacing: 0.02em; text-shadow: 0 2px 10px #000a20; } .sp-brand span { color: #8fd6ff; } .sp-pray { text-align: center; } .sp-pray p { margin: 0 0 7px; font-size: 18px; line-height: 1.35; color: #f3f8ff; opacity: 0; animation: pray 0.9s ease-out forwards; text-shadow: 0 1px 4px #000a20; } .sp-pray p:nth-child(2) { animation-delay: 0.55s; } .sp-pray p:nth-child(3) { animation-delay: 1.1s; } .sp-pray p:nth-child(4) { animation-delay: 1.65s; } .sp-pray small { color: #a9c2e6; font-size: 12.5px; } @keyframes pray { from { transform: translateY(7px); } to { opacity: 1; transform: none; } }
 .sp-lane { position: relative; width: min(330px, 86vw); height: 82px; } .sp-gl { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; border-radius: 6px; border: 1px solid #1c0c02; background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent 50%), repeating-linear-gradient(90deg, #b9772f 0 44px, #a9682a 44px 46px, #c4833a 46px 92px, #a9682a 92px 94px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); } .sp-ball { position: absolute; left: 0; bottom: 12px; width: 54px; height: 54px; animation: spx 3s linear infinite; } .sp-ball svg { display: block; width: 100%; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.55)); animation: spr 3s linear infinite; } @keyframes spx { from { transform: translateX(-54px); } to { transform: translateX(min(330px, 86vw)); } } @keyframes spr { to { transform: rotate(810deg); } }
 .bill { position: absolute; left: calc(2% + var(--i) * 10.6%); bottom: 15px; width: 30px; height: 16px; display: grid; place-items: center; font: 700 11px/1 var(--f-body); font-style: normal; color: #0a4a22; border-radius: 2px; border: 1px solid #0d5a2a; background: linear-gradient(180deg, #d6f7d4, #8fd694 50%, #6cbf74 51%, #a4e2a6); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 2px 3px rgba(0, 0, 0, 0.45); opacity: 0; animation: bill 3s linear infinite; animation-delay: calc(var(--i) * 0.27s + 0.4s); } .bill:nth-child(odd) { --r: -13deg; } .bill:nth-child(even) { --r: 9deg; bottom: 13px; } @keyframes bill { 0% { opacity: 0; transform: translateY(-20px) rotate(50deg) scale(0.5); } 7% { opacity: 1; } 18% { transform: translateY(-7px) rotate(-16deg); } 26%, 62% { opacity: 1; transform: rotate(var(--r, 6deg)); } 80%, 100% { opacity: 0; transform: rotate(var(--r, 6deg)); } }
@@ -1019,6 +1019,125 @@ body[data-tab="buddy"] .page { padding-bottom: 0; } body[data-tab="buddy"] .page
 .tgt { margin: 4px 12px 0; font-size: 14px; } .src ~ .src { margin-top: 18px; } .tipr { display: grid; grid-template-columns: minmax(0, 1fr) auto 62px; gap: 10px; align-items: center; padding: 9px 12px; margin-top: 6px; border-radius: 11px; background: rgba(4, 16, 40, .5); border: 1px solid rgba(120, 180, 255, .18); } .tipr small { display: block; opacity: .75; font-size: 12.5px; } .tipr i { font-style: normal; font-variant-numeric: tabular-nums; } .tipr em { font-style: normal; font-weight: 700; text-align: right; } .tipr.hit em { color: #6ff0a0; } .tipr.lost em { color: #ff8d8d; } .subh small { float: right; font-weight: 500; opacity: .8; }
 .hidn { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; padding: 9px 12px; border-radius: 11px; font-size: 14px; background: rgba(150, 100, 10, .35); border: 1px solid rgba(255, 200, 90, .4); } .hidn .gel { flex: none; } #alert i.nmu { background: #38c172; }
 
+/* ============================================================
+   gloss.css — bright blue Frutiger Metro, early-2010s liquid gloss.
+   Every button is a wet pill: saturated body, a white oval of light
+   across the top, a glow pooling at the bottom, a thin bright rim.
+   Panels under text stay deep blue so everything reads.
+   ============================================================ */
+:root {
+  --f-sport: "Racing Sans One", "Teko", "Arial Narrow", sans-serif;
+  --wall: #0a55b8; --ink: #ffffff; --ink-2: #d3e7ff; --ink-3: #a5c6ee; --aero: #8fdcff; --edge: rgba(190, 232, 255, 0.72);
+  --glass: rgba(4, 34, 88, 0.9);
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.2) 48%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.08) 100%);
+  --rise: radial-gradient(120% 75% at 50% 120%, rgba(130, 235, 255, 0.95), transparent 70%);
+  --ovl: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.5) 38%, rgba(255, 255, 255, 0.1) 100%);
+  --sh: 0 1px 2px rgba(0, 22, 70, 0.95), 0 0 5px rgba(0, 30, 90, 0.7);
+}
+#wall { background: linear-gradient(180deg, #36b3ff, #1684ea 20%, #0a55b8 52%, #052a6c); }
+body::before { background: #0c61c4; }
+
+/* ---------- windows and bars ---------- */
+.window { background: linear-gradient(180deg, rgba(90, 180, 255, 0.5) 0, rgba(20, 96, 196, 0.5) 80px, rgba(5, 44, 112, 0.5) 260px), var(--glass); border-radius: 16px; border-color: var(--edge); box-shadow: 0 0 0 1px rgba(0, 32, 92, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(190, 235, 255, 0.16), 0 10px 26px rgba(0, 22, 74, 0.55); }
+.titlebar, .titlebar.big { position: relative; isolation: isolate; min-height: 40px; padding: 5px 9px 5px 13px; border-radius: 15px 15px 0 0; border-bottom: 1px solid rgba(0, 30, 90, 0.85); background: var(--rise), linear-gradient(180deg, #2f9df5 0%, #1272d8 46%, #0555b4 52%, #1b86e6 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 0 rgba(170, 228, 255, 0.35); }
+.titlebar::before, .pane h3::before, .ph-top::before, .taskbar::before { content: ""; position: absolute; z-index: -1; left: 5px; right: 5px; top: 2px; height: 46%; border-radius: 13px 13px 50% 50% / 12px 12px 9px 9px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.1)); pointer-events: none; }
+.tb-t { display: flex; align-items: center; gap: 7px; font: 400 18px/1.15 var(--f-sport); letter-spacing: 0.015em; text-shadow: var(--sh); }
+.tb-t small { overflow: hidden; text-overflow: ellipsis; margin-left: 1px; font: 600 12px/1.2 var(--f-body); letter-spacing: 0; color: #e6f5ff; }
+.taskbar { isolation: isolate; background: var(--rise), linear-gradient(180deg, #2f9df5 0%, #1272d8 47%, #0452b0 52%, #1878d8 100%); border-bottom-color: rgba(200, 240, 255, 0.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 12px rgba(0, 24, 80, 0.5); }
+.taskbar::before { border-radius: 0 0 50% 50% / 0 0 10px 10px; left: 0; right: 0; top: 0; }
+.brand { font: 400 21px/1 var(--f-sport); letter-spacing: 0.02em; text-transform: none; text-shadow: var(--sh); } .brand span { color: #bff0ff; }
+.feeds { gap: 4px; } .brand { flex: none; } .led { padding: 4px 5px; letter-spacing: 0; background: linear-gradient(180deg, #02235c, #0a479c); border-color: rgba(180, 230, 255, 0.45); color: #d8edff; }
+.pane { position: relative; background: rgba(3, 32, 82, 0.82); border-color: rgba(160, 218, 255, 0.5); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 12px rgba(0, 22, 74, 0.4); }
+.pane h3 { position: relative; isolation: isolate; min-height: 38px; padding: 7px 12px; font: 400 17px/1.15 var(--f-sport); letter-spacing: 0.015em; border-radius: 13px 13px 0 0; background: var(--rise), linear-gradient(180deg, #2a90ea, #0f67c8 47%, #044ea8 52%, #1674d4); text-shadow: var(--sh); }
+.pane.fold:not([open]) h3 { border-radius: 13px; } .pane h3 small { font: 600 12px/1.2 var(--f-body); letter-spacing: 0; color: #e2f3ff; }
+.vh, .vhead h2, .subh { font-family: var(--f-sport); font-weight: 400; letter-spacing: 0.015em; } .vh { font-size: 18px; } .vhead h2 { font-size: 28px; line-height: 1; text-shadow: var(--sh); } .vhead p { text-shadow: 0 1px 3px rgba(0, 30, 90, 0.9); }
+.page > .gwrap > .small, .gwrap > p.small { color: #eaf6ff; text-shadow: 0 1px 2px rgba(0, 30, 90, 0.8); }
+
+/* ---------- liquid buttons ---------- */
+.gel, .chip, .segs button, .gs, .gbtn, .bx, .fnav button, .plv, .pbk { position: relative; isolation: isolate; overflow: hidden; border: 1px solid #04398a; color: #fff; text-shadow: var(--sh); background: radial-gradient(95% 80% at 50% 118%, rgba(120, 232, 255, 0.95), transparent 72%), linear-gradient(180deg, #3aa0f2, #0d62c4 52%, #0a58b6); box-shadow: inset 0 0 0 1px rgba(190, 236, 255, 0.35), 0 2px 5px rgba(0, 26, 82, 0.5); }
+.gel::before, .chip::before, .segs button::before, .gs::before, .gbtn::before, .bx::before, .fnav button::before, .plv::before, .pbk::before { content: ""; position: absolute; z-index: -1; left: 4%; right: 4%; top: 1.5px; height: 46%; max-height: 24px; border-radius: 999px 999px 60% 60% / 99px 99px 40% 40%; background: var(--ovl); opacity: 0.72; pointer-events: none; }
+.gel, .chip { border-radius: 999px; padding: 7px 15px; min-height: 34px; font-weight: 600; } .gel.xs { min-height: 27px; padding: 3px 12px; font-size: 12.5px; border-radius: 999px; } .gbtn { border-radius: 999px; font-family: var(--f-sport); font-weight: 400; letter-spacing: 0.02em; }
+.iconbtn { width: 36px; height: 34px; min-height: 0; padding: 0; }
+.chip.on, .gel.primary, .segs button.on, .gs.on, .tab.on, .lchip.on, .fnav button.on { border-color: #a04600; color: #fff; text-shadow: 0 1px 2px rgba(96, 34, 0, 0.95), 0 0 5px rgba(120, 50, 0, 0.7); background: radial-gradient(95% 85% at 50% 118%, rgba(255, 238, 130, 1), transparent 72%), linear-gradient(180deg, #ffa53a, #ee6a06 52%, #dc5a00); box-shadow: inset 0 0 0 1px rgba(255, 238, 200, 0.5), 0 0 13px rgba(255, 160, 50, 0.65); }
+.gbtn.green { border-color: #04571f; background: radial-gradient(95% 85% at 50% 118%, rgba(200, 255, 150, 1), transparent 72%), linear-gradient(180deg, #38c566, #0c8a38 52%, #0a7c32); text-shadow: 0 1px 2px rgba(0, 50, 16, 0.95); }
+.segs { border-radius: 999px; } .segs button:first-child { border-radius: 999px 0 0 999px; } .segs button:last-child { border-radius: 0 999px 999px 0; } .segs button:only-child { border-radius: 999px; }
+.segs button > * { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.gel:active, .chip:active, .gbtn:active, .fnav button:active, .plv:active, .pbk:active { filter: brightness(1.12) saturate(1.1); transform: scale(0.97); }
+.pbk { border-radius: 999px; } .plv { border-radius: 999px; font-family: var(--f-sport); font-size: 14px; font-weight: 400; padding: 0 12px; } .plv.on { border-color: #7a0d00; background: radial-gradient(95% 85% at 50% 118%, #ffb27a, transparent 72%), linear-gradient(180deg, #ff6450, #cf1d0c 52%, #bd1606); } .plv.on i { background: #fff; box-shadow: 0 0 7px #fff; }
+.wb { height: 28px; min-width: 32px; border-radius: 999px; color: #fff; font-size: 13px; text-shadow: var(--sh); border-color: #04398a; background: var(--gloss), linear-gradient(180deg, #3aa0f2, #0a58b6); } .wb.nx { width: 34px; font: 600 19px/1 var(--f-body); cursor: pointer; padding-bottom: 3px; } .wbtns { gap: 6px; }
+.dock { border-color: #04398a; border-radius: 26px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0, rgba(255, 255, 255, 0.16) 45%, rgba(255, 255, 255, 0) 47%), var(--rise), linear-gradient(180deg, #2f9df5, #0759b8 47%, #1478d8); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(200, 240, 255, 0.4), 0 10px 24px rgba(0, 24, 80, 0.65); }
+.dock small { font: 400 12px/1 var(--f-sport); letter-spacing: 0.02em; color: #eaf7ff; text-shadow: var(--sh); }
+.orbx { border-color: #04398a; background: radial-gradient(ellipse 74% 46% at 50% 21%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.16) 88%, transparent 91%), radial-gradient(circle at 50% 108%, #8cf0ff, transparent 60%), linear-gradient(180deg, #2f95ee, #064fa8); }
+
+/* ---------- cards on the glass ---------- */
+.pick, .tk, .bet, .toolbar, .vpick, .fac { background: linear-gradient(180deg, rgba(150, 215, 255, 0.36), rgba(40, 120, 215, 0.3) 40px, rgba(4, 38, 98, 0.55) 90px), rgba(4, 34, 86, 0.78); border-color: rgba(150, 214, 255, 0.42); border-radius: 13px; }
+.tkt { background: linear-gradient(180deg, #1a6fd0, #073f94 60%, #0a4aa6); }
+.lcd, .tkt-n span, .bn-vals > span { background: linear-gradient(180deg, #021a48, #063a86); } .bn-vals .e { background: linear-gradient(180deg, #0c7a34, #1fae52); border-color: #7dffa4; }
+.lcd { position: relative; border: 1px solid #02183f; border-radius: 11px; box-shadow: inset 0 3px 9px rgba(0, 8, 30, 0.9), 0 1px 0 rgba(255, 255, 255, 0.35); }
+.bn-vals label { font-size: 9.5px; letter-spacing: 0; text-transform: none; white-space: nowrap; color: #bfdcff; }
+.nb, .receipt, .load, .cks span, .ph, .nw { background: rgba(1, 20, 58, 0.62); }
+.finder { background: linear-gradient(180deg, rgba(30, 140, 240, 0.9), rgba(5, 50, 120, 0.97) 40%); } .fbody { padding: 9px; }
+.src { background: linear-gradient(180deg, rgba(70, 170, 255, 0.5), rgba(8, 72, 160, 0.5)); }
+
+/* ---------- home ---------- */
+#radarBox.quiet { order: 3; } .gwrap > p { order: 4; } #bestBox .titlebar .gel { margin-left: auto; flex: none; }
+.cfoot { white-space: nowrap; } .cfoot .lines { overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- section bar ---------- */
+.fwin > .titlebar.big { top: -8px; z-index: 6; }
+.fnav { position: sticky; top: 32px; z-index: 5; display: flex; gap: 4px; padding: 6px 6px; overflow-x: auto; background: linear-gradient(180deg, #0a5cbc, #063f8e); border-bottom: 1px solid rgba(160, 220, 255, 0.5); box-shadow: 0 5px 10px rgba(0, 20, 66, 0.45); }
+.fnav button { flex: 1 0 auto; min-height: 33px; padding: 0 8px; border-radius: 999px; cursor: pointer; font: 400 13px/1 var(--f-sport); letter-spacing: 0; white-space: nowrap; }
+.fnav i { font: 700 11px/1 var(--f-body); font-style: normal; } .fnav i:not(:empty) { margin-left: 5px; padding: 2px 5px; border-radius: 9px; color: #04330f; text-shadow: none; background: linear-gradient(180deg, #e4ffe9, #6be08a); }
+
+/* ---------- the court, its hanging board and the replay bar ---------- */
+.courtbox.big canvas { aspect-ratio: 1 / 0.735; }
+.aero { border-color: #04398a; background: linear-gradient(115deg, rgba(255, 255, 255, 0.62) 0 12%, rgba(255, 255, 255, 0.12) 12.4% 30%, rgba(255, 255, 255, 0.4) 30.4% 42%, rgba(255, 255, 255, 0.06) 42.4%), radial-gradient(90% 60% at 50% 104%, rgba(130, 235, 255, 0.95), transparent 70%), linear-gradient(180deg, #41a6f5, #0a58b6); }
+.aero .shine { background: linear-gradient(168deg, rgba(255, 255, 255, 0.12) 0, rgba(255, 255, 255, 0.03) 15%, transparent 15.4%); }
+.jumbo { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: min(76%, 430px); padding: 7px 12px 8px; text-align: center; border-radius: 0 0 15px 15px; border: 2px solid #b9d6f2; border-top: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 44%, transparent 45%), repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 3px), linear-gradient(180deg, #031634, #052a66); box-shadow: 0 0 0 1px #02102b, inset 0 0 14px rgba(0, 0, 0, 0.85), 0 9px 16px rgba(0, 0, 0, 0.6), 0 0 24px rgba(60, 170, 255, 0.35); pointer-events: none; }
+.jumbo::before, .jumbo::after { content: ""; position: absolute; top: 100%; width: 34%; height: 4px; margin-top: 2px; border-radius: 0 0 6px 6px; background: linear-gradient(180deg, #8fb6dc, #1b3e6c); left: 8%; } .jumbo::after { left: auto; right: 8%; }
+.jb-l { display: flex; align-items: center; justify-content: center; gap: 6px; font: 700 10.5px/1 var(--f-body); letter-spacing: 0.05em; white-space: nowrap; color: #cfe6ff; } .jb-l i { width: 9px; height: 9px; border-radius: 50%; --l: #59b8ff; background: radial-gradient(circle at 40% 30%, #fff, var(--l) 55%); box-shadow: 0 0 8px var(--l); } .jb-l.g i { --l: #36f07a; } .jb-l.y { color: #ffe08a; } .jb-l.y i { --l: #ffb521; animation: lamp 1.1s ease-in-out infinite; } @keyframes lamp { 50% { opacity: 0.35; } }
+.jb-t { display: block; margin: 4px 0 2px; font: 400 25px/1 var(--f-sport); letter-spacing: 0.02em; color: #ffd95c; text-shadow: 0 0 9px rgba(255, 190, 50, 0.85), 0 1px 0 #5a3300; white-space: nowrap; overflow: hidden; } .jb-t.s { font-size: 20px; } .jb-t.xs { font-size: 15.5px; padding: 2px 0; } .jb-t em { font-style: normal; color: #6dff9b; text-shadow: 0 0 9px rgba(60, 255, 130, 0.9); }
+.jb-s { display: block; font: 600 12.5px/1.2 var(--f-body); color: #eaf5ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptb { grid-template-columns: 34px 44px 34px minmax(0, 1fr) auto; gap: 6px; padding: 7px 4px 1px; } .lgd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; padding-left: 4px; font: 600 12px/1.15 var(--f-body); color: #fff; text-shadow: var(--sh); } .lgd span { display: inline-flex; align-items: center; gap: 4px; } .lgd small { flex: 1 0 100%; font: 500 11px/1.15 var(--f-body); color: #e2f3ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lgd i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff, #22e860 60%); box-shadow: 0 0 7px #22e860; } .lgd i.x { background: radial-gradient(circle at 40% 30%, #fff, #ff3324 60%); box-shadow: 0 0 7px #ff3324; }
+
+/* ---------- play by play: five rows on screen, the whole game behind them ---------- */
+.plg h3 { display: flex; align-items: center; gap: 7px; } .plg h3 .gel { margin-left: auto; } .plg h3 .gel.on { border-color: #a04600; background: radial-gradient(95% 85% at 50% 118%, #ffee82, transparent 72%), linear-gradient(180deg, #ffa53a, #e06000); }
+.plog { height: 366px; overflow-y: auto; -webkit-overflow-scrolling: touch; overflow-anchor: none; border-radius: 0 0 13px 13px; background: linear-gradient(180deg, rgba(0, 12, 40, 0.75), rgba(3, 34, 88, 0.6)); box-shadow: inset 0 6px 12px rgba(0, 8, 32, 0.8); }
+.plog .pl { display: grid; grid-template-columns: 41px 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: 58px; padding: 6px 8px 6px 7px; text-align: left; color: #fff; cursor: pointer; border: 0; border-left: 4px solid var(--c); border-bottom: 1px solid rgba(160, 215, 255, 0.2); border-radius: 0; background: none; box-shadow: none; }
+.plog .pl.hit { background: linear-gradient(90deg, rgba(60, 220, 120, 0.16), transparent 70%); } .plog .pl.on { background: linear-gradient(180deg, rgba(120, 205, 255, 0.4), rgba(30, 120, 220, 0.28)); } .plog .pl.new { animation: plin 0.5s cubic-bezier(0.2, 1.1, 0.4, 1); } @keyframes plin { from { transform: translateY(-10px); opacity: 0.4; } }
+.plog .pf { width: 32px; height: 32px; border-width: 1px; box-shadow: none; } .plog .pf i { font-size: 14px; } .plog .pf img.pfl { padding: 3px; } .plog .tg { font-size: 13px; padding: 4px 6px 2px; }
+.pl-w { display: grid; gap: 1px; text-align: center; } .pl-w b { font: 600 17px/1 var(--f-display); font-variant-numeric: tabular-nums; } .pl-w small { font-size: 11px; color: var(--ink-3); }
+.pl-m { display: grid; gap: 3px; min-width: 0; } .pl-m > span { font-size: 13.5px; line-height: 1.22; } .pl-m i { font-style: normal; color: #a9e6ff; } .pl-m > small { display: flex; flex-wrap: wrap; gap: 1px 10px; font-size: 12px; line-height: 1.25; color: #c3dcfa; } .pl-m small b { color: #fff; }
+.pl-r { display: grid; justify-items: end; gap: 3px; } .pl-r > b { font: 600 17px/1 var(--f-display); font-variant-numeric: tabular-nums; } .pl-r small { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.plog .per { display: block; min-height: 34px; padding: 9px; border-left: 0; background: linear-gradient(180deg, rgba(90, 185, 255, 0.4), rgba(20, 100, 200, 0.4)); } .pl-b { display: flex; justify-content: center; gap: 10px; font: 400 14px/1.1 var(--f-sport); }
+.pl-more { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 11px; color: #d3e7ff; } .pl-more small { font-size: 12.5px; }
+
+/* ---------- box score ---------- */
+.bxs { table-layout: fixed; } .bxs th:first-child { width: 29%; } .bxs th.fr { width: 12%; } .bxs thead th { white-space: nowrap; font-size: 10.5px; } .bxs thead th:last-child { width: 10%; } .bxs td { font-size: 17px; } .bxs td.fr { font-size: 16px; } .bxs .tt td.fr { font-size: 15px; } .bxs .lng { font-size: 12px; letter-spacing: -0.02em; } .bxs tbody th b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; font-size: 13.5px; } .bxs .jn { font: 600 14px/1 var(--f-display); font-style: normal; color: #ffc64d; letter-spacing: 0.01em; } .bxs td { letter-spacing: -0.01em; } .bxs td:last-child { padding-left: 4px; } .bxs th em { font-style: normal; color: #ffb26b; }
+
+/* ---------- filters in one row, numbers in one strip ---------- */
+.toolbar { flex-wrap: nowrap; gap: 6px; padding: 7px; border-radius: 999px; } .toolbar:has(.fmore[open]) { flex-wrap: wrap; border-radius: 20px; }
+.toolbar .seg { flex: 1 1 auto; flex-wrap: nowrap; gap: 4px; overflow-x: auto; border-radius: 999px; } .toolbar .seg .chip { flex: 1 0 auto; min-height: 31px; padding: 3px 9px; } .fmore { flex: none; } .fmore > summary { list-style: none; min-height: 31px; padding: 5px 11px; font-size: 12.5px; } .fmore > summary::-webkit-details-marker { display: none; }
+.fmore[open] { flex: 1 1 100%; } .fmore[open] > summary { width: max-content; } .fmore > div { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; padding: 10px 6px 5px; } .fmore .chk, .fmore .sel { font-size: 13px; }
+.probs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 8px; } .probs label { white-space: nowrap; }
+
+/* ---------- alert: slides in under the header and can be put away ---------- */
+.alert { top: calc(56px + env(safe-area-inset-top, 0px)); grid-template-columns: 34px minmax(0, 1fr) 30px; padding: 8px 9px 8px 11px; border-radius: 18px; } .alert i { width: 34px; height: 34px; display: grid; place-items: center; color: #fff; } .alert i svg { width: 19px; } #alert i.nmu { background: linear-gradient(180deg, #45d079, #0b7a34); } .alert b { font: 400 17px/1.15 var(--f-sport); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .alert > span { min-width: 0; } .alert small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } body.finder-open .alert { top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); } body.finder-open .alert.in { animation-name: alup; } @keyframes alup { from { transform: translate(-50%, 140%); } } .alx { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 13px; color: #4a2500; background: rgba(255, 255, 255, 0.5); }
+
+/* ---------- one line where one line is enough ---------- */
+.leg-m > small, .vhead p { text-wrap: pretty; } .bempty { margin: 6px 4px; } .bold { margin-top: 12px; }
+@media (max-width: 380px) { .fnav button { padding: 0 8px; font-size: 13px; } .jumbo { width: 82%; } }
+@media (prefers-reduced-motion: reduce) { .jb-l.y i, .plog .pl.new { animation: none; } }
+
+.datebar .chip, .toolbar .chip, .lchip { flex: none; } .toolbar .seg .chip { flex: 1 0 auto; }
+.ph-top { position: relative; isolation: isolate; background: var(--rise), linear-gradient(180deg, #2f9df5, #1272d8 46%, #0555b4 52%, #1b86e6); }
+.tkt-n span { box-shadow: inset 0 2px 7px rgba(0, 8, 30, 0.85), 0 1px 0 rgba(255, 255, 255, 0.3); } .tkt-n span, .leg-m small b { color: #fff; }
+@media (max-width: 440px) { .brand { font-size: 20px; } .taskbar { gap: 7px; } .led { padding: 4px; font-size: 9.5px; } }
+@media (max-width: 400px) { .brand { font-size: 18.5px; letter-spacing: 0; } }
+.pkr { border-radius: 999px; border-color: #04398a; background: radial-gradient(95% 80% at 50% 118%, rgba(120, 232, 255, 0.9), transparent 72%), linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 46%, transparent 47%), linear-gradient(180deg, #3aa0f2, #0a58b6); } .pkr select { text-shadow: var(--sh); padding-left: 15px; }
+.pane h3 { white-space: nowrap; } .rec { white-space: nowrap; }
+@media (max-width: 380px) { .lgd > span:nth-child(n) { gap: 3px; } .lgd { gap: 2px 6px; font-size: 11px; padding-left: 0; } .ptb { gap: 4px; } .porb { width: 40px; height: 40px; } .pbk { width: 30px; } .plv { padding: 0 9px; font-size: 13px; } #fPbpN { display: none; } .lcd.big .sc { font-size: 38px; } .lcd.big .clk { min-width: 56px; } .lcd.big .clk b { font-size: 15px; letter-spacing: 0; } .lcd.big .tm { gap: 5px; } .lcd.big .lg, .lcd.big .sw { width: 20px; height: 20px; } }
+
 </style>
 </head>
 <body>
@@ -1040,9 +1159,9 @@ body[data-tab="buddy"] .page { padding-bottom: 0; } body[data-tab="buddy"] .page
   <nav class="datebar" id="dates" aria-label="Choose a date"></nav>
   <div id="gamesWrap" class="gwrap">
   <section class="window best" id="radarBox" hidden aria-label="Radar"><div class="titlebar"><span class="tb-t"><span class="ico i-intel"></span>Radar<small id="radN"></small></span></div><div class="radlist" id="radarList"></div></section>
+  <section class="window best" id="bestBox" aria-label="Best edges today"><div class="titlebar"><span class="tb-t"><span class="ico i-buy"></span>Best Edges<small id="bestN"></small></span><button class="gel xs" id="bestAll" hidden></button></div><div class="bestlist" id="best"></div></section>
   <section class="games" id="games"></section>
-  <section class="window best" id="bestBox" aria-label="Best edges today"><div class="titlebar"><span class="tb-t"><span class="ico i-buy"></span>Best Edges<small id="bestN"></small></span></div><div class="bestlist" id="best"></div></section>
-  <p class="muted small">Scores: ESPN + NBA official live feed (fastest source wins). Prices: Kalshi public market data. Fair values are model estimates, not guarantees. Tap any court to open its Pick Finder.</p>
+  <p class="muted small">Scores come from ESPN and the NBA. Fair values are model estimates, not guarantees. Tap a court to open its game.</p>
   </div>
   <section id="visionView" class="vw" hidden aria-label="Visionary"></section>
   <section id="favsView" class="vw" hidden aria-label="Favorites"></section>
@@ -1152,6 +1271,8 @@ const U = (() => {
   }
   const ymd = ({ y, m, d }) => `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
   function etDateKey(d = new Date()) { return ymd(etParts(d)); }
+  /** the basketball day: games still running after midnight belong to the night they started */
+  function dayKey(now = Date.now()) { return etDateKey(new Date(now - 4 * 3600e3)); }
   function addDaysKey(key, n) {
     const y = +key.slice(0, 4), m = +key.slice(4, 6), d = +key.slice(6, 8);
     const dt = new Date(Date.UTC(y, m - 1, d + n, 12));
@@ -1290,7 +1411,7 @@ const U = (() => {
   return {
     erf, normCdf, normInv, normAtLeast, countAtLeast, clamp, lerp, sum, mean, wmean, wvar,
     amToProb, fee, breakEven, setGold, cents, pct, signed,
-    etParts, etDateKey, addDaysKey, kalshiDateCode, seasonFor, dayLabel, ago, countdown, localTime, isoDur, clockStr, fmtClock,
+    etParts, etDateKey, dayKey, addDaysKey, kalshiDateCode, seasonFor, dayLabel, ago, countdown, localTime, isoDur, clockStr, fmtClock,
     periodName, periodShort, minutesRemaining, minutesElapsed,
     normName, nameScore, esc, num, hexToRgb, rgba, shade, lum, onDark, pairColors, cdist, rng, hash, store,
   };
@@ -3128,6 +3249,8 @@ const INTEL = (() => {
     return bs >= 0.8 ? best : null;
   }
 
+  /** how often the injury report is read again: every minute in the last 90 minutes before tip-off */
+  const ttl = (g) => { const h = (g.date - Date.now()) / 3600e3; return h < 1.5 ? 60e3 : h < 4 ? 120e3 : 240e3; };
   /**
    * Ensure deep data for a game. opts.props: load player logs. Returns the record.
    */
@@ -3135,7 +3258,7 @@ const INTEL = (() => {
     let rec = C.get(g.id);
     if (!rec) { rec = { id: g.id, summary: null, sumAt: 0, rosters: { home: [], away: [] }, players: new Map(), projAt: 0, loading: false, err: '' }; C.set(g.id, rec); }
     const live = g.state === 'in';
-    const sumTTL = live ? (opts.focus ? (opts.fast ? 4500 : 12000) : 45000) : 180000;
+    const sumTTL = live ? (opts.focus ? (opts.fast ? 4500 : 12000) : 45000) : Math.min(180e3, ttl(g) - 5e3);
     const tasks = [];
     if (Date.now() - rec.sumAt > sumTTL) {
       rec.sumAt = Date.now();
@@ -3429,7 +3552,7 @@ const INTEL = (() => {
     };
   }
 
-  return { playerLogs, leagueDrift, selfCal, calP, calMaps: () => calC.maps, calInfo: () => ({ ...calC }), newsFlags, ensure, get, project, injuriesFor, statusFor, reportSummary, reportLoaded, fatigue, possModel, teamMetrics, PLAY_P, matchPlayer, teamAvgPts, posGroup };
+  return { ttl, playerLogs, leagueDrift, selfCal, calP, calMaps: () => calC.maps, calInfo: () => ({ ...calC }), newsFlags, ensure, get, project, injuriesFor, statusFor, reportSummary, reportLoaded, fatigue, possModel, teamMetrics, PLAY_P, matchPlayer, teamAvgPts, posGroup };
 })();
 
 /* ---- scout.js ---- */
@@ -3919,11 +4042,12 @@ const PICKS = (() => {
   // in-game props: on 40,030 real live prices our model added almost nothing to Kalshi's own number (fitted weight 0.06 in the
   // first half of the season, 0.00 in the second), so the price is the chance and no live prop is sold as an edge
   const LIVE_W = 0.04;
-  // NEXT MAN UP. On 63,000 settled props, one group was priced too low: points and assists when 25+ regular minutes are newly
+  // NEXT MAN UP. On 63,000 settled props, one group was priced too low: points and assists when 32+ regular minutes are newly
   // missing on the player's own team. The market's middle price sat 0.14 (±0.04) log-odds under the results, 0.18 in the first half
   // of the season and 0.10 in the second; rebounds and threes showed nothing, and neither did smaller absences. Slightly shrunk here.
   // rec = this exact rule, bought the first time it showed 1¢+ after Robinhood's fees, any hour before tip.
-  const NMU = { min: 25, proj: 24, base: 0.12, w: 0.2, rec: { n: 961, hit: 55, ask: 47, profit: 5.3, lo: 2.2, hi: 8.3, halves: [5.1, 5.3] } };
+  // (25–32 missing minutes broke even, +0.5¢ over 421 buys. A cutoff chosen on either half of the season is 33, and it earned 8.8¢ and 12.4¢ on the other half.)
+  const NMU = { min: 32, proj: 24, base: 0.12, w: 0.2, rec: { n: 540, hit: 58, ask: 47, profit: 9, lo: 4.9, hi: 13.1, halves: [10.8, 8.2] } };
   const nextUp = (pl, stat) => (COACH.on('nmu') && pl?.proj?.usage?.fresh?.min >= NMU.min && pl.proj.minProj >= NMU.proj && (stat === 'pts' || stat === 'ast') ? pl.proj.usage.fresh : null);
   // steals sat 0.12 log-odds under their price in both halves of the season (blocks a little), whatever our model said
   const LEAK = { stl: -0.12, blk: -0.05 }, adj = (pl, stat) => (LEAK[stat] ? { leak: LEAK[stat] } : nextUp(pl, stat));
@@ -5623,7 +5747,7 @@ const RADAR = (() => {
     for (const g of STATE.list) {
       if (g.state !== 'pre' || !(g.date > now)) continue; const B = (g.eval?.survivors || []).filter((p) => p.kind === 'prop' && p.playable && PICKS.nextUp(p.data?.player, p.stat)); if (!B.length) continue;
       const men = [...new Set(B.flatMap((p) => PICKS.nextUp(p.data.player, p.stat).men.map((m) => VISION.last(m.name))))].sort(), id = 'nmu' + g.id + men.join(); if (told.L.includes(id)) continue; told.L.push(id); U.store.set('fastTold', told);
-      const b = B.sort((x, y) => y.ev - x.ev)[0]; fire(g, { k: 'nmu', t: `Next man up: ${VISION.last(b.data.player.name)} ${b.m.th.k}+ ${MODEL.LABEL[b.stat]} at ${Math.round(b.price * 100)}¢`, d: `${men.slice(0, 3).join(', ')} out. Buy at ${Math.round(b.buyMax * 100)}¢ or less.${B.length > 1 ? ` ${B.length - 1} more in this game.` : ''}` });
+      const b = B.sort((x, y) => y.ev - x.ev)[0], more = new Set(B.map((p) => PICKS.ladderKey(p.m))).size - 1; fire(g, { k: 'nmu', t: `${VISION.last(b.data.player.name)} ${b.m.th.k}+ ${MODEL.LABEL[b.stat]} at ${Math.round(b.price * 100)}¢`, d: `${men.slice(0, 3).join(', ')} out tonight. Pay ${Math.round(b.buyMax * 100)}¢ or less.${more > 0 ? ` ${more} more in this game.` : ''}` });
     }
     for (const l of VISION.fast()) {
       if (told.L.includes(l.p.id)) continue; told.L.push(l.p.id); U.store.set('fastTold', told); const c = (x) => Math.round(x * 100) + '¢';
@@ -5982,7 +6106,7 @@ const LIVE = (() => {
     let s = String(txt).replace(/^\d+-foot\s*/, '').replace(/jumpshot/g, 'jump shot').replace(/three point(er)? ?/g, (m, e) => (e ? 'three' : '')).replace(/\bjumper\b/, 'jump shot').trim();
     if (!s || /^(two point shot|shot|pullup shot)$/.test(s)) s = String(type).replace(/ Shot$/, '').replace(/^Layup Driving Reverse$/, 'driving reverse layup').replace(/^Layup Running Reverse$/, 'running reverse layup').replace(/^Hook Driving Bank$/, 'driving bank hook').replace(/^Hook Turnaround Bank$/, 'turnaround bank hook').replace(/^Jump( Shot)?$/, 'jump shot').replace(/ Jump$/, ' jump shot').toLowerCase();
     if (/no shot|default/.test(s)) s = 'shot'; if (s === 'shot') s = three ? 'three' : 'two-point shot'; if (three && !/three|heave/.test(s)) s = /^jump shot$/.test(s) ? 'three' : s.replace(/ ?jump shot$/, '') + ' three';
-    return cap(s.replace(/\bpullup\b/, 'pull-up').replace(/\bfade away\b/, 'fadeaway').trim());
+    return cap(s.replace(/\bpullup\b/, 'pull-up').replace(/\bfade away\b/, 'fadeaway').replace(/\blayup shot putback\b/, 'putback layup').replace(/^tip$/, 'tip-in').trim());
   }
   /** one play in our words. k: make miss ft ftm block reb to foul sub time review period jump other */
   function read(g, r) {
@@ -5992,15 +6116,18 @@ const LIVE = (() => {
       o.a = W(m[1]); const ok = m[2] === 'makes';
       if (m[5] == null) { o.k = ok ? 'ft' : 'ftm'; o.pts = ok ? 1 : 0; o.h = ok ? 'Free throw' : 'Missed free throw'; o.d = m[3] ? 'Technical' : cap((m[4] || '').replace(/^(flagrant|clear path) /, (x) => x)); return o; }
       o.three = r.att === 3 || /three/.test(m[5]) || r.pts === 3; const D = m[5].match(/^(\d+)-foot/); o.ft = D ? +D[1] : r.c ? Math.round(Math.hypot(r.c.x - 25, r.c.y)) : null;
-      o.k = ok ? 'make' : 'miss'; o.pts = ok ? (o.three ? 3 : 2) : 0; o.c = r.c; o.h = (ok ? '' : 'Missed ') + (ok ? shotName(m[5], r.type, o.three) : shotName(m[5], r.type, o.three).toLowerCase()); o.b = m[6] ? W(m[6]) : null; o.d = [o.ft >= 3 ? `${o.ft} ft` : '', o.b ? `assist ${o.b.name}` : ''].filter(Boolean).join(' · '); return o;
+      o.k = ok ? 'make' : 'miss'; o.pts = ok ? (o.three ? 3 : 2) : 0; o.c = r.c; o.h = (ok ? '' : 'Missed ') + (ok ? shotName(m[5], r.type, o.three) : shotName(m[5], r.type, o.three).toLowerCase()); o.b = m[6] ? W(m[6]) : null; o.sn = shotName(m[5], r.type, o.three).toLowerCase(); o.d = [o.ft >= 3 ? `${o.ft} ft` : '', o.b ? `assist ${o.b.name}` : ''].filter(Boolean).join(' · '); return o;
     }
-    if ((m = t.match(/^(.+?) blocks (.+?) ?'s (.+)$/))) { o.k = 'block'; o.b = W(m[1]); o.a = W(m[2]); o.three = /three/.test(m[3]) || r.att === 3; o.c = r.c; o.h = 'Blocked'; const D = m[3].match(/^(\d+)-foot/); o.ft = D ? +D[1] : null; { const z = shotName(m[3], r.type, o.three).toLowerCase(); o.d = `by ${o.b?.name || 'the defense'}${/^(two-point shot|three)$/.test(z) ? '' : ' · ' + z}`; } o.side = o.a?.side || (r.side === 'home' ? 'away' : 'home'); return o; }
+    if ((m = t.match(/^(.+?) blocks (.+?) ?'s (.+)$/))) { o.k = 'block'; o.b = W(m[1]); o.a = W(m[2]); o.three = /three/.test(m[3]) || r.att === 3; o.c = r.c; o.h = 'Blocked'; const D = m[3].match(/^(\d+)-foot/); o.ft = D ? +D[1] : null; { const z = shotName(m[3], r.type, o.three).toLowerCase(); o.sn = z; o.d = `by ${o.b?.name || 'the defense'}${/^(two-point shot|three)$/.test(z) ? '' : ' · ' + z}`; } o.side = o.a?.side || (r.side === 'home' ? 'away' : 'home'); return o; }
     if ((m = t.match(/^(.+?) (offensive|defensive) (?:team )?rebound$/i))) { o.k = 'reb'; o.off = /off/i.test(m[2]); o.a = W(m[1]); o.c = r.c; o.h = `${cap(m[2].toLowerCase())} rebound`; return o; }
     if ((m = t.match(/^(.*?) ?((?:out of bounds )?(?:bad pass|lost ball)|steps out of bounds|traveling|double dribble|palming|back court|offensive foul|offensive goaltending|(?:5|8|3) second|shot clock)?(?: violation)? ?(turnover|violation)(?: \((.+?) steals\))?$/i)) && !/kicked|lane|delay|defensive goal/i.test(t)) {
       o.k = 'to'; o.a = m[1] ? W(m[1]) : null; o.b = m[4] ? W(m[4]) : null; o.c = r.c; const w = (m[2] || '').toLowerCase().replace(/^out of bounds /, ''); o.h = o.b ? 'Steal' : 'Turnover'; o.d = o.b ? `${o.b.name} strips it · ${w || 'turnover'}` : cap(w); if (o.b) o.d = `${w ? cap(w) : 'Turnover'} by ${o.a?.name || 'the offense'}`; return o;
     }
-    if ((m = t.match(/^(.+?) (bad pass|lost ball|[a-z ]+?) \((.+?) steals\)$/i))) { o.k = 'to'; o.a = W(m[1]); o.b = W(m[3]); o.c = r.c; o.h = 'Steal'; o.d = `${cap(m[2].toLowerCase())} by ${o.a?.name || 'the offense'}`; return o; }
-    if (/foul|ejected|techfoul/i.test(t) && (m = t.match(/^(.+?) ((?:shooting|personal take|personal|loose ball|offensive|technical|flagrant|clear path|away from play|transition take)\b.*|ejected)$/i))) { o.k = 'foul'; o.a = W(m[1]); o.off = /^offensive/i.test(m[2]); o.c = r.c; o.h = cap(m[2].replace(/ type (\d)/, ' $1')); return o; }
+    if ((m = t.match(/^(.+?) (bad pass|lost ball|[a-z ]+?) \((.+?) steals\)$/))) { o.k = 'to'; o.a = W(m[1]); o.b = W(m[3]); o.c = r.c; o.h = 'Steal'; o.d = `${cap(m[2].toLowerCase())} by ${o.a?.name || 'the offense'}`; return o; }
+    if ((m = t.match(/^(.+?) (?:(bad pass|lost ball) )?turnover[ ,(]+(.+?) steals?\)?$/i))) { o.k = 'to'; o.a = W(m[1]); o.b = W(m[3]); o.c = r.c; o.h = 'Steal'; o.d = `${cap((m[2] || 'turnover').toLowerCase())} by ${o.a?.name || 'the offense'}`; return o; } // the live feed's first wording
+    if ((m = t.match(/^double technical foul: (.+?) and (.+)$/i))) { o.k = 'foul'; o.a = W(m[1]); o.b = W(m[2]); o.h = 'Double technical foul'; return o; }
+    if ((m = t.match(/^(.+?) defensive 3-seconds/i))) { o.k = 'foul'; o.a = W(m[1]); o.h = 'Defensive three seconds technical'; return o; }
+    if (/foul|ejected|techfoul/i.test(t) && (m = t.match(/^(.+?) ((?:reach(?:ing)?[- ]in|blocking|shooting|personal take|personal|loose ball|offensive|technical|flagrant|clear path|away from play|transition take)\b.*|ejected)$/i))) { o.k = 'foul'; o.a = W(m[1]); o.off = /^offensive/i.test(m[2]); o.c = r.c; o.h = cap(m[2].replace(/ type (\d)/, ' $1')); return o; }
     if ((m = t.match(/^(.+?) offensive charge$/i))) { o.k = 'foul'; o.off = true; o.a = W(m[1]); o.c = r.c; o.h = 'Offensive charge'; return o; }
     if ((m = t.match(/^(.+?) enters the game for (.+)$/))) { o.k = 'sub'; o.a = W(m[1]); o.b = W(m[2]); o.h = 'Checks in'; o.d = `for ${o.b?.name || 'a teammate'}`; return o; }
     if ((m = t.match(/^(?:\([\d:.]+\) )?\[?(.*?)\]? ?(COACH'S CHALLENGE|REF-INITIATED REVIEW)(?: \((.+?)\))?/i))) { o.k = 'review'; o.h = /coach/i.test(m[2]) ? "Coach's challenge" : 'Referee review'; o.d = [m[1], m[3] ? cap(m[3].toLowerCase().replace(/^replay /, '').replace('call replaycenter', 'at the replay center')) : ''].filter(Boolean).join(' · '); return o; }
@@ -6018,9 +6145,20 @@ const LIVE = (() => {
     const dep = U.clamp(o.c.y + EDGE, 1.2, 92.5); return s === 'away' ? { x: dep, y: 50 - o.c.x, end: s } : { x: 94 - dep, y: o.c.x, end: s };
   }
   function fin(g, o) { if (o.a?.side) o.side = o.a.side; o.p = o.xy || spot(o); return o; }
-  function store(g, L) { // running points for the scorer, then shots, momentum and the odds history all read the same list
-    const T = new Map(); for (const o of L) if (o.pts && o.a) { const k = o.a.id || o.a.name; T.set(k, (T.get(k) || 0) + o.pts); o.tot = T.get(k); }
-    g.plays = L; g.shots = L.filter((o) => o.p && /^(make|miss|block)$/.test(o.k)).map((o) => ({ x: o.p.x, y: o.p.y, side: o.side, made: o.k === 'make', three: o.three, t: o.at || 0 })); feed(g);
+  const TECH = /technical|delay|goaltend|kicked|lane|eject/i;
+  /** walk the whole game once: after every play, what the men in it have now, and the fouls their team has in the quarter */
+  function store(g, L) { // shots, momentum and the odds history all read the same list
+    const T = new Map(), F = {}, at = (x) => { if (!x) return null; const k = x.id || x.name; return T.get(k) || T.set(k, { pts: 0, fgm: 0, fga: 0, fg3m: 0, fg3a: 0, ftm: 0, fta: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0, pf: 0 }).get(k); };
+    for (const o of L) {
+      const a = at(o.a), b = at(o.b); o.tot = o.tf = undefined;
+      if (a) {
+        a.pts += o.pts; if (/^(make|miss|block)$/.test(o.k)) { a.fga++; if (o.three) a.fg3a++; if (o.k === 'make') { a.fgm++; if (o.three) a.fg3m++; if (b) b.ast++; } else if (o.k === 'block' && b) b.blk++; }
+        else if (o.k === 'ft' || o.k === 'ftm') { a.fta++; if (o.k === 'ft') a.ftm++; } else if (o.k === 'reb') a.reb++; else if (o.k === 'to') { a.to++; if (b) b.stl++; } else if (o.k === 'foul' && !TECH.test(o.h)) { a.pf++; if (!o.off && o.side) { const k = o.per + o.side; o.tf = F[k] = (F[k] || 0) + 1; } }
+        if (o.pts) o.tot = a.pts;
+      }
+      o.la = a && { ...a }; o.lb = b && { ...b };
+    }
+    g.plays = L; g.shots = L.map((o, i) => ({ o, i })).filter(({ o }) => o.p && /^(make|miss|block)$/.test(o.k)).map(({ o, i }) => ({ id: o.id, i, x: o.p.x, y: o.p.y, side: o.side, made: o.k === 'make', three: o.three, t: o.at || 0 })); feed(g);
   }
   function fromEspn(g, plays) {
     const sig = plays.length + '|' + plays[plays.length - 1]?.id + '|' + (people(g).sig); if (g._plSig === sig || !plays.length) return; g._plSig = sig;
@@ -6036,7 +6174,7 @@ const LIVE = (() => {
 
   // ---------- one play at a time on the court ----------
   const Q = { g: null, L: [], seen: new Set(), cur: null, busy: 0, live: true, timer: 0, fresh: 0 }, DUR = { make: 2500, miss: 1900, block: 2100, ft: 1700, ftm: 1500, reb: 1300, to: 1900, foul: 1700, sub: 1100, time: 1800, review: 2000, period: 2200, jump: 1700, other: 1200 };
-  function open(g) { clearTimeout(Q.timer); Object.assign(Q, { g: g.id, L: [], seen: new Set(), cur: null, busy: 0, live: true, fresh: 0, per: null, score: false }); if (g.plays?.length) feed(g); }
+  function open(g) { clearTimeout(Q.timer); Object.assign(Q, { g: g.id, L: [], seen: new Set(), cur: null, busy: 0, live: true, fresh: 0, first: null, more: false, score: false }); if (g.plays?.length) feed(g); }
   function feed(g) {
     if (Q.g !== g.id) return; const L = g.plays || []; if (!L.length) return;
     if (!Q.seen.size) { for (const p of L) Q.seen.add(p.id); Q.cur = L[L.length - 1].id; show(g, L[L.length - 1], false); return; }
@@ -6051,37 +6189,119 @@ const LIVE = (() => {
     const p = g.plays.find((x) => x.id === Q.L[0]); Q.L.shift(); if (!p) return pump(g);
     const rate = Q.L.length > 4 ? 0.5 : Q.L.length > 2 ? 0.7 : 1, ms = DUR[p.k] * rate; Q.busy = 1; show(g, p, true, ms); Q.timer = setTimeout(() => { Q.busy = 0; const n = STATE.games.get(Q.g); if (n) pump(n); }, ms);
   }
+  /** the shots up to the play on screen: the court lights the last five of them */
+  function lastShots(g, n = 5) { const S = g.shots || []; if (Q.g !== g.id || !g.plays) return S.slice(-n); if (Q._ls?.S !== S || Q._ls.cur !== Q.cur) { const i = g.plays.findIndex((p) => p.id === Q.cur); Q._ls = { S, cur: Q.cur, L: (i < 0 ? S : S.filter((s) => s.i <= i)).slice(-n) }; } return Q._ls.L; }
+  const byId = (g, id) => (g.plays || []).find((p) => p.id === id);
   function show(g, p, anim, ms) { Q.cur = p.id; if (anim) UI.courtPlay(g, p, ms || DUR[p.k]); paint(g); }
   function step(g, d) { const L = g.plays || []; if (!L.length) return; let i = L.findIndex((p) => p.id === Q.cur); if (i < 0) i = L.length - 1; clearTimeout(Q.timer); Q.busy = 0; i = U.clamp(i + d, 0, L.length - 1); Q.live = false; show(g, L[i], true); }
   function jump(g, id) { const p = (g.plays || []).find((x) => x.id === id); if (!p) return; clearTimeout(Q.timer); Q.busy = 0; Q.live = false; show(g, p, true); }
   function live(g) { clearTimeout(Q.timer); Q.live = true; Q.busy = 0; const L = g.plays || []; Q.L = []; if (L.length) show(g, L[L.length - 1], true); }
 
-  // ---------- the player under the court, and the history ----------
-  const TAG = { make: (p) => ['+' + p.pts, 'g'], ft: () => ['+1', 'g'], miss: () => ['MISS', 'r'], ftm: () => ['MISS', 'r'], block: () => ['BLOCK', 'v'], reb: () => ['REB', 'b'], to: (p) => (p.b ? ['STEAL', 'v'] : ['TO', 'r']), foul: () => ['FOUL', 'y'], sub: () => ['SUB', 'b'], time: () => ['TIME', 'b'], review: () => ['REVIEW', 'y'], period: () => ['', ''], jump: () => ['JUMP', 'b'], other: () => ['', ''] };
+  // ---------- the board over the court, and the play-by-play ----------
+  const TAG = { ft: () => ['+1', 'g'], miss: () => ['MISS', 'r'], ftm: () => ['MISS', 'r'], block: () => ['BLOCK', 'v'], reb: () => ['REB', 'b'], to: (p) => (p.b ? ['STEAL', 'v'] : ['TO', 'r']), foul: () => ['FOUL', 'y'], sub: () => ['SUB', 'b'], time: () => ['TIME', 'b'], review: () => ['REVIEW', 'y'], jump: () => ['JUMP', 'b'] };
   const face = (g, x, side) => { const c = side ? U.pairColors(g.away, g.home)[side === 'away' ? 0 : 1] || '456' : '2c5fa8', ini = (x?.name || '').split(' ').map((w) => w[0]).slice(0, 2).join(''); return `<span class="pf" style="--c:#${c}">${x?.id && !NET.isDemo() ? `<img src="https://a.espncdn.com/i/headshots/nba/players/full/${E(x.id)}.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{textContent:'${E(ini)}'}))">` : side && !x ? UI.logoImg(g[side], 'pfl') : `<i>${E(ini || '•')}</i>`}</span>`; };
   const lead = (p) => (p.k === 'to' && p.b ? p.b : p.k === 'block' ? p.b : p.a), leadSide = (p) => ((p.k === 'to' && p.b) || p.k === 'block' ? (p.b?.side || (p.side === 'home' ? 'away' : 'home')) : p.side);
-  const when = (p) => `${U.periodShort(p.per)} ${U.fmtClock(p.clk)}`;
-  const line2 = (p) => (p.k === 'time' ? p.h : p.k === 'block' ? `Blocks ${p.a ? LASTN(p.a.name) : 'the shot'}${p.d.includes('·') ? ' · ' + p.d.split('· ')[1] : ''}` : [p.h, p.d].filter(Boolean).join(' · ')) + (p.tot && p.pts ? ` · ${p.tot} pts` : '');
+  const when = (p) => `${U.periodShort(p.per)} ${U.fmtClock(p.clk)}`, nth = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+  /** “3pt step back shot from 26 ft”: points, the kind of shot when the feed names one, and the distance */
+  function shotTxt(p) { const s = (p.sn || '').replace(/ ?three$/, '').replace(/ ?(jump shot|two-point shot|shot)$/, '').trim(), pt = p.three ? '3pt' : '2pt'; return `${pt} ${!s ? 'shot' : /(layup|dunk|hook|heave|roll|tip|tip-in)$/.test(s) ? s : s + ' shot'}${p.ft >= 1 ? ` from ${p.ft} ft` : ''}`; }
+  /** the call exactly as the league's feed names it */
+  function foulTxt(p) { const h = p.h.toLowerCase(); return /reach/.test(h) ? 'Reach-in foul' : /block/.test(h) ? 'Blocking foul' : /charge/.test(h) ? 'Charge' : /take/.test(h) ? 'Take foul' : /three seconds/.test(h) ? 'Defensive 3 seconds' : /flagrant/.test(h) ? cap(h).replace(/ foul/, ' foul') : p.h; }
+  /** the sentence for the log */
+  function say(g, p) {
+    const n = (x) => `<b>${E(x.name)}</b>`, A = p.a ? n(p.a) : p.side ? `<b>${E(g[p.side].name)}</b>` : '', B = p.b && n(p.b), bare = (s) => E(s.toLowerCase());
+    switch (p.k) {
+      case 'make': return `${A} made ${E(shotTxt(p))}${B ? ` <i>(Assisted by ${E(p.b.name)})</i>` : ''}`;
+      case 'miss': return `${A} missed ${E(shotTxt(p))}`;
+      case 'block': return `${A} missed ${E(shotTxt(p))} <i>(Blocked by ${E(p.b?.name || 'the defense')})</i>`;
+      case 'ft': case 'ftm': return `${A} ${p.k === 'ft' ? 'made' : 'missed'} ${/technical/i.test(p.d) ? 'technical free throw' : `free throw${/\d of \d/.test(p.d) ? ' ' + p.d.match(/\d of \d/)[0] : ''}`}`;
+      case 'reb': return `${A} ${p.a ? 'grabbed' : 'get'} ${p.off ? 'an offensive' : 'a defensive'} rebound`;
+      case 'to': { const w = (p.raw.match(/bad pass|lost ball|travel|double dribble|out of bounds|shot clock|offensive foul|back ?court|palming|\d second|goaltend/i) || [''])[0].toLowerCase(), t = { 'bad pass': 'threw a bad pass', 'lost ball': 'lost the ball', travel: 'traveled', 'double dribble': 'double dribbled', 'out of bounds': 'stepped out of bounds', 'shot clock': 'ran out the shot clock', 'offensive foul': 'turned it over on an offensive foul', backcourt: 'committed a backcourt violation', 'back court': 'committed a backcourt violation', palming: 'was called for palming', goaltend: 'was called for offensive goaltending' }[w]; return `${A || 'The offense'} ${t || (/second/.test(w) ? `was called for ${w}s` : 'turned it over')}${B ? ` <i>(Stolen by ${E(p.b.name)})</i>` : ''}`; }
+      case 'foul': return /eject/i.test(p.h) ? `${A} was ejected` : /double technical/i.test(p.h) ? `Double technical on ${A} and ${B}` : `${E(foulTxt(p))}${A ? ` on ${A}` : ''}`;
+      case 'sub': return `${A} checked in for ${B || 'a teammate'}`;
+      case 'time': return `Timeout${p.d ? ` by <b>${E(p.d)}</b>` : ''}`;
+      case 'review': return `${E(p.h)}${p.d ? `: <b>${E(p.d.replace(' · ', ', '))}</b>` : ''}`;
+      case 'jump': return `${A} won the jump ball`;
+      case 'period': return `<b>${E(p.h)}</b>`;
+      default: return E(p.h);
+    }
+  }
+  // five team fouls in a quarter (four in overtime) send the other team to the line
+  const bon = (p) => (p.per > 4 ? 4 : 5), opp = (g, p) => g[p.side === 'home' ? 'away' : 'home'];
+  /** what the play did to each man's line */
+  function effect(g, p) {
+    const l = p.la, m = p.lb, o = [], a = p.a && LASTN(p.a.name), b = p.b && LASTN(p.b.name), fg = (x) => `${x.fgm}/${x.fga} FG`, t3 = (x) => (p.three ? `, ${x.fg3m}/${x.fg3a} 3PT` : '');
+    if (l) {
+      if (p.k === 'make') o.push(['', `${l.pts} PTS`, `${fg(l)}${t3(l)}`]); else if (p.k === 'miss' || p.k === 'block') o.push(['', '', `${fg(l)}${t3(l)}`]); else if (p.k === 'ft' || p.k === 'ftm') o.push(['', `${l.pts} PTS`, `${l.ftm}/${l.fta} FT`]);
+      else if (p.k === 'reb') o.push(['', `${l.reb} REB`, '']); else if (p.k === 'to') o.push(['', `${l.to} TO`, '']); else if (p.k === 'foul' && !TECH.test(p.h)) o.push(['', `${nth(l.pf)} foul`, l.pf >= 6 ? 'fouled out' : '']); else if (p.k === 'sub') o.push(['', `${l.pts} PTS`, `${l.reb} REB, ${l.ast} AST${l.pf > 2 ? `, ${l.pf} PF` : ''}`]);
+    }
+    if (m) { if (p.k === 'make') o.push([b, `${m.ast} AST`, '']); else if (p.k === 'block') o.push([b, `${m.blk} BLK`, '']); else if (p.k === 'to') o.push([b, `${m.stl} STL`, '']); else if (p.k === 'sub') o.push([`${b} out`, `${m.pts} PTS`, `${m.reb} REB, ${m.ast} AST${m.pf > 2 ? `, ${m.pf} PF` : ''}`]); }
+    if (p.tf) o.push([g[p.side].abbr, `${p.tf} team foul${p.tf > 1 ? 's' : ''}`, p.tf >= bon(p) ? `${opp(g, p).abbr} in the bonus` : '']);
+    return o;
+  }
+  const effHTML = (g, p) => effect(g, p).map(([n, v, d]) => `<span>${[E(n), v && `<b>${E(v)}</b>`, E(d)].filter(Boolean).join(' ')}</span>`).join('');
+
+  /** the board: what just happened, or why play is stopped. Substitutions never hide the reason for a stoppage. */
+  function board(g) {
+    const L = g.plays || [], live = g.state === 'in', T = (lamp, c, t, s = '', pt = '') => ({ lamp, c, t, s, pt });
+    if (g.state === 'pre') { const ms = g.date - Date.now(); return T('PREGAME', 'b', ms > 0 ? `TIP-OFF ${ms < 60 * 60e3 ? 'IN ' + U.countdown(ms) : U.localTime(g.date)}` : 'WAITING FOR TIP-OFF', g.venue?.name || ''); }
+    let i = L.findIndex((p) => p.id === Q.cur); if (i < 0) i = L.length - 1; const back = !Q.live || !live;
+    if (g.state === 'post' && (Q.live || i === L.length - 1)) { const w = g.home.score > g.away.score ? 'home' : 'away'; return T('FINAL', 'b', `${g[w].name.toUpperCase()} WIN`, `${g.away.abbr} ${g.away.score}, ${g.home.abbr} ${g.home.score}`); }
+    if (i < 0) return T('LIVE', 'g', 'WAITING FOR THE FIRST PLAY');
+    let subs = 0; const echo = (x) => x.k === 'to' && /offensive foul/i.test(x.raw || '') && !x.b; while (!back && i > 0 && (L[i].k === 'sub' || echo(L[i]))) { if (L[i].k === 'sub') subs++; i--; } const p = L[i];
+    if (!back && /HALFTIME/.test(g.statusName)) return T('STOPPED', 'y', 'HALFTIME', `${g.away.abbr} ${g.away.score}, ${g.home.abbr} ${g.home.score}`);
+    const stop = /^(time|review|period|foul)$/.test(p.k) || (p.k === 'to' && !p.b), line = /^ftm?$/.test(p.k) && /(\d) of (\d)/.test(p.d) && RegExp.$1 !== RegExp.$2, lamp = back ? ['REPLAY ' + when(p), 'b'] : stop ? [`PLAY STOPPED${p.tf ? ` · ${p.tf >= bon(p) ? `${opp(g, p).abbr} IN THE BONUS` : `${g[p.side].abbr} ${p.tf} TEAM FOUL${p.tf > 1 ? 'S' : ''}`}` : ''}`, 'y'] : line ? ['AT THE LINE', 'y'] : ['LIVE', 'g'], nm = p.a?.name || (p.side ? g[p.side].name : ''), ln = p.la, S = (...x) => { const j = (L) => L.filter(Boolean).join(' · '), L = [...x, subs ? `${subs} sub${subs > 1 ? 's' : ''}` : '']; return j(L).length > 36 && p.a ? j(L.map((t) => String(t || '').replace(p.a.name, LASTN(p.a.name)))) : j(L); }, sn = p.sn || '', kind = /dunk/.test(sn) ? 'DUNK' : /layup|finger roll/.test(sn) ? 'LAYUP' : /hook/.test(sn) ? 'HOOK SHOT' : p.three ? '3-POINTER' : /shot/.test(sn) ? 'JUMPER' : '2-POINTER';
+    const o = (t, s, pt) => T(...lamp, t, s, pt);
+    switch (p.k) {
+      case 'make': return o(kind, S(nm, p.ft >= 4 ? `${p.ft} ft` : '', p.b ? `assist ${LASTN(p.b.name)}` : ''), '+' + p.pts);
+      case 'miss': return o(p.three ? 'MISSED 3' : `MISSED ${kind === '2-POINTER' ? 'SHOT' : kind}`, S(nm, p.ft >= 4 ? `${p.ft} ft` : ''));
+      case 'block': return o('BLOCKED', S(`by ${p.b?.name || 'the defense'}`, p.a ? `on ${LASTN(p.a.name)}` : ''));
+      case 'ft': case 'ftm': return o(p.k === 'ft' ? 'FREE THROW' : 'MISSED FREE THROW', S(nm, (p.d.match(/\d of \d/) || [''])[0], ln ? `${ln.pts} PTS` : ''), p.k === 'ft' ? '+1' : '');
+      case 'reb': return o(p.off ? 'OFFENSIVE BOARD' : 'REBOUND', S(nm, ln ? `${ln.reb} REB` : ''));
+      case 'to': return p.b ? o('STEAL', S(p.b.name, p.a ? `from ${LASTN(p.a.name)}` : '')) : o('TURNOVER', S(nm, p.d));
+      case 'foul': return o(foulTxt(p).toUpperCase(), S(nm ? (/eject/i.test(p.h) ? nm : `on ${p.b ? `${LASTN(nm)} and ${LASTN(p.b.name)}` : nm}`) : '', ln && !TECH.test(p.h) ? `${nth(ln.pf)} foul` : ''));
+      case 'time': return o('TIMEOUT', S(p.d ? `by ${p.d}` : ''));
+      case 'review': return o(/coach/i.test(p.h) ? 'COACH’S CHALLENGE' : /overturn/i.test(p.d) ? 'CALL OVERTURNED' : /support|stand|confirm/i.test(p.d) ? 'CALL STANDS' : 'UNDER REVIEW', S(...p.d.split(' · ')));
+      case 'sub': return o('SUBSTITUTION', S(nm, p.b ? `in for ${LASTN(p.b.name)}` : ''));
+      case 'jump': return o('JUMP BALL', S(nm ? `${nm} wins it` : '', p.d));
+      case 'period': return o(p.h.toUpperCase(), S(p.d));
+      default: return o('LATEST PLAY', p.h);
+    }
+  }
+  function boardHTML(g) { const b = board(g), len = b.t.length; return `<span class="jb-l ${b.c}"><i></i>${E(b.lamp)}</span><b class="jb-t${len > 21 ? ' xs' : len > 13 ? ' s' : ''}">${E(b.t)}${b.pt ? ` <em>${b.pt}</em>` : ''}</b><small class="jb-s">${E(b.s) || '&nbsp;'}</small>`; }
+  /** the replay bar */
   function cardHTML(g) {
-    const L = g.plays || [], i = L.findIndex((p) => p.id === Q.cur), p = L[i]; if (!p) return g.state === 'pre' ? '' : '<div class="pc"><span class="pc-t"><b>Waiting for the first play</b><small>Plays show here and on the court as they happen.</small></span></div>';
-    const x = lead(p), s = leadSide(p), [tg, tc] = TAG[p.k](p), end = i === L.length - 1;
-    return `<div class="pc" data-k="${p.k}">${face(g, x, s)}<span class="pc-t"><b>${E(x?.name || (s && p.k !== 'period' ? g[s].name : p.h))}</b><small>${E(x || (s && p.k !== 'period') ? line2(p) : p.d || (g.state === 'in' ? 'Live' : ''))}</small></span>${tg ? `<em class="tg ${tc}">${tg}</em>` : ''}</div>
-      <div class="ptb"><button class="pbk" data-pl="-1" aria-label="Previous play"${i <= 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M6 5h2.6v14H6zM20 5v14L9.6 12z"/></svg></button><button class="porb" data-pl="0" aria-label="Replay this play"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></button><button class="pbk" data-pl="1" aria-label="Next play"${end ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M15.4 5H18v14h-2.6zM4 5v14l10.4-7z"/></svg></button>
-        <span class="ptr"><i style="width:${L.length > 1 ? (i / (L.length - 1) * 100).toFixed(1) : 100}%"></i></span><span class="ptm">${when(p)}<b>${p.as ?? '–'}–${p.hs ?? '–'}</b></span>${g.state === 'in' ? `<button class="plv${Q.live ? ' on' : ''}" data-pl="live"><i></i>LIVE</button>` : ''}</div>`;
+    const L = g.plays || [], i = L.findIndex((p) => p.id === Q.cur), p = L[i]; if (!p) return ''; const end = i === L.length - 1;
+    return `<div class="ptb"><button class="pbk" data-pl="-1" aria-label="Previous play"${i <= 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M6 5h2.6v14H6zM20 5v14L9.6 12z"/></svg></button><button class="porb" data-pl="0" aria-label="Replay this play"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></button><button class="pbk" data-pl="1" aria-label="Next play"${end ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M15.4 5H18v14h-2.6zM4 5v14l10.4-7z"/></svg></button>
+        <span class="lgd"><span><i class="m"></i>Made</span><span><i class="x"></i>Missed</span><small>Last 5 shots</small></span>${g.state === 'in' ? `<button class="plv${Q.live ? ' on' : ''}" data-pl="live"><i></i>LIVE</button>` : `<span class="ptm">${when(p)}</span>`}</div>`;
   }
   const set = (el, h) => UI.morph(el, h);
-  function histHTML(g) {
-    const L = g.plays || []; if (!L.length) return '<p class="muted small">The list starts with the opening tip.</p>'; const last = L[L.length - 1].per, per = Q.per ?? last, S = L.filter((p) => p.per === per && (!Q.score || p.pts)).reverse();
-    return `<div class="segs m hys">${Array.from({ length: last }, (_, i) => `<button class="${per === i + 1 ? 'on' : ''}" data-plq="${i + 1}">${U.periodShort(i + 1)}</button>`).join('')}<button class="${Q.score ? 'on' : ''}" data-pls="1">Scores only</button></div>
-      <div class="hyl">${S.map((p) => { const x = lead(p), s = leadSide(p), [tg, tc] = TAG[p.k](p); return p.k === 'period' ? `<div class="hyb">${E(p.h)}<b>${p.as}–${p.hs}</b></div>` : `<button class="hy${p.pts ? ' sc' : ''}${p.id === Q.cur ? ' on' : ''}" data-plid="${E(p.id)}" style="--c:#${U.pairColors(g.away, g.home)[s === 'away' ? 0 : 1] || '456'}"><i class="hy-c">${U.fmtClock(p.clk)}</i>${face(g, x, s)}<span><b>${E(x?.name || (s ? g[s].name : p.h))}</b><small>${E(x || s ? line2(p) : p.d)}</small></span>${p.pts ? `<em class="hy-s">${p.as}–${p.hs}</em>` : tg ? `<em class="tg ${tc}">${tg}</em>` : ''}</button>`; }).join('') || '<p class="muted small">Nothing yet in this quarter.</p>'}</div>`;
+  // ---------- the log: newest on top, ten at a time, back to the opening tip ----------
+  const STEP = 10;
+  function rowHTML(g, p, fresh) {
+    if (p.k === 'period') return `<span class="pl-b">${E(p.h)}<b>${p.as ?? 0}–${p.hs ?? 0}</b></span>`; const s = leadSide(p), [tg, tc] = TAG[p.k]?.(p) || ['', ''], age = p.at ? Math.max(0, Date.now() - p.at) : null, ef = effHTML(g, p);
+    return `<span class="pl-w"><b>${U.fmtClock(p.clk)}</b><small>${U.periodShort(p.per)}</small></span>${face(g, lead(p), s)}<span class="pl-m"><span>${say(g, p)}</span>${ef ? `<small>${ef}</small>` : ''}</span><span class="pl-r">${p.pts ? `<em class="tg g">+${p.pts}</em><b>${p.as}–${p.hs}</b>` : tg ? `<em class="tg ${tc}">${tg}</em>` : ''}${fresh && age != null && age < 60 * 60e3 ? `<small>${age < 8e3 ? 'now' : age < 60e3 ? Math.round(age / 1e3) + 's ago' : Math.round(age / 6e4) + 'm ago'}</small>` : ''}</span>`;
+  }
+  function logPaint(g) {
+    const box = document.getElementById('fPlog'); if (!box) return; const A = (g.plays || []).filter((p) => !Q.score || p.pts), sig = `${A.length}|${A[A.length - 1]?.id}|${people(g).sig}|${Q.cur}|${Q.score}|${Q.first}|${g.state === 'in' ? Math.floor(Date.now() / 4000) : 0}`;
+    if (box._src === g.plays && box._sig === sig) return; const top = box.scrollTop < 8, kids = box._k || (box._k = new Map()), first = !kids.size;
+    if (Q.first == null || (top && !Q.more)) Q.first = Math.max(0, A.length - STEP); const R = A.slice(Q.first).reverse(), keep = new Set(R.map((p) => p.id)), h0 = box.scrollHeight, y0 = box.scrollTop; box._src = g.plays; box._sig = sig;
+    for (const [id, el] of kids) if (!keep.has(id)) { el.remove(); kids.delete(id); }
+    R.forEach((p, i) => {
+      let el = kids.get(p.id); if (!el) { el = document.createElement('button'); el.dataset.plid = p.id; kids.set(p.id, el); if (!first && i < 4) el._new = Date.now(); }
+      const pr = p.k === 'period', cls = `${pr ? 'pl per' : 'pl'}${p.pts ? ' hit' : ''}${p.id === Q.cur ? ' on' : ''}${Date.now() - (el._new || 0) < 2500 ? ' new' : ''}`; if (el.className !== cls) el.className = cls;
+      if (!el._c) { el._c = 1; el.style.setProperty('--c', '#' + (U.pairColors(g.away, g.home)[leadSide(p) === 'away' ? 0 : 1] || '456')); }
+      const h = rowHTML(g, p, i < STEP); if (el._t !== h) UI.morph(el, el._t = h); if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+    });
+    let m = box._m; if (!m) { m = box._m = document.createElement('div'); m.className = 'pl-more'; } const n = Q.first, mh = !A.length ? `<small>${g.state === 'pre' ? 'Plays start here at tip-off.' : 'Loading the plays…'}</small>` : n ? `<button class="gel" data-plm>Load ${Math.min(STEP, n)} more</button><small>${n} earlier</small>` : '<small>That is the opening tip.</small>'; if (m._h !== mh) UI.morph(m, mh); if (box.lastElementChild !== m) box.appendChild(m);
+    if (!top && !first && !Q.keepY) box.scrollTop = y0 + box.scrollHeight - h0; Q.keepY = false; // someone reading older plays is never pushed around
   }
   function paint(g) {
-    if (Q.g !== g.id || typeof document === 'undefined') return; set(document.getElementById('fPc'), cardHTML(g)); const d = document.getElementById('fPbpBox'); if (!d) return; d.hidden = g.state === 'pre'; const n = document.getElementById('fPbpN'), t = `${(g.plays || []).length} plays`; if (n && n.textContent !== t) n.textContent = t; if (d.open) set(document.getElementById('fPbp'), histHTML(g));
+    if (Q.g !== g.id || typeof document === 'undefined') return; set(document.getElementById('fJumbo'), boardHTML(g)); set(document.getElementById('fPc'), cardHTML(g)); const d = document.getElementById('fPbpBox'); if (!d) return; d.hidden = g.state === 'pre'; const n = document.getElementById('fPbpN'), t = `${(g.plays || []).length} plays`; if (n && n.textContent !== t) n.textContent = t; const s = document.getElementById('fPbpS'); if (s) s.classList.toggle('on', !!Q.score); logPaint(g);
   }
   function click(e, g) {
     let b; if ((b = e.target.closest('[data-pl]'))) { if (b.dataset.pl === 'live') live(g); else step(g, +b.dataset.pl); return true; }
-    if ((b = e.target.closest('[data-plq]'))) { Q.per = +b.dataset.plq; const L = g.plays || []; if (Q.per === L[L.length - 1]?.per) Q.per = null; paint(g); return true; }
-    if (e.target.closest('[data-pls]')) { Q.score = !Q.score; paint(g); return true; } if ((b = e.target.closest('[data-plid], [data-pj]'))) { jump(g, b.dataset.plid || b.dataset.pj); document.querySelector('.fhero .aero')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return true; }
+    if (e.target.closest('[data-plm]')) { Q.more = true; Q.keepY = true; Q.first = Math.max(0, (Q.first || 0) - STEP); paint(g); return true; }
+    if (e.target.closest('[data-pls]')) { Q.score = !Q.score; Q.first = null; Q.more = false; const x = document.getElementById('fPlog'); if (x) x.scrollTop = 0; paint(g); return true; } if ((b = e.target.closest('[data-plid], [data-pj]'))) { jump(g, b.dataset.plid || b.dataset.pj); document.querySelector('.fhero .aero')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return true; }
     return false;
   }
 
@@ -6137,7 +6357,7 @@ const LIVE = (() => {
     if (s.box?.length) { setBox(g, { players: s.box, at: Date.now() }, 'espn'); const h = boxSum(g, 'home'), a = boxSum(g, 'away'); const hs = Math.max(h, g.home.score), as = Math.max(a, g.away.score); if (g.state === 'in' && hs + as > g.home.score + g.away.score - 1 && hs + as - g.home.score - g.away.score <= 9) g.floor = { hs, as, t: Date.now() }; }
     if (s.plays?.length) fromEspn(g, s.plays);
   }
-  return { poll, take, floor, fromEspn, fromNba, read, spot, tally, open, feed, paint, click, step, live, jump, boxSum, quarters, credit, Q, DUR, lead, leadSide };
+  return { byId, lastShots, say, effect, board, poll, take, floor, fromEspn, fromNba, read, spot, tally, open, feed, paint, click, step, live, jump, boxSum, quarters, credit, Q, DUR, lead, leadSide };
 })();
 
 /* ---- court.js ---- */
@@ -6359,18 +6579,21 @@ const COURT = (() => {
   // ---------- the arena: the flat floor above, seen from the sideline seats, under lights and behind glass ----------
   const DN = 184, FAR = 58, scenes = new Map();
   /** camera for a canvas size: court feet (x along the floor, y toward us, z up) → screen */
-  function camera(W, H) {
-    const F = W * DN / FT_W, ext = H * 0.765, HC = ext / (F * (1 / DN - 1 / (DN + FAR))), yh = H * 0.992 - F * HC / DN, sc = (y) => F / (DN + 54 - y);
+  function camera(W, H, big) {
+    const F = W * DN / FT_W, ext = big ? W * 0.462 : H * 0.765, HC = ext / (F * (1 / DN - 1 / (DN + FAR))), yh = H * (big ? 0.966 : 0.992) - F * HC / DN, sc = (y) => F / (DN + 54 - y);
     return { sc, P: (x, y, z = 0) => { const s = sc(y); return { x: W / 2 + (x - 47) * s, y: yh + (HC - z) * s, s }; }, row: (sy) => 54 - (F * HC / (sy - yh) - DN), top: yh + HC * F / (DN + FAR), tilt: (y) => HC / (DN + 54 - y) };
   }
   function buildScene(W, H, dpr, game, big) {
     const home = game.home, logo = NET.isDemo() ? null : loadLogo(home.logo), key = `${home.code}:${W}:${H}:${dpr}:${logo?.ok ? 1 : 0}:${game.away.code}`; if (scenes.has(key)) return scenes.get(key);
-    const cam = camera(W, H), { P } = cam, fl = buildFloor(W, Math.round(W * FT_H / FT_W), Math.min(3, dpr * 1.15), game), cv = document.createElement('canvas'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const cam = camera(W, H, big), { P } = cam, fl = buildFloor(W, Math.round(W * FT_H / FT_W), Math.min(3, dpr * 1.15), game), cv = document.createElement('canvas'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     const c = cv.getContext('2d'); c.scale(dpr, dpr); const k = W / FT_W, R = U.rng(U.hash(home.code + 'crowd')), [ac, hc] = U.pairColors(game.away, game.home), top = cam.top;
     // the bowl: dark stands, rows of people, camera sparkles
     let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#01040c'); g.addColorStop(0.2, '#0b1c3d'); g.addColorStop(1, '#04091a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-    const rows = big ? 9 : 6, tones = ['#6f88b5', '#4c6596', '#93a5c8', '#364b78', '#b69a86', '#8a6d5c', U.shade('#' + hc, 0.15), '#' + hc];
+    const rows = big ? 13 : 6, tones = ['#6f88b5', '#4c6596', '#93a5c8', '#364b78', '#b69a86', '#8a6d5c', U.shade('#' + hc, 0.15), '#' + hc];
     for (let r = 0; r < rows; r++) { const y = top * (0.12 + 0.74 * r / rows), sz = k * (0.62 + 0.4 * r / rows); for (let x = -2; x < W + 2; x += sz * 1.55) { c.globalAlpha = 0.2 + 0.5 * (r + 1) / rows * R(); c.fillStyle = tones[R() * tones.length | 0]; c.beginPath(); c.arc(x + R() * sz * 0.6, y + R() * sz * 0.5, sz * 0.52, 0, 7); c.fill(); c.globalAlpha *= 0.7; c.fillRect(x - sz * 0.45, y + sz * 0.55, sz * 1.1, sz * 0.9); } } c.globalAlpha = 1;
+    if (big) for (const e of [0, 1]) { // the seats along both ends, right down to the floor
+      const A0 = P(-4, -4), D0 = P(-4, 54); for (let y = top; y < H * 0.95; y += k * 1.5) { const f = (y - A0.y) / (D0.y - A0.y), edge = A0.x + (D0.x - A0.x) * f - k * 3.2, sz = k * (0.85 + f * 0.75); for (let x = edge; x > -sz; x -= sz * 1.5) { const X = e ? W - x : x; c.globalAlpha = 0.22 + 0.5 * R(); c.fillStyle = tones[R() * tones.length | 0]; c.beginPath(); c.arc(X, y + R() * sz * 0.4, sz * 0.5, 0, 7); c.fill(); c.globalAlpha *= 0.65; c.fillRect(X - sz * 0.6, y + sz * 0.5, sz * 1.2, sz * 0.9); } } c.globalAlpha = 1;
+    }
     // light rig
     c.save(); c.globalCompositeOperation = 'lighter'; for (const fx of [0.1, 0.3, 0.5, 0.7, 0.9]) { const x = W * fx, rr = W * 0.12; g = c.createRadialGradient(x, 0, 0, x, 0, rr); g.addColorStop(0, 'rgba(225,240,255,0.75)'); g.addColorStop(0.16, 'rgba(140,195,255,0.3)'); g.addColorStop(1, 'rgba(90,160,255,0)'); c.fillStyle = g; c.fillRect(x - rr, 0, rr * 2, rr); g = c.createLinearGradient(0, 0, 0, H * 0.8); g.addColorStop(0, 'rgba(170,215,255,0.13)'); g.addColorStop(1, 'rgba(170,215,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - k, 0); c.lineTo(x + k, 0); c.lineTo(x + W * 0.13, H * 0.8); c.lineTo(x - W * 0.13, H * 0.8); c.fill(); } c.restore();
     // LED ribbon with the building's name, glass over it
@@ -6385,6 +6608,20 @@ const COURT = (() => {
     c.globalCompositeOperation = 'source-over'; g = c.createLinearGradient(0, top, 0, H); g.addColorStop(0, 'rgba(0,6,24,0.42)'); g.addColorStop(0.22, 'rgba(0,6,24,0.06)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,4,16,0.34)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
     g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,4,16,0.34)'); g.addColorStop(0.14, 'rgba(0,0,0,0)'); g.addColorStop(0.86, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,4,16,0.34)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
     c.strokeStyle = 'rgba(210,235,255,0.55)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.stroke();
+    if (big) {
+      // the lit ribbon and the lights shine back off the varnish
+      c.save(); c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.lineTo(C2.x, C2.y); c.lineTo(D.x, D.y); c.clip(); c.globalCompositeOperation = 'lighter';
+      g = c.createLinearGradient(0, top, 0, top + H * 0.17); g.addColorStop(0, U.rgba(U.shade('#' + hc, 0.25).replace('#', ''), 0.42)); g.addColorStop(0.35, U.rgba(hc, 0.14)); g.addColorStop(1, U.rgba(hc, 0)); c.fillStyle = g; c.fillRect(0, top, W, H * 0.17);
+      for (const x of [16, 31.5, 47, 62.5, 78]) { const p = P(x, 1), w = k * 1.5; g = c.createLinearGradient(0, p.y, 0, p.y + H * 0.34); g.addColorStop(0, 'rgba(255,255,255,0.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(p.x - w, p.y); c.lineTo(p.x + w, p.y); c.lineTo(p.x + w * 2.4, p.y + H * 0.34); c.lineTo(p.x - w * 2.4, p.y + H * 0.34); c.fill(); }
+      c.restore();
+      // scorer's table and benches on the far side
+      const box = (x0, x1, y, z, face, lid) => { const a = P(x0, y), b = P(x1, y), d = P(x1, y, z), e = P(x0, y, z), l = P(x0, y - 2.4, z), m = P(x1, y - 2.4, z); c.fillStyle = 'rgba(0,0,0,0.42)'; c.fillRect(a.x - 2, a.y - 1, b.x - a.x + 4, 3.4); c.fillStyle = lid; c.beginPath(); c.moveTo(e.x, e.y); c.lineTo(l.x, l.y); c.lineTo(m.x, m.y); c.lineTo(d.x, d.y); c.fill(); const q = c.createLinearGradient(0, e.y, 0, a.y); q.addColorStop(0, U.shade(face, 0.32)); q.addColorStop(0.48, face); q.addColorStop(0.5, U.shade(face, -0.35)); q.addColorStop(1, U.shade(face, -0.1)); c.fillStyle = q; c.fillRect(e.x, e.y, d.x - e.x, a.y - e.y); c.fillStyle = 'rgba(255,255,255,0.75)'; c.fillRect(e.x, e.y, d.x - e.x, 0.7); };
+      const men = (x0, x1, n, y, z, col) => { for (let i = 0; i < n; i++) { const p = P(x0 + (x1 - x0) * (i + 0.5) / n, y, z), r = k * 0.62; c.fillStyle = col; c.beginPath(); c.ellipse(p.x, p.y + r * 1.9, r * 1.25, r * 1.5, 0, 0, 7); c.fill(); c.fillStyle = ['#c99a76', '#8a5f45', '#6d4632', '#e0b592'][i % 4]; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill(); } };
+      men(16, 34, 8, -2.6, 4.6, U.shade('#' + ac, -0.1)); box(16, 34, -2, 1.7, U.shade('#' + ac, -0.25), '#16305c'); men(60, 78, 8, -2.6, 4.6, U.shade('#' + hc, -0.1)); box(60, 78, -2, 1.7, U.shade('#' + hc, -0.25), '#16305c'); men(39, 55, 6, -3.6, 5.6, '#22324f'); box(38, 56, -2, 3.2, '#1a6fd6', '#0d2347');
+      { const a = P(38, -2, 3.2), b = P(56, -2), s = 'COURTSIDE EDGE'; c.save(); c.font = `400 ${Math.max(5, (b.y - a.y) * 0.72)}px "Racing Sans One", Teko, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#eaf7ff'; c.shadowColor = '#7fd4ff'; c.shadowBlur = 5; c.fillText(s, W / 2, (a.y + b.y) / 2 + 0.4, (b.x - a.x) * 0.92); c.restore(); }
+      // the thickness of the floor: lacquered edge, metal trim, shadow underneath
+      const e0 = P(-4, 54), e1 = P(98, 54), th = H * 0.028; g = c.createLinearGradient(0, e0.y, 0, e0.y + th); g.addColorStop(0, '#fff2d6'); g.addColorStop(0.12, '#d79a52'); g.addColorStop(0.55, '#7a4617'); g.addColorStop(0.62, '#0c1c38'); g.addColorStop(1, '#02060f'); c.fillStyle = g; c.fillRect(e0.x, e0.y - 0.4, e1.x - e0.x, th + 1);
+    }
     // baskets: base, arm, glass, rim, net
     for (const e of [0, 1]) hoop(c, P, e, k);
     const out = { cv, cam, k }; scenes.set(key, out); if (scenes.size > 40) scenes.delete(scenes.keys().next().value); if (logo && !logo.ok) logo.cbs.push(() => { for (const i of instances) if (i.game?.home?.logo === home.logo) i.dirty = true; }); return out;
@@ -6394,6 +6631,7 @@ const COURT = (() => {
     const X = (x) => (e ? 94 - x : x), L = (a, b, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }; c.save(); c.lineCap = 'round';
     const sh = P(X(3), 25); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(sh.x, sh.y, k * 4, k * 1.5, 0, 0, 7); c.fill();
     L(P(X(-3), 25), P(X(-2.4), 25, 8.5), k * 1.3, '#0a1428'); L(P(X(-3), 25), P(X(-2.4), 25, 8.5), k * 0.5, '#5f7fae'); L(P(X(-2.4), 25, 8.5), P(X(3.8), 25, 11), k * 0.9, '#12213f'); L(P(X(-2.4), 25, 8.5), P(X(3.8), 25, 11), k * 0.3, '#86a6d6');
+    { const a = P(X(-2.7), 25, 0.2), z = P(X(-2.7), 25, 6), w = k * 1.7, q = c.createLinearGradient(a.x - w, 0, a.x + w, 0); q.addColorStop(0, '#0d2f6e'); q.addColorStop(0.35, '#5aa6ff'); q.addColorStop(0.5, '#2468c8'); q.addColorStop(1, '#07183a'); c.fillStyle = q; c.beginPath(); if (c.roundRect) c.roundRect(a.x - w, z.y, w * 2, a.y - z.y, k * 0.7); else c.rect(a.x - w, z.y, w * 2, a.y - z.y); c.fill(); }
     const b = [P(X(4), 21.6, 9.4), P(X(4), 28.4, 9.4), P(X(4), 28.4, 13.4), P(X(4), 21.6, 13.4)], t = (e ? -1 : 1) * k * 1.15; // a hair wider than life so the glass reads at phone size
     const face = () => { c.beginPath(); c.moveTo(b[0].x - t, b[0].y); c.lineTo(b[1].x + t, b[1].y); c.lineTo(b[2].x + t, b[2].y); c.lineTo(b[3].x - t, b[3].y); c.closePath(); }; face(); const g = c.createLinearGradient(b[3].x, b[3].y, b[1].x, b[1].y); g.addColorStop(0, 'rgba(235,247,255,0.82)'); g.addColorStop(0.5, 'rgba(150,200,250,0.32)'); g.addColorStop(1, 'rgba(210,235,255,0.6)'); c.fillStyle = g; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = Math.max(0.9, k * 0.3); c.stroke();
     net(c, P, e, k, 0); c.restore();
@@ -6415,7 +6653,7 @@ const COURT = (() => {
     inst.destroy = () => { io.disconnect(); instances.delete(inst); }; start(); return inst;
   }
   function size(inst) {
-    const r = inst.canvas.getBoundingClientRect(), W = Math.max(120, Math.round(r.width)), H = Math.round(W * (inst.big ? 0.6 : 0.5686)), dpr = Math.min(window.devicePixelRatio || 1, inst.big ? 3 : 2);
+    const r = inst.canvas.getBoundingClientRect(), W = Math.max(120, Math.round(r.width)), H = Math.round(W * (inst.big ? 0.735 : 0.5686)), dpr = Math.min(window.devicePixelRatio || 1, inst.big ? 3 : 2);
     if (W !== inst.W || H !== inst.H || dpr !== inst.dpr) { inst.W = W; inst.H = H; inst.dpr = dpr; inst.canvas.width = Math.round(W * dpr); inst.canvas.height = Math.round(H * dpr); inst.canvas.style.height = H + 'px'; }
   }
 
@@ -6460,6 +6698,26 @@ const COURT = (() => {
     return false;
   }
 
+  // ---------- the last five shots: lit beads on their real spots, green made, red missed, dimmer with age ----------
+  const LIT = [1, 0.7, 0.5, 0.34, 0.22];
+  function lights(c, S, inst, g, now) {
+    const L = LIVE.lastShots(g).slice().reverse(), { P, tilt } = S.cam, k = S.k, pl = inst.play, el = pl ? (now - pl.t) / pl.ms : 9; if (!L.length) return;
+    if (inst._lk !== L) { inst._lk = L; } const at = []; // beads that share a spot are set side by side
+    for (const s of L) { let x = s.x, y = s.y; for (let i = 0; i < 10 && at.some((q) => Math.hypot(q.x - x, q.y - y) < 2.9); i++) { const a = i * 2.4 + 0.6; x = U.clamp(s.x + Math.cos(a) * (2 + i * 0.35), 1, 93); y = U.clamp(s.y + Math.sin(a) * (2 + i * 0.35), 1, 49); } at.push({ x, y }); }
+    for (let i = L.length - 1; i >= 0; i--) {
+      const s = L[i]; if (pl && pl.p.id === s.id && el < 0.5) continue; const q = P(at[i].x, at[i].y), a = LIT[i], T = tilt(at[i].y), rgb = s.made ? '40,255,120' : '255,52,40', beat = i || reduce ? 0 : 0.5 + 0.5 * Math.sin(now / 260), r = k * (1.75 - i * 0.12), R = k * (9.5 - i * 1.35) * (1 + beat * 0.12);
+      c.save(); c.globalCompositeOperation = 'lighter'; // light spilling on the wood, then a halo in the air
+      c.save(); c.translate(q.x, q.y); c.scale(1, Math.max(0.5, T)); let h = c.createRadialGradient(0, 0, 0, 0, 0, R); h.addColorStop(0, `rgba(${rgb},${0.95 * a})`); h.addColorStop(0.3, `rgba(${rgb},${0.46 * a})`); h.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = h; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill(); c.restore();
+      h = c.createRadialGradient(q.x, q.y, 0, q.x, q.y, R * 0.5); h.addColorStop(0, `rgba(255,255,255,${0.55 * a})`); h.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = h; c.beginPath(); c.arc(q.x, q.y, R * 0.5, 0, 7); c.fill(); c.restore();
+      if (!i) { c.strokeStyle = `rgba(${rgb},${0.95 - beat * 0.45})`; c.lineWidth = Math.max(1.2, k * 0.42); c.beginPath(); c.ellipse(q.x, q.y, k * (3 + beat * 1.3), k * (3 + beat * 1.3) * T, 0, 0, 7); c.stroke(); }
+      // the bead: dark rim, colored glass, white window
+      const b = 0.42 + 0.58 * a; c.fillStyle = 'rgba(0,8,20,0.75)'; c.beginPath(); c.arc(q.x, q.y + k * 0.18, r + k * 0.42, 0, 7); c.fill(); const m = (v) => Math.round(v * b); h = c.createRadialGradient(q.x - r * 0.25, q.y + r * 0.45, r * 0.05, q.x, q.y, r); if (s.made) { h.addColorStop(0, `rgb(${m(210)},${m(255)},${m(220)})`); h.addColorStop(0.5, `rgb(${m(34)},${m(232)},${m(96)})`); h.addColorStop(1, `rgb(${m(4)},${m(120)},${m(44)})`); } else { h.addColorStop(0, `rgb(${m(255)},${m(200)},${m(180)})`); h.addColorStop(0.5, `rgb(${m(255)},${m(48)},${m(36)})`); h.addColorStop(1, `rgb(${m(140)},${m(8)},${m(4)})`); } c.fillStyle = h; c.beginPath(); c.arc(q.x, q.y, r, 0, 7); c.fill();
+      if (!s.made) { c.strokeStyle = `rgba(255,255,255,${0.35 + 0.6 * a})`; c.lineWidth = Math.max(1, k * 0.36); const z = r * 0.42; c.beginPath(); c.moveTo(q.x - z, q.y - z); c.lineTo(q.x + z, q.y + z); c.moveTo(q.x + z, q.y - z); c.lineTo(q.x - z, q.y + z); c.stroke(); }
+      h = c.createLinearGradient(0, q.y - r, 0, q.y + r * 0.1); h.addColorStop(0, `rgba(255,255,255,${0.35 + 0.55 * a})`); h.addColorStop(1, 'rgba(255,255,255,0.02)'); c.fillStyle = h; c.beginPath(); c.ellipse(q.x, q.y - r * 0.45, r * 0.68, r * 0.42, 0, 0, 7); c.fill();
+      if (!i && !pl) { const o = LIVE.byId(g, s.id), t = o?.a ? VISION.last(o.a.name).toUpperCase() : 'LATEST', fs = Math.max(9.5, k * 2.9); c.save(); c.font = `600 ${fs}px Teko, sans-serif`; const w = c.measureText(t).width + fs * 0.9, x = U.clamp(q.x, w / 2 + 3, S.W - w / 2 - 3), y = q.y - r - fs * 1.05; glass(c, x - w / 2, y - fs * 0.55, w, fs * 1.12, s.made ? '#17994a' : '#c22a1c'); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y + fs * 0.09); c.restore(); }
+    }
+  }
+
   function draw(inst, now) {
     const g = inst.game; if (!g) return; size(inst); const { W, H, dpr } = inst, c = inst.ctx, sc = buildScene(W, H, dpr, g, inst.big), k = sc.k, { P, tilt } = sc.cam, S = { cam: sc.cam, k, W, H };
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sc.cv, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -6468,16 +6726,14 @@ const COURT = (() => {
     // the end the hot team attacks glows
     if (live && g.run && g.run.pts - g.run.opp >= 5) { const left = g.run.side === 'away', a = U.clamp((g.run.pts - g.run.opp) / 20, 0.08, 0.36) * (reduce ? 1 : 0.8 + 0.2 * Math.sin(t * 3)), q = P(left ? 0 : 94, 40), m = P(47, 40), gr = c.createLinearGradient(q.x, 0, m.x, 0); gr.addColorStop(0, U.rgba(cols[g.run.side].slice(1), a)); gr.addColorStop(1, U.rgba(cols[g.run.side].slice(1), 0)); c.fillStyle = gr; quad(left ? 0 : 47, left ? 47 : 94); c.fill(); }
     if (pre && !reduce) { c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const q = P(47 + Math.sin(t * 0.7 + i * 2.6) * 34, 25 + Math.cos(t * 0.9 + i * 1.7) * 16), r = H * 0.36, sg = c.createRadialGradient(q.x, q.y, 0, q.x, q.y, r); sg.addColorStop(0, 'rgba(255,248,225,0.26)'); sg.addColorStop(1, 'rgba(255,248,225,0)'); c.fillStyle = sg; c.fillRect(q.x - r, q.y - r, r * 2, r * 2); } c.restore(); }
-    // every shot so far, on its real spot
-    const shots = g.shots || []; for (let i = Math.max(0, shots.length - (inst.big ? 44 : 14)); i < shots.length; i++) {
-      const s = shots[i], q = P(s.x, s.y), col = cols[s.side], r = Math.max(1.7, k * (s.made ? 0.92 : 0.7)), age = shots.length - i; c.globalAlpha = U.clamp(1.05 - age / (inst.big ? 52 : 18), 0.22, 0.95);
-      if (s.made) { c.fillStyle = col; c.beginPath(); c.ellipse(q.x, q.y, r, r * tilt(s.y), 0, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = Math.max(0.7, k * 0.2); c.stroke(); } else { c.strokeStyle = col; c.lineWidth = Math.max(1, k * 0.3); c.beginPath(); c.moveTo(q.x - r, q.y - r); c.lineTo(q.x + r, q.y + r); c.moveTo(q.x + r, q.y - r); c.lineTo(q.x - r, q.y + r); c.stroke(); } } c.globalAlpha = 1;
+    if (inst.big) lights(c, S, inst, g, now);
     // small cards: flash the rim on a basket
     inst.fx = inst.fx.filter((f) => now - f.t < (f.type === 'banner' ? 1800 : 1500)); for (const f of inst.fx) { const el = (now - f.t) / 1000; if (f.type === 'score') { burst(c, S, f.side, Math.min(1, el / 0.9), cols[f.side]); const r = P(rimAt(f.side), 25, 10); word(c, S, r.x + (f.side === 'home' ? -1 : 1) * k * 11, r.y - k * (3 + el * 5), '+' + f.pts, cols[f.side], U.clamp(1.5 - el, 0, 1), 11); } else bar(c, S, f.text, cols[f.side], el, 1.8); }
+    const big = inst.big; if (inst.play && big && /^(time|review|period)$/.test(inst.play.p.k)) inst.play = null; // the board above the court says it
     if (inst.play && !playFx(c, S, g, inst.play, now, cols)) inst.play = null;
-    if (live && !inst.play) { const s = /HALFTIME/.test(g.statusName) ? 'HALFTIME' : /END_PERIOD/.test(g.statusName) ? 'END OF ' + U.periodShort(g.period) : ''; if (s) bar(c, S, s, '#1d4a8c', 1, 9); }
-    if (pre) { const ms = g.date - Date.now(); if (ms < 30 * 60e3 && ms > -10 * 60e3) bar(c, S, ms > 0 ? 'TIP-OFF ' + U.countdown(ms) : 'TIP-OFF', '#b8720a', 1, 9); }
-    if (post) { c.fillStyle = 'rgba(2,8,24,0.34)'; c.fillRect(0, 0, W, H); const w = g.home.score > g.away.score ? 'home' : 'away'; bar(c, S, `FINAL · ${g[w].name.toUpperCase()} WIN`, cols[w], 1, 9); }
+    if (live && !inst.play && !big) { const s = /HALFTIME/.test(g.statusName) ? 'HALFTIME' : /END_PERIOD/.test(g.statusName) ? 'END OF ' + U.periodShort(g.period) : ''; if (s) bar(c, S, s, '#1d4a8c', 1, 9); }
+    if (pre && !big) { const ms = g.date - Date.now(); if (ms < 30 * 60e3 && ms > -10 * 60e3) bar(c, S, ms > 0 ? 'TIP-OFF ' + U.countdown(ms) : 'TIP-OFF', '#b8720a', 1, 9); }
+    if (post && !big) { c.fillStyle = 'rgba(2,8,24,0.34)'; c.fillRect(0, 0, W, H); const w = g.home.score > g.away.score ? 'home' : 'away'; bar(c, S, `FINAL · ${g[w].name.toUpperCase()} WIN`, cols[w], 1, 9); }
     if (!reduce) { const sx = -W * 0.4 + (t % 8) / 8 * W * 1.9, sw = c.createLinearGradient(sx, 0, sx + W * 0.22, H); sw.addColorStop(0, 'rgba(255,255,255,0)'); sw.addColorStop(0.5, 'rgba(255,255,255,0.07)'); sw.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = sw; c.fillRect(0, 0, W, H); }
     inst.dirty = false;
   }
@@ -8077,9 +8333,9 @@ const UI = (() => {
     const [who, sel] = heading(p, g);
     return `<span class="bn-rank">${rank}</span><span class="bn-body">
         <span class="bn-top"><b>${U.esc(who)}</b>${fresh ? '<em class="bn-new">NEW</em>' : ''}${extra || ''}</span>
-        <small>${U.esc(sel)} · ${sideTxt(p, g)} · ${U.esc(g.away.abbr)}@${U.esc(g.home.abbr)} · ${clock}${p.lag ? ' · <em class="lagx">LAG</em>' : ''}${p.delayed ? ` · price ${Math.max(1, Math.round(p.delayed))}m old` : ''}</small>
+        <small>${U.esc(sel)}${p.kind === 'prop' ? '' : ' · ' + sideTxt(p, g)} · ${U.esc(g.away.abbr)}@${U.esc(g.home.abbr)} · ${clock}${p.lag ? ' · <em class="lagx">LAG</em>' : ''}</small>
         <span class="bn-vals"><span><label>${askName(p)}</label><b>${c0(p.price)}</b></span><span><label>True Probability</label><b>${P2(p.fair)}</b></span><span class="e"><label>Edge</label><b>${U.signed(p.netEdge * 100, 2)}%</b></span></span>
-        <span class="bn-foot"><span class="bn-age${fresh ? ' new' : ''}">found ${secs(first)} ago · updated ${secs(t.changed)} ago</span>${addBtn(MYB.has(p.id), 'data-rowadd="1"')}</span>
+        <span class="bn-foot"><span class="bn-age${fresh ? ' new' : ''}">found ${secs(first)} ago · ${p.delayed ? `price ${Math.max(1, Math.round(p.delayed))}m old` : `updated ${secs(t.changed)} ago`}</span>${addBtn(MYB.has(p.id), 'data-rowadd="1"')}</span>
       </span>`;
   }
   // where the shown price comes from: Robinhood itself, or Kalshi's quote while Robinhood has not opened the line
@@ -8125,7 +8381,7 @@ const UI = (() => {
   }
 
   // ---------- home: Best Edges across every game on the selected day ----------
-  let bestAt = 0;
+  let bestAt = 0, bestOpen = false;
   function renderBest(force) {
     const box = $('#best'); if (!box || $('#bestBox').hidden) return;
     if (!force && Date.now() - bestAt < 1000) return;
@@ -8140,15 +8396,16 @@ const UI = (() => {
     if (!F.allRungs) { const ks = new Set(bestRungs(rows.map((x) => x.p))); list = rows.filter((x) => ks.has(x.p)); }
     list.sort((a, b) => (b.p.playable - a.p.playable) || (b.p.netEdge - a.p.netEdge));
     const loading = games.filter((g) => !INTEL.get(g.id)?.players?.size).length;
-    const nTxt = `${list.length} cleared · ${games.length} game${games.length === 1 ? '' : 's'}${loading ? ` · loading players for ${loading}` : ''}`;
+    const nTxt = `${list.length} cleared · ${games.length} game${games.length === 1 ? '' : 's'}${loading ? ` · ${loading} loading` : ''}`; if (list.length <= 3) $('#bestAll').hidden = true;
     if ($('#bestN').textContent !== nTxt) $('#bestN').textContent = nTxt;
     if (!list.length) {
       const h = `<p class="muted small">${!games.length ? 'No games left on this date.' : !STATE.loaded ? 'Loading the slate…' : 'Nothing clears every stress test right now. Props appear as each game’s player data loads; edges are re-checked every second.'}</p>`;
       if (box._h !== h || box._rows) { box.innerHTML = h; box._h = h; box._rows = null; }
       return;
     }
+    const more = $('#bestAll'); more.hidden = list.length <= 3; { const t = bestOpen ? 'Show top 3' : `Show all ${Math.min(12, list.length)}`; if (more.textContent !== t) more.textContent = t; } more.onclick = () => { bestOpen = !bestOpen; renderBest(true); };
     const feed = new Map(PICKS.allFeed().map((e) => [e.key, e]));
-    keyed(box, list.slice(0, 12).map(({ p, g }, i) => ({ key: p.id, p, g, cls: `tk bn best tier-${(p.tier || 'none').toLowerCase()}${p.playable ? '' : ' wait'}`,
+    keyed(box, list.slice(0, bestOpen ? 12 : 3).map(({ p, g }, i) => ({ key: p.id, p, g, cls: `tk bn best tier-${(p.tier || 'none').toLowerCase()}${p.playable ? '' : ' wait'}`,
       html: buyInner(p, g, i + 1, feed.get(p.id), p.playable ? '<em class="bn-zone">BUY ZONE</em>' : `<em class="bn-wait">WAIT ≤ ${c0(p.buyMax)}</em>`) })));
   }
   // + on any live list row (Buy Now, Best Edges): same add flow as the pick cards
@@ -8196,6 +8453,15 @@ const UI = (() => {
   }
   function renderTicker() { renderBest(); }
 
+  /** section bar: jump to a part of the game, and show which part is on screen; arrows move to the next game of the day */
+  function navInit(el, id) {
+    const nav = $('#fNav'), sc = $('#finder'), off = () => nav.getBoundingClientRect().bottom + 6;
+    nav.onclick = (e) => { const b = e.target.closest('[data-jump]'), t = b && document.getElementById(b.dataset.jump); if (!t) return; if (t.tagName === 'DETAILS') t.open = true; nav._hold = Date.now() + 900; mark(b); sc.scrollTo({ top: b.dataset.jump === 'aero' ? 0 : sc.scrollTop + t.getBoundingClientRect().top - off(), behavior: 'smooth' }); };
+    const mark = (b) => { for (const x of nav.children) x.classList.toggle('on', x === b); };
+    sc.onscroll = () => { if (nav._raf || Date.now() < (nav._hold || 0)) return; nav._raf = requestAnimationFrame(() => { nav._raf = 0; let best = nav.firstElementChild, by = -1e9; const o = off() + 60; for (const b of nav.children) { const t = document.getElementById(b.dataset.jump); if (!t || t.hidden) continue; const y = t.getBoundingClientRect().top - o; if (y <= 0 && y > by) { by = y; best = b; } } mark(best); }); };
+    el.querySelector('.wbtns').addEventListener('click', (e) => { const b = e.target.closest('[data-gstep]'); if (!b) return; const L = STATE.list.filter((x) => x.dateKey === STATE.games.get(id)?.dateKey).sort((a, c) => a.date - c.date || (a.id < c.id ? -1 : 1)), i = L.findIndex((x) => x.id === id), n = L[(i + +b.dataset.gstep + L.length) % L.length]; if (n && n.id !== id) { location.hash = 'game-' + n.id; sc.scrollTop = 0; } });
+  }
+  function navPaint(g, buys) { const nav = $('#fNav'); if (!nav) return; for (const b of nav.children) { const t = document.getElementById(b.dataset.jump); b.hidden = !t || t.hidden; if (b.dataset.jump === 'fSec1' && buys != null) { const n = buys ? String(buys) : ''; if (b.lastElementChild.textContent !== n) b.lastElementChild.textContent = n; } } }
   // ---------- Pick Finder ----------
   function openFinder(id) {
     const g = STATE.games.get(id);
@@ -8204,38 +8470,39 @@ const UI = (() => {
     closeFinder(true);
     const el = $('#finder');
     el.innerHTML = `<div class="fwin window" role="dialog" aria-label="Pick Finder">
-      <div class="titlebar big"><span class="ticon"></span><span class="tb-t">Pick Finder — ${U.esc(g.away.abbr)} @ ${U.esc(g.home.abbr)}</span>
-        <span class="wbtns"><button class="wb cl" id="fClose" aria-label="Close Pick Finder">✕</button></span></div>
+      <div class="titlebar big"><span class="ticon"></span><span class="tb-t">${U.esc(g.away.abbr)} @ ${U.esc(g.home.abbr)}</span>
+        <span class="wbtns"><button class="wb nx" data-gstep="-1" aria-label="Previous game">‹</button><button class="wb nx" data-gstep="1" aria-label="Next game">›</button><button class="wb cl" id="fClose" aria-label="Close Pick Finder">✕</button></span></div>
+      <nav class="fnav" id="fNav" aria-label="Sections of this game">${[['aero', 'Court'], ['fPbpBox', 'Plays'], ['fSec1', 'Picks'], ['fSec2', 'Parlay'], ['fBoxBox', 'Box'], ['fRosBox', 'Injuries']].map(([id, t], i) => `<button data-jump="${id}"${i ? '' : ' class="on"'}>${t}<i></i></button>`).join('')}</nav>
       <div class="fbody">
-        <section class="fhero">
-          <div class="aero"><div class="courtbox big"><canvas class="court"></canvas><i class="shine"></i></div><div id="fPc"></div></div>
+        <section class="fhero" id="aero">
+          <div class="aero"><div class="courtbox big"><canvas class="court"></canvas><i class="shine"></i><div class="jumbo" id="fJumbo" role="status"></div></div><div id="fPc"></div></div>
           <div class="lcd big">
             <div class="tm away">${logoImg(g.away)}<div><b>${U.esc(g.away.abbr)}</b><small class="rec">${U.esc(g.away.record)}</small></div></div>
             <div class="mid"><span class="sc sa"></span><span class="clk"><b></b><small></small></span><span class="sc sh"></span></div>
             <div class="tm home"><div><b>${U.esc(g.home.abbr)}</b><small class="rec">${U.esc(g.home.record)}</small></div>${logoImg(g.home)}</div>
           </div>
-          <details class="pane fold" id="fPbpBox" hidden><summary><h3><span class="ico i-list"></span>Play by Play<small id="fPbpN"></small></h3></summary><div id="fPbp"></div></details>
+          <section class="pane plg" id="fPbpBox" hidden><h3><span class="ico i-list"></span>Play by Play<small id="fPbpN"></small><button class="gel xs" id="fPbpS" data-pls>Scores only</button></h3><div id="fPlog" class="plog"></div></section>
           <div class="qtab" id="fQtab"></div>
           ${wpBarHTML()}
           <div class="wpt" id="fOdds"></div>
           <div id="fRadar"></div>
           <details class="pane fold" id="fBoxBox" open hidden><summary><h3><span class="ico i-board"></span>Live Box Score</h3></summary><div id="fBoxS"></div></details>
-          <div class="probs" id="fProbs"></div>
-          <div class="lineq" id="fLines"></div>
+          <div class="numb"><div class="probs" id="fProbs"></div><div class="lineq" id="fLines"></div></div>
         </section>
         <div class="toolbar" role="toolbar">
-          <div class="seg" id="fFilter">${[['all', 'All'], ['live', 'Live'], ['prop', 'Props'], ['line', 'Lines'], ['seg', 'Qtrs/Halves']].map(([k, l]) => `<button class="chip${F.filter === k ? ' on' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
+          <div class="seg" id="fFilter">${[['all', 'All'], ['live', 'Live'], ['prop', 'Props'], ['line', 'Lines'], ['seg', 'Quarters']].map(([k, l]) => `<button class="chip${F.filter === k ? ' on' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
+          <details class="fmore"><summary class="gel">Filters</summary><div>
           <label class="chk"><input type="checkbox" id="fPlay" ${F.playable ? 'checked' : ''}> Buy zone only</label>
           <label class="chk"><input type="checkbox" id="fNoCombo" ${F.noCombo ? 'checked' : ''}> Hide PRA &amp; combos</label>
           <label class="chk"><input type="checkbox" id="fBest" ${F.allRungs ? '' : 'checked'}> Best rung only</label>
-          <label class="sel">Min hit <select id="fMinP">${[0, 0.4, 0.5, 0.6, 0.7].map((v) => `<option value="${v}"${Math.abs(F.minP - v) < 1e-6 ? ' selected' : ''}>${v ? v * 100 + '%' : 'Any'}</option>`).join('')}</select></label>
+          <label class="sel">Min hit <select id="fMinP">${[0, 0.4, 0.5, 0.6, 0.7].map((v) => `<option value="${v}"${Math.abs(F.minP - v) < 1e-6 ? ' selected' : ''}>${v ? v * 100 + '%' : 'Any'}</option>`).join('')}</select></label></div></details>
         </div>
         <details class="pane fold" id="fSec1" open><summary><h3><span class="ico i-list"></span>Best Picks<small id="fUpd"></small></h3></summary><div id="fList" class="plist"></div></details>
         <details class="pane fold" id="fSec2" open><summary><h3><span class="ico i-parlay"></span>Best Parlay<small id="fParN"></small></h3></summary><div id="fParlays" class="plist"></div></details>
-        <section class="pane roster"><h3><span class="ico i-roster"></span>Verified Roster / Injury Status</h3><div id="fRoster"></div></section>
+        <section class="pane roster" id="fRosBox"><h3><span class="ico i-roster"></span>Injury Report</h3><div id="fRoster"></div></section>
         <section class="pane"><h3><span class="ico i-map"></span>Edge Map<small id="fCount"></small></h3><div id="fChart" class="chart"></div></section>
         <details class="pane fold buynow" id="fBuyBox"><summary><h3><span class="ico i-buy"></span>Buy Now<small id="fBuyN"></small></h3></summary><div id="fBuy"></div></details>
-        <details class="pane fold" id="fCustomBox"><summary><h3><span class="ico i-custom"></span>Build Your Own Pick<small>any market · any line</small></h3></summary><div id="fCustom" class="cpwrap"></div></details>
+        <details class="pane fold" id="fCustomBox"><summary><h3><span class="ico i-custom"></span>Build a Pick<small>any line</small></h3></summary><div id="fCustom" class="cpwrap"></div></details>
         <details class="pane fold" id="fFeedBox"><summary><h3><span class="ico i-feed"></span>Live Pick Feed<small>buy-zone entries</small></h3></summary><ol id="fFeed" class="feed"></ol></details>
         <details class="pane fold" id="fBoardBox"><summary><h3><span class="ico i-board"></span>Projection Board</h3></summary><div id="fBoard"></div></details>
         <details class="pane fold" id="fIntelBox"><summary><h3><span class="ico i-intel"></span>Matchup Intel</h3></summary><div id="fIntel" class="intel"></div></details>
@@ -8249,7 +8516,7 @@ const UI = (() => {
     document.body.classList.add('finder-open');
     const court = COURT.create($('canvas', el), { big: true });
     court.setGame(g);
-    finder = { id, court, el }; LIVE.open(g); $('.fhero', el).addEventListener('click', (e) => { const x = STATE.games.get(id); if (x) LIVE.click(e, x); }); $('#fPbpBox').addEventListener('toggle', () => { const x = STATE.games.get(id); if (x) LIVE.paint(x); });
+    finder = { id, court, el }; LIVE.open(g); navInit(el, id); $('.fhero', el).addEventListener('click', (e) => { const x = STATE.games.get(id); if (x) LIVE.click(e, x); });
     $('#fClose').onclick = () => { clearHash(); closeFinder(); };
     $('#fFilter').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; F.filter = b.dataset.f; $$('#fFilter .chip').forEach((x) => x.classList.toggle('on', x === b)); updateFinder(true); };
     $('#fList').addEventListener('click', (e) => { if (!e.target.closest('[data-unfilter]')) return; F.minP = 0; F.noCombo = false; F.playable = false; F.filter = 'all'; U.store.set('minp3', 0); U.store.set('nocombo', false); $('#fMinP').value = '0'; $('#fNoCombo').checked = false; $('#fPlay').checked = false; $$('#fFilter .chip').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all')); updateFinder(true); });
@@ -8551,7 +8818,7 @@ const UI = (() => {
     } else {
       const side = p.kind === 'total' || p.kind === 'ot' ? 'home' : (p.yes ? p.m.side : (p.m.side === 'home' ? 'away' : 'home')) || 'home';
       const t = g[side] || g.home;
-      inner = t.logo && !NET.isDemo() ? `<img class="tl" src="${U.esc(t.logo)}" alt="" loading="lazy">` : `<i class="tp" style="--c:#${t.color};--c2:#${t.alt}">${U.esc(t.abbr)}</i>`;
+      inner = t.logo && !NET.isDemo() ? `<img class="tl" src="${U.esc(t.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'tp',style:'--c:#${t.color};--c2:#${t.alt}',textContent:'${U.esc(t.abbr)}'}))">` : `<i class="tp" style="--c:#${t.color};--c2:#${t.alt}">${U.esc(t.abbr)}</i>`;
     }
     return `<span class="av t-${tierC}">${inner}<b>${p.rating}</b></span>`;
   }
@@ -8668,7 +8935,7 @@ const UI = (() => {
     const el = finder.el;
     finder.court.setGame(g);
     paintTop(g);
-    VIEWS.finder(g, force);
+    VIEWS.finder(g, force); navPaint(g);
     $('#fProbs').innerHTML = probsHTML(g);
     $('#fLines').innerHTML = linesHTML(g);
     renderBuyNow(g);
@@ -8701,7 +8968,7 @@ const UI = (() => {
         if (hid) html += `<p class="hidn"><span>Your filters are hiding <b>${hid}</b> buy${hid > 1 ? 's' : ''} in this game.</span><button class="gel xs" data-unfilter>Show ${hid > 1 ? 'them' : 'it'}</button></p>`;
         if (!ord.length && !hid) html += `<p class="muted small">${!ready ? 'Holding all picks until the game-day injury report is loaded.' : g.state === 'post' ? 'This game is final.' : g.state === 'in' ? 'Nothing to buy at live prices. On 40,030 real in-game prices, live player props had no edge to find, so the real buys come before tip.' : 'No line beats its real chance after fees at this minute. Prices are re-checked every minute, and these are the ones to wait for.'}</p>`;
         if (GP) html += GP.tail;
-        $('#fUpd').textContent = ev ? `${ord.length} to buy${GP?.n ? ` · ${GP.n} close` : ''}` : '';
+        navPaint(g, ev ? ord.length : 0); $('#fUpd').textContent = ev ? `${ord.length} to buy${GP?.n ? ` · ${GP.n} close` : ''}` : '';
         if (ms.length) html += `<details class="rejbox" data-k="unpriced"${openDetails.has('unpriced') ? ' open' : ''}><summary>Unpriced model lines — not edge-verifiable (${ms.length})</summary>${openDetails.has('unpriced') ? ms.slice(0, 20).map((p) => pickHTML(p, g)).join('') : ''}</details>`;
         set('#fList', html);
       }
@@ -8882,7 +9149,7 @@ const VIEWS = (() => {
   const RISKS = [['all', 'All', 'best edge first'], ['safe', 'Safe', '50¢ and up'], ['balanced', 'Balanced', '30–50¢'], ['bold', 'Bold', '20–30¢'], ['long', 'Long shot', '8–20¢']];
   const loading = (L) => { const n = L.filter((g) => !VISION.read(g).ready).length; return n ? `<p class="load"><span class="spin s"></span>Still reading ${n} game${n > 1 ? 's' : ''}…</p>` : ''; };
   // what the test against real prices showed, in plain words
-  const PROOF = `<h4 class="vh"><i></i>How real is an edge here?</h4><ul class="bul proof"><li>We checked our past numbers against Kalshi’s real pre-game price on ${VISION.RECORD.price.props.toLocaleString('en-US')} props from ${VISION.RECORD.price.games} games. <b>Kalshi was the better forecast.</b></li><li>So every chance shown starts at Kalshi’s price and moves toward ours only as far as that test supports: about a quarter of the gap in the morning, a seventh near tip.</li><li>Tested both ways across the season, gaps under 1¢ did <b>not</b> make money, so the app no longer calls them edges. At Robinhood’s fees, ordinary gaps of 1–2¢ made nothing either, so a pick now needs 2¢, bought more than three hours early: ${PICKS.CALM.n} of those made ${PICKS.CALM.profit}¢ each, which is a lean and not proof.</li><li>One ticket per game built from steady 70–94% legs, chosen by chance against price, finished ahead when bought two or more hours before tip, in both halves of the season: +2.8¢ to +3.7¢ a contract for four legs after Robinhood’s fees. Bought in the last 90 minutes it lost a little. The swings are still large enough that luck could explain it. It assumes the combo costs what its legs multiply to; if Kalshi asks about 6% more, the profit is gone.</li><li><b>Next man up</b> is the one place our numbers beat the market: points and assists when 25+ regular minutes just went missing from the player’s own team. Players projected for 24+ minutes in that spot hit ${PICKS.NMU.rec.hit}% at a ${PICKS.NMU.rec.ask}¢ average ask, ${U.signed(PICKS.NMU.rec.profit, 1)}¢ a contract after fees on ${PICKS.NMU.rec.n} props, ahead in both halves of the season. The range runs from ${U.signed(PICKS.NMU.rec.lo, 1)}¢ to ${U.signed(PICKS.NMU.rec.hi, 1)}¢.</li><li>Live player props are priced fairly: on 40,030 real in-game prices, buying our “edges” lost money. So during games the app shows Kalshi’s chance and sells no live prop as an edge.</li><li>Live game lines and Kalshi’s combo quotes have not been tested this way. Bet small.</li></ul>`;
+  const PROOF = `<h4 class="vh"><i></i>How real is an edge here?</h4><ul class="bul proof"><li>We checked our past numbers against Kalshi’s real pre-game price on ${VISION.RECORD.price.props.toLocaleString('en-US')} props from ${VISION.RECORD.price.games} games. <b>Kalshi was the better forecast.</b></li><li>So every chance shown starts at Kalshi’s price and moves toward ours only as far as that test supports: about a quarter of the gap in the morning, a seventh near tip.</li><li>Tested both ways across the season, gaps under 1¢ did <b>not</b> make money, so the app no longer calls them edges. At Robinhood’s fees, ordinary gaps of 1–2¢ made nothing either, so a pick now needs 2¢, bought more than three hours early: ${PICKS.CALM.n} of those made ${PICKS.CALM.profit}¢ each, which is a lean and not proof.</li><li>One ticket per game built from steady 70–94% legs, chosen by chance against price, finished ahead when bought two or more hours before tip, in both halves of the season: +2.8¢ to +3.7¢ a contract for four legs after Robinhood’s fees. Bought in the last 90 minutes it lost a little. The swings are still large enough that luck could explain it. It assumes the combo costs what its legs multiply to; if Kalshi asks about 6% more, the profit is gone.</li><li><b>Next man up</b> is the one place our numbers beat the market: points and assists when 32+ regular minutes just went missing from the player’s own team. Players projected for 24+ minutes in that spot hit ${PICKS.NMU.rec.hit}% at a ${PICKS.NMU.rec.ask}¢ average ask, ${U.signed(PICKS.NMU.rec.profit, 1)}¢ a contract after fees on ${PICKS.NMU.rec.n} props, ahead in both halves of the season. The range runs from ${U.signed(PICKS.NMU.rec.lo, 1)}¢ to ${U.signed(PICKS.NMU.rec.hi, 1)}¢.</li><li>Live player props are priced fairly: on 40,030 real in-game prices, buying our “edges” lost money. So during games the app shows Kalshi’s chance and sells no live prop as an edge.</li><li>Live game lines and Kalshi’s combo quotes have not been tested this way. Bet small.</li></ul>`;
   function tixVision(L) {
     const B = VISION.board(L), gid = VS.gid === 'all' ? null : VS.gid, S = VISION.shortlist(B, { risk: VS.risk, n: VS.n, mix: VS.mix, sort: VS.sort, gid }, VS.all ? 24 : 8), rec = VISION.record(), rn = RISKS.find((x) => x[0] === VS.risk);
     const PG = VS.mix === 'mix' ? { list: [], none: [] } : VISION.perGame(L, { risk: VS.risk, n: VS.n, sort: VS.sort, gid }), inPG = new Set(PG.list.map((c) => c.id)); for (const k of ['live', 'near', 'wait']) S[k] = S[k].filter((c) => !inPG.has(c.id));
@@ -8965,7 +9232,7 @@ const VIEWS = (() => {
   }
   function renderFavs(force) {
     if (!force && (touching() || document.activeElement?.id === 'fQ')) return; const box = $('#favsView');
-    if (!$('#fvList')) box.innerHTML = '<div class="vhead"><div class="eye st"><i></i></div><div><h2>Favorites</h2><p>Your saved picks, checked again before every game</p></div></div><div id="fvList" class="fvl"></div><div id="fvForm"></div>';
+    if (!$('#fvList')) box.innerHTML = '<div class="vhead"><div class="eye st"><i></i></div><div><h2>Favorites</h2><p>Rechecked before every game</p></div></div><div id="fvList" class="fvl"></div><div id="fvForm"></div>';
     const L = FAVS.list(); set($('#fvList'), L.map(favCard).join('') || '<div class="window vempty"><p>No saved picks yet. Save one below, or tap the star on any pick.</p></div>');
     if (force) set($('#fvForm'), favForm());
   }
@@ -9016,9 +9283,10 @@ const VIEWS = (() => {
     const side = BX.side[g.id] || 'away', sideOf = (p) => p.ha || (String(p.teamId) === String(g.home.id) ? 'home' : 'away'), L = box.players.filter((p) => sideOf(p) === side && p.min > 0).sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || b.min - a.min), now = Date.now();
     const sum = (k) => U.sum(L.map((p) => p[k] || 0)), val = (p, k) => (k === 't3' ? `${p.fg3m || 0}/${p.fg3a || 0}` : k === 't2' ? `${(p.fgm || 0) - (p.fg3m || 0)}/${(p.fga || 0) - (p.fg3a || 0)}` : k === 'pm' ? ((p.pm || 0) > 0 ? '+' : (p.pm || 0) < 0 ? '−' : '') + Math.abs(p.pm || 0) : String(p[k] || 0));
     const cell = (p, k) => { const v = val(p, k), id = g.id + p.name + k, o = BX.prev.get(id); if (!o || o.v !== v) BX.prev.set(id, { v, at: o ? now : 0 }); return `<td class="${[tone(g, p, k), now - BX.prev.get(id).at < 3000 ? 'fl' : '', v === '0' || v === '0/0' ? 'z' : '', /^t[23]$/.test(k) ? 'fr' : ''].filter(Boolean).join(' ')}">${v}</td>`; };
+    const LN = new Map(); for (const p of L) { const n = last(p.name); LN.set(n, (LN.get(n) || 0) + 1); } const bn = (p) => (LN.get(last(p.name)) > 1 ? `${p.name[0]}. ${last(p.name)}` : last(p.name));
     const T = { pts: sum('pts'), reb: sum('reb'), ast: sum('ast'), fg3m: sum('fg3m'), fg3a: sum('fg3a'), fgm: sum('fgm'), fga: sum('fga'), blk: sum('blk'), stl: sum('stl'), pm: g[side].score - g[side === 'home' ? 'away' : 'home'].score };
     return `<div class="segs t">${['away', 'home'].map((s) => `<button class="${s === side ? 'on' : ''}" data-bxs="${g.id}|${s}"><b>${E(g[s].name)}</b><small>${g[s].score}</small></button>`).join('')}</div>
-      <table class="bxs"><thead><tr><th>Player</th>${COLS.map((c) => `<th class="${/^t[23]$/.test(c[0]) ? 'fr' : ''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map((p) => `<tr class="${p.starter ? 'st' : ''}"><th><b>${E(p.short || p.name)}</b><small>${Math.round(p.min)} min${p.pf >= 4 ? ` · <em>${p.pf} fouls</em>` : ''}</small></th>${COLS.map((c) => cell(p, c[0])).join('')}</tr>`).join('')}<tr class="tt"><th>Team</th>${COLS.map(([k]) => `<td${/^t[23]$/.test(k) ? ' class="fr"' : ''}>${val(T, k)}</td>`).join('')}</tr></tbody></table>
+      <table class="bxs"><thead><tr><th>Player</th>${COLS.map((c) => `<th class="${/^t[23]$/.test(c[0]) ? 'fr' : ''}">${c[1]}</th>`).join('')}</tr></thead><tbody>${L.map((p) => `<tr class="${p.starter ? 'st' : ''}"><th aria-label="${E(p.name)}"><b>${p.jersey !== '' && p.jersey != null ? `<i class="jn">#${E(p.jersey)}</i> ` : ''}<span${bn(p).length > 10 ? ' class="lng"' : ''}>${E(bn(p))}</span></b><small>${Math.round(p.min)} min${p.pf >= 4 ? ` · <em>${p.pf} fouls</em>` : ''}</small></th>${COLS.map((c) => cell(p, c[0])).join('')}</tr>`).join('')}<tr class="tt"><th>Team</th>${COLS.map(([k]) => `<td${/^t[23]$/.test(k) ? ' class="fr"' : ''}>${val(T, k)}</td>`).join('')}</tr></tbody></table>
       <p class="muted small bxn"><i class="hi">Green</i> is well above his own average for the minutes, or big for anyone. <i class="lo">Red</i> is well below.${g.state === 'in' ? ` Updated ${Math.max(0, Math.round((now - box.at) / 1000))}s ago.` : ''}</p>`;
   }
   function boxPaint(g) { const bx = $('#fBoxBox'); if (!bx) return; bx.hidden = g.state === 'pre'; if (!bx.hidden && bx.open) UI.morph($('#fBoxS'), boxHTML(g)); }
@@ -9091,7 +9359,7 @@ const VIEWS = (() => {
 
   // ---------- comeback radar ----------
   function gaugeHTML(g, o = {}) {
-    const c = RADAR.gauge(g); if (!c) return '';
+    const c = RADAR.gauge(g); if (!c || (c.lead < 0.04 && !c.hot)) return ''; // a 39-point hole is not a comeback watch
     return `<div class="rad${c.hot ? ' hot' : ''}"${o.open ? ` data-open="${g.id}" role="button" tabindex="0"` : ''}><div class="rad-d" style="--v:${U.clamp(c.lead, 0, 1)}"><b>${P(c.lead)}</b></div><div class="rad-t"><b>${E(g[c.side].name)} down ${c.D}${c.max > c.D ? `, was ${c.max}` : ''}${c.hot ? '<em>COMEBACK</em>' : ''}</b><span>${P(c.lead)} to take the lead · ${P(c.win)} to win${c.up >= 0.03 ? ` · up ${Math.round(c.up * 100)} from the low` : ''}</span>${c.why.length ? `<small>${E(c.why.join(' · '))}</small>` : ''}</div></div>`;
   }
   let radOpen = false;
@@ -9115,16 +9383,17 @@ const VIEWS = (() => {
   function renderRadar() {
     const now = Date.now(), L = STATE.list.filter((g) => g.state === 'in'), soon = STATE.list.some((g) => g.state === 'pre' && g.date > now && g.date - now < FLASH.HOURS * 3600e3), box = $('#radarBox'), F = VISION.fast(), H = L.map((g) => ({ g, h: gaugeHTML(g, { open: 1 }), u: RADAR.gauge(g)?.up || 0 })).filter((x) => x.h).sort((a, b) => b.u - a.u);
     box.hidden = NET.isDemo() ? !L.length : !L.length && !soon; if (box.hidden) return; const st = KALSHI.status(), age = st.snapAt ? Math.max(1, Math.round((now - st.snapAt) / 60e3)) : null, R = FLASH.RECORD;
+    box.classList.toggle('quiet', !F.length && !H.some((x) => RADAR.gauge(x.g)?.hot));
     set($('#radN'), F.length ? `${F.length} fast pick${F.length > 1 ? 's' : ''} open` : '');
     set($('#radarList'), (soon && !NET.isDemo() ? `<h4 class="vh"><i></i>Fast picks</h4>${F.map(fastHTML).join('') || `<p class="muted small">${!st.watched || age == null ? 'Connecting to the price watcher…' : age > 6 ? `Prices are ${age} min old, so fast picks are paused.` : `No line is mispriced right now. Prices checked ${age} min ago.`}</p>`}${F.length ? `<p class="muted small">Tested on ${R.games} games: ${R.all.n} picks like these hit ${R.all.hit}% at a ${R.all.ask}¢ average price, ${U.signed(R.all.profit, 0)}¢ a contract after fees (likely range ${U.signed(R.all.lo, 0)} to ${U.signed(R.all.hi, 0)}). The price is what pays, and so is speed: the ones still open an hour later lost ${Math.abs(R.still.profit)}¢ a contract.</p>` : ''}` : '')
-      + (L.length ? `<h4 class="vh"><i></i>Comebacks</h4>${H.map((x) => x.h).join('') || '<p class="muted small">Every live game is close. The radar speaks up when a team that trailed by 8 or more starts turning it.</p>'}` : '')
+      + (L.length ? `<h4 class="vh"><i></i>Comebacks</h4>${H.map((x) => x.h).join('') || '<p class="muted small">No comeback building. The radar speaks up when a team that trailed by 8 or more starts turning it.</p>'}` : '')
       + `<details class="more"${radOpen ? ' open' : ''} data-radset><summary>Alerts</summary><div class="rad-f"><label class="swt"><input type="checkbox" data-rad="on"${RADAR.on ? ' checked' : ''}><i></i>Alerts in the app</label></div>${phoneHTML()}<p class="muted small">In ${RADAR.RECORD.alerts} past comeback alerts, ${RADAR.RECORD.led}% of the teams took the lead and ${RADAR.RECORD.won}% won, with about ${RADAR.RECORD.warn} minutes of warning. Buying every one of those teams to win made ${U.signed(RADAR.RECORD.buy[0], 0)}¢ a contract over the season, but ${U.signed(RADAR.RECORD.buy[1], 0)}¢ in the first half and ${U.signed(RADAR.RECORD.buy[2], 0)}¢ in the second, so treat a comeback alert as news, not a proven bet. (That test paid Kalshi’s fees; Robinhood’s cost up to 1¢ more.) Live player props get no fast alerts: on 40,030 real in-game prices, no edge survived testing.</p></details>`);
   }
-  let alT = 0; const alQ = [];
+  let alT = 0; const alQ = [], SV = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`, ALI = { flash: SV('<path d="M13 2.500 5 13.500h6l-1 8 8-11h-6z" fill="currentColor"/>'), nmu: SV('<circle cx="9" cy="8" r="3.600"/><path d="M2.500 20c.6-4 3-6 6.500-6 1.500 0 2.800.4 3.800 1.100M18 21v-8M14.500 16l3.500-3.500 3.500 3.500"/>'), come: SV('<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>') };
   function alert(x) {
     if (x.k !== 'flash' && UI.finderId() === x.g) return; // already watching it
     if (!$('#alert').hidden) { if (alQ.length < 4) alQ.push(x); return; }
-    const a = $('#alert'); a.innerHTML = `<i class="${x.k}"></i><span><b>${E(x.t)}</b><small>${E(x.n)} · ${E(x.clock)} · ${E(x.d)}</small></span>`; if (x.k === 'flash') { delete a.dataset.open; a.dataset.fast = '1'; } else { delete a.dataset.fast; a.dataset.open = x.g; } a.hidden = false; a.classList.remove('in'); void a.offsetWidth; a.classList.add('in'); clearTimeout(alT); alT = setTimeout(alDone, x.k === 'flash' ? 11000 : 7500);
+    const a = $('#alert'); a.innerHTML = `<i class="${x.k}">${ALI[x.k] || ALI.come}</i><span><b>${E(x.t)}</b><small>${E(x.d)} ${E(x.n)}, ${E(x.clock)}.</small></span><span class="alx" data-alx role="button" aria-label="Dismiss">✕</span>`; if (x.k === 'flash') { delete a.dataset.open; a.dataset.fast = '1'; } else { delete a.dataset.fast; a.dataset.open = x.g; } a.hidden = false; a.classList.remove('in'); void a.offsetWidth; a.classList.add('in'); clearTimeout(alT); alT = setTimeout(alDone, x.k === 'flash' ? 11000 : 7500);
   }
 
   function alDone() { clearTimeout(alT); $('#alert').hidden = true; const n = alQ.shift(); if (n) setTimeout(() => alert(n), 350); }
@@ -9138,9 +9407,9 @@ const VIEWS = (() => {
   function wall() {
     const c = $('#wall'); if (!c) return; const w = window.innerWidth, h = Math.max(window.innerHeight, screen.height && w < 900 ? screen.height : 0), d = Math.min(2, window.devicePixelRatio || 1); if (c._w === w) return; c._w = w; c.width = w * d; c.height = h * d; c.style.height = h + 'px';
     const x = c.getContext('2d'), rnd = U.rng(7); x.scale(d, d);
-    let gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0a1f45'); gr.addColorStop(0.45, '#061430'); gr.addColorStop(1, '#030a1a'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    let gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#36b3ff'); gr.addColorStop(0.2, '#1684ea'); gr.addColorStop(0.52, '#0a55b8'); gr.addColorStop(1, '#052a6c'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
     const glow = (cx, cy, r, col) => { const q = x.createRadialGradient(cx, cy, 0, cx, cy, r); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, w, h); };
-    glow(w * 0.1, 0, w * 0.9, 'rgba(40,130,255,.38)'); glow(w, h * 0.3, w * 0.8, 'rgba(0,190,220,.22)'); glow(w * 0.2, h, w, 'rgba(30,90,230,.25)');
+    glow(w * 0.1, 0, w * 0.9, 'rgba(190,240,255,.55)'); glow(w, h * 0.3, w * 0.8, 'rgba(60,225,255,.4)'); glow(w * 0.2, h, w, 'rgba(40,150,255,.4)');
     // sweeping ribbons
     x.lineCap = 'round'; for (let i = 0; i < 9; i++) { const y = h * (0.12 + i * 0.022); x.beginPath(); x.moveTo(-40, y + i * 9); x.bezierCurveTo(w * 0.3, y - h * 0.12, w * 0.6, y + h * 0.2, w + 40, y - h * 0.02 - i * 7); x.strokeStyle = `rgba(${i % 3 ? '110,200,255' : '180,240,255'},${0.05 + (i % 3 ? 0 : 0.07)})`; x.lineWidth = i % 3 ? 7 : 1.4; x.stroke(); }
     // rings and bokeh
@@ -9165,6 +9434,7 @@ const VIEWS = (() => {
 
   function onClick(e) {
     const t = (s) => e.target.closest(s); let b;
+    if (t('[data-alx]')) { alQ.length = 0; return alDone(); }
     if ((b = t('#dock [data-t]'))) { if (cur === b.dataset.t) window.scrollTo({ top: 0, behavior: 'smooth' }); return show(b.dataset.t); }
     if ((b = t('[data-vadd]'))) return addLeg(b); if ((b = t('[data-tix]'))) return addTix(b);
     if ((b = t('[data-star],[data-funsave]'))) { const [id, stat, k, n] = (b.dataset.star || b.dataset.funsave).split('|'), on = FAVS.toggle({ id, stat, k: +k, n }); b.classList.toggle('on', on); MYB.toast(on ? 'Saved to Favorites' : 'Removed from Favorites'); return cur === 'favs' ? renderFavs(true) : 0; }
@@ -9718,7 +9988,7 @@ const MYB = (() => {
   function betHTML(b, R) {
     const st = R.status, hold = st === 'hit' ? 100 : st === 'lost' ? 0 : R.p == null ? '—' : Math.round(U.clamp(R.p, 0.01, 0.99) * 100);
     const ask = R.ask, chg = ask != null ? (ask - b.paid) / b.paid : null;
-    const pill = st === 'hit' ? '<span class="bst hit">HIT ✓</span>' : st === 'lost' ? '<span class="bst lost">LOST</span>' : R.sell ? '<span class="bst sell">SELL</span>' : (R.ev[0]?.g?.state === 'in' || R.ev.some((e) => e.g?.state === 'in')) ? '<span class="bst live">LIVE</span>' : '<span class="bst pre">OPEN</span>';
+    const pill = b.noRes && st !== 'hit' && st !== 'lost' ? '<span class="bst pre">NO RESULT</span>' : st === 'hit' ? '<span class="bst hit">HIT ✓</span>' : st === 'lost' ? '<span class="bst lost">LOST</span>' : R.sell ? '<span class="bst sell">SELL</span>' : (R.ev[0]?.g?.state === 'in' || R.ev.some((e) => e.g?.state === 'in')) ? '<span class="bst live">LIVE</span>' : '<span class="bst pre">OPEN</span>';
     const row = UI.statRow([['Paid price', cc(b.paid)], ['Live ask', cc(ask)], ['Change', chg == null ? '—' : U.signed(chg * 100, 1) + '%', chg == null ? '' : chg >= 0 ? 'pos' : 'neg'], ['Hold confidence', hold === '—' ? '—' : hold + '%', holdCls(R.p, st)]]);
     const sell = R.sell ? `<div class="sellnow" role="alert"><b>SELL NOW</b><span>${U.esc(R.sell.why)}</span></div>` : '';
     const foot = `<div class="bfoot"><span>${b.n ? `${b.n} contracts · $${(b.n * (b.paid + U.fee(b.paid))).toFixed(2)} · ` : ''}Added ${new Date(b.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><button class="bx" data-rm="${b.id}">Remove</button></div>`;
@@ -9761,16 +10031,17 @@ const MYB = (() => {
       if (box._h !== h) { box.innerHTML = h; box._h = h; box._rows = null; }
       return;
     }
-    if (!box._rows) { box.innerHTML = '<div class="bets-h window"><span id="betsSum"></span></div><div class="bets" id="betsList"></div>'; box._h = null; box._rows = new Map(); }
+    if (!box._rows) { box.innerHTML = '<div class="bets-h window"><span id="betsSum"></span></div><div class="bets" id="betsList"></div><details class="pane fold bold" id="betsOld"><summary><h3>Settled<small id="betsOldN"></small></h3></summary><div class="bets" id="betsDone"></div></details>'; box._h = null; box._rows = new Map(); }
     const list = $('#betsList', box);
     const R = bets.map((b) => ({ b, R: evalBet(b) }));
     // persist settlement
     for (const { b, R: r } of R) { const done = r.status === 'hit' || r.status === 'lost'; if (done !== !!b.done) { b.done = done; dirty = true; } }
     if (dirty) { dirty = false; save(); }
-    const rank = (x) => (x.R.sell ? 0 : !x.b.done ? 1 : 2);
+    const shut = (b) => b.done || b.noRes, rank = (x) => (shut(x.b) ? 2 : x.R.sell ? 0 : 1);
     R.sort((a, c) => rank(a) - rank(c) || (a.b.done ? (c.b.legs[0].last?.at || c.b.at) - (a.b.legs[0].last?.at || a.b.at) : c.b.at - a.b.at));
-    const open = R.filter((x) => !x.b.done), won = R.filter((x) => x.R.status === 'hit').length, lost = R.filter((x) => x.R.status === 'lost').length, sells = R.filter((x) => x.R.sell).length;
+    const open = R.filter((x) => !shut(x.b)), won = R.filter((x) => x.R.status === 'hit').length, lost = R.filter((x) => x.R.status === 'lost').length, sells = open.filter((x) => x.R.sell).length, none = R.filter((x) => x.b.noRes && !x.b.done).length;
     $('#betsSum', box).innerHTML = `<b>${open.length}</b> open · <b class="pos">${won}</b> won · <b class="neg">${lost}</b> lost${sells ? ` · <b class="sellc">${sells} SELL NOW</b>` : ''}${trackHTML(R)}<small>Live prices refresh every second · positions are saved on this device</small>`;
+    const old = $('#betsDone', box), shutN = R.length - open.length; $('#betsOld', box).hidden = !shutN; { const t = `${shutN}${none ? ` · ${none} with no result` : ''}`; if ($('#betsOldN', box).textContent !== t) $('#betsOldN', box).textContent = t; } if (!list._e) { list._e = document.createElement('p'); list._e.className = 'muted small bempty'; list._e.textContent = 'No open bets. Tap the green + on any pick to add one.'; } if (!open.length) list.prepend(list._e); else list._e.remove();
     const keep = new Set();
     for (const { b, R: r } of R) {
       keep.add(b.id);
@@ -9780,7 +10051,7 @@ const MYB = (() => {
       if (el.className !== cls) el.className = cls;
       const h = betHTML(b, r);
       if (el._h !== h) { el.innerHTML = h; el._h = h; }
-      list.appendChild(el);
+      (shut(b) ? old : list).appendChild(el);
     }
     for (const [id, el] of box._rows) if (!keep.has(id)) { el.remove(); box._rows.delete(id); }
   }
@@ -9790,7 +10061,7 @@ const MYB = (() => {
     load();
     let any = false;
     for (const b of bets) {
-      if (b.done) { alerted.delete(b.id); continue; }
+      if (b.done || b.noRes) { alerted.delete(b.id); continue; }
       const r = evalBet(b);
       const k = r.sell?.kind || null;
       if (k && alerted.get(b.id) !== k) {
@@ -9808,6 +10079,7 @@ const MYB = (() => {
   let tickN = 0;
   function tick() {
     load();
+    if (STATE.loaded && tickN % 6 === 0) expire();
     renderFab();
     if (view === 'bets') render();
     if (sheetOpen) renderSheet(false);
@@ -9815,15 +10087,21 @@ const MYB = (() => {
     renderDatesBadge();
   }
 
+  /** legs of games that are over leave the parlay builder, with a note; bets whose game day is two days gone with no result are filed */
+  function expire() {
+    const day = NET.isDemo() ? U.etDateKey() : U.dayKey(), over = (L) => { const g = STATE.games.get(L.gameId); return g ? g.state === 'post' : !!L.dateKey && L.dateKey < day; };
+    const keep = slip.filter((L) => !over(L)), n = slip.length - keep.length; if (n) { slip = keep; saveSlip(); anCache = null; slipEval = null; if (sheetOpen) { if (slip.length) renderSheet(true); else closeSheet(); } toast(`Removed ${n} finished pick${n > 1 ? 's' : ''} from your parlay`); }
+    const old = U.addDaysKey(day, -2); let ch = false; for (const b of bets) if (!b.done && !b.noRes && b.legs.every((L) => L.dateKey && L.dateKey < old)) { b.noRes = true; ch = true; } if (ch) save();
+  }
   // games that need live data: unsettled bets and builder legs
   function watch() {
     load();
     const s = new Set();
-    for (const b of bets) if (!b.done) for (const L of b.legs) s.add(L.gameId);
+    for (const b of bets) if (!b.done && !b.noRes) for (const L of b.legs) s.add(L.gameId);
     for (const L of slip) s.add(L.gameId);
     return [...s];
   }
-  function dateKeys() { load(); const s = new Set(); for (const b of bets) if (!b.done) for (const L of b.legs) if (L.dateKey) s.add(L.dateKey); for (const L of slip) if (L.dateKey) s.add(L.dateKey); return [...s]; }
+  function dateKeys() { load(); const s = new Set(); for (const b of bets) if (!b.done && !b.noRes) for (const L of b.legs) if (L.dateKey) s.add(L.dateKey); for (const L of slip) if (L.dateKey) s.add(L.dateKey); return [...s]; }
 
   function init() {
     const add = (html) => { const d = document.createElement('div'); d.innerHTML = html; const el = d.firstElementChild; document.body.appendChild(el); return el; };
@@ -10126,7 +10404,7 @@ const APP = (() => {
         const rec = INTEL.get(g.id);
         const hasProps = KALSHI.marketsFor(g.kkey).some((m) => m.kind === 'prop');
         const needProps = rec && !rec.loading && rec.players.size === 0 && Date.now() - (g._bgAt || 0) > 10000;
-        if (!rec || needProps || Date.now() - (g._bgAt || 0) > (g.state === 'in' ? 60000 : 300000)) {
+        if (!rec || needProps || Date.now() - (g._bgAt || 0) > (g.state === 'in' ? 60000 : INTEL.ttl(g))) {
           g._bgAt = Date.now();
           await INTEL.ensure(g, { props: true, deep: true }); // logs load even without Kalshi props (model picks)
           break; // one game per cycle to stay gentle
@@ -10153,8 +10431,9 @@ const APP = (() => {
     }
   }
 
-  let vAt = 0;
+  let vAt = 0, dayAt = 0;
   function uiTick() {
+    if (Date.now() - dayAt > 15e3) { dayAt = Date.now(); rollover(); }
     evaluateAll();
     UI.renderGames();
     UI.renderTicker();
@@ -10166,13 +10445,21 @@ const APP = (() => {
     UI.renderFeeds();
   }
 
+  const today = () => (NET.isDemo() ? U.etDateKey() : U.dayKey());
+  /** a new basketball day: yesterday's games, picks and tickets leave the app */
+  function rollover() {
+    const k = today(); if (NET.isDemo() || !STATE.todayKey || k === STATE.todayKey) return false; const was = STATE.todayKey, keep = new Set([STATE.focus, ...MYB.watch()]);
+    STATE.todayKey = k; STATE.dates = Array.from({ length: 7 }, (_, i) => U.addDaysKey(k, i)); if (STATE.dateKey < k || STATE.dateKey === was) STATE.dateKey = k;
+    for (const [id, g] of STATE.games) if (g.dateKey < k && !keep.has(id)) { STATE.games.delete(id); STATE.box.delete(id); evalAt.delete(id); }
+    got.clear(); resort(); UI.renderDates(); UI.renderGames(); pollScores().then(() => { UI.renderGames(); return KALSHI.discover(); }).catch(() => { }); setTimeout(() => loadDate(STATE.dates[1]).catch(() => { }), 5000); return true;
+  }
   async function boot() {
     U.setGold(!!U.store.get('gold', false));
     STATE.gen++;
     const gen = STATE.gen;
     timers.forEach(clearTimeout); timers.length = 0;
     STATE.games.clear(); got.clear(); STATE.list = []; STATE.box.clear(); STATE.statAt.clear(); STATE.loaded = false;
-    STATE.todayKey = U.etDateKey();
+    STATE.todayKey = today();
     if (!STATE.dateKey || STATE.dateKey < STATE.todayKey) STATE.dateKey = STATE.todayKey;
     STATE.dates = Array.from({ length: 7 }, (_, i) => U.addDaysKey(STATE.todayKey, i));
     UI.renderDates();
@@ -10255,7 +10542,7 @@ const APP = (() => {
     COACH.init();
     document.fonts?.ready?.then(() => COURT.invalidate());
     window.addEventListener('hashchange', route);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && STATE.loaded) { pollScores(); pollNba().catch(() => { }); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && STATE.loaded) { if (!rollover()) pollScores(); pollNba().catch(() => { }); freshen(); } });
     if (/demo/.test(location.hash) || new URLSearchParams(location.search).has('demo')) startDemo();
     else boot();
   }

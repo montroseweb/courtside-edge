@@ -486,7 +486,7 @@ const MYB = (() => {
   function betHTML(b, R) {
     const st = R.status, hold = st === 'hit' ? 100 : st === 'lost' ? 0 : R.p == null ? '—' : Math.round(U.clamp(R.p, 0.01, 0.99) * 100);
     const ask = R.ask, chg = ask != null ? (ask - b.paid) / b.paid : null;
-    const pill = st === 'hit' ? '<span class="bst hit">HIT ✓</span>' : st === 'lost' ? '<span class="bst lost">LOST</span>' : R.sell ? '<span class="bst sell">SELL</span>' : (R.ev[0]?.g?.state === 'in' || R.ev.some((e) => e.g?.state === 'in')) ? '<span class="bst live">LIVE</span>' : '<span class="bst pre">OPEN</span>';
+    const pill = b.noRes && st !== 'hit' && st !== 'lost' ? '<span class="bst pre">NO RESULT</span>' : st === 'hit' ? '<span class="bst hit">HIT ✓</span>' : st === 'lost' ? '<span class="bst lost">LOST</span>' : R.sell ? '<span class="bst sell">SELL</span>' : (R.ev[0]?.g?.state === 'in' || R.ev.some((e) => e.g?.state === 'in')) ? '<span class="bst live">LIVE</span>' : '<span class="bst pre">OPEN</span>';
     const row = UI.statRow([['Paid price', cc(b.paid)], ['Live ask', cc(ask)], ['Change', chg == null ? '—' : U.signed(chg * 100, 1) + '%', chg == null ? '' : chg >= 0 ? 'pos' : 'neg'], ['Hold confidence', hold === '—' ? '—' : hold + '%', holdCls(R.p, st)]]);
     const sell = R.sell ? `<div class="sellnow" role="alert"><b>SELL NOW</b><span>${U.esc(R.sell.why)}</span></div>` : '';
     const foot = `<div class="bfoot"><span>${b.n ? `${b.n} contracts · $${(b.n * (b.paid + U.fee(b.paid))).toFixed(2)} · ` : ''}Added ${new Date(b.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><button class="bx" data-rm="${b.id}">Remove</button></div>`;
@@ -529,16 +529,17 @@ const MYB = (() => {
       if (box._h !== h) { box.innerHTML = h; box._h = h; box._rows = null; }
       return;
     }
-    if (!box._rows) { box.innerHTML = '<div class="bets-h window"><span id="betsSum"></span></div><div class="bets" id="betsList"></div>'; box._h = null; box._rows = new Map(); }
+    if (!box._rows) { box.innerHTML = '<div class="bets-h window"><span id="betsSum"></span></div><div class="bets" id="betsList"></div><details class="pane fold bold" id="betsOld"><summary><h3>Settled<small id="betsOldN"></small></h3></summary><div class="bets" id="betsDone"></div></details>'; box._h = null; box._rows = new Map(); }
     const list = $('#betsList', box);
     const R = bets.map((b) => ({ b, R: evalBet(b) }));
     // persist settlement
     for (const { b, R: r } of R) { const done = r.status === 'hit' || r.status === 'lost'; if (done !== !!b.done) { b.done = done; dirty = true; } }
     if (dirty) { dirty = false; save(); }
-    const rank = (x) => (x.R.sell ? 0 : !x.b.done ? 1 : 2);
+    const shut = (b) => b.done || b.noRes, rank = (x) => (shut(x.b) ? 2 : x.R.sell ? 0 : 1);
     R.sort((a, c) => rank(a) - rank(c) || (a.b.done ? (c.b.legs[0].last?.at || c.b.at) - (a.b.legs[0].last?.at || a.b.at) : c.b.at - a.b.at));
-    const open = R.filter((x) => !x.b.done), won = R.filter((x) => x.R.status === 'hit').length, lost = R.filter((x) => x.R.status === 'lost').length, sells = R.filter((x) => x.R.sell).length;
+    const open = R.filter((x) => !shut(x.b)), won = R.filter((x) => x.R.status === 'hit').length, lost = R.filter((x) => x.R.status === 'lost').length, sells = open.filter((x) => x.R.sell).length, none = R.filter((x) => x.b.noRes && !x.b.done).length;
     $('#betsSum', box).innerHTML = `<b>${open.length}</b> open · <b class="pos">${won}</b> won · <b class="neg">${lost}</b> lost${sells ? ` · <b class="sellc">${sells} SELL NOW</b>` : ''}${trackHTML(R)}<small>Live prices refresh every second · positions are saved on this device</small>`;
+    const old = $('#betsDone', box), shutN = R.length - open.length; $('#betsOld', box).hidden = !shutN; { const t = `${shutN}${none ? ` · ${none} with no result` : ''}`; if ($('#betsOldN', box).textContent !== t) $('#betsOldN', box).textContent = t; } if (!list._e) { list._e = document.createElement('p'); list._e.className = 'muted small bempty'; list._e.textContent = 'No open bets. Tap the green + on any pick to add one.'; } if (!open.length) list.prepend(list._e); else list._e.remove();
     const keep = new Set();
     for (const { b, R: r } of R) {
       keep.add(b.id);
@@ -548,7 +549,7 @@ const MYB = (() => {
       if (el.className !== cls) el.className = cls;
       const h = betHTML(b, r);
       if (el._h !== h) { el.innerHTML = h; el._h = h; }
-      list.appendChild(el);
+      (shut(b) ? old : list).appendChild(el);
     }
     for (const [id, el] of box._rows) if (!keep.has(id)) { el.remove(); box._rows.delete(id); }
   }
@@ -558,7 +559,7 @@ const MYB = (() => {
     load();
     let any = false;
     for (const b of bets) {
-      if (b.done) { alerted.delete(b.id); continue; }
+      if (b.done || b.noRes) { alerted.delete(b.id); continue; }
       const r = evalBet(b);
       const k = r.sell?.kind || null;
       if (k && alerted.get(b.id) !== k) {
@@ -576,6 +577,7 @@ const MYB = (() => {
   let tickN = 0;
   function tick() {
     load();
+    if (STATE.loaded && tickN % 6 === 0) expire();
     renderFab();
     if (view === 'bets') render();
     if (sheetOpen) renderSheet(false);
@@ -583,15 +585,21 @@ const MYB = (() => {
     renderDatesBadge();
   }
 
+  /** legs of games that are over leave the parlay builder, with a note; bets whose game day is two days gone with no result are filed */
+  function expire() {
+    const day = NET.isDemo() ? U.etDateKey() : U.dayKey(), over = (L) => { const g = STATE.games.get(L.gameId); return g ? g.state === 'post' : !!L.dateKey && L.dateKey < day; };
+    const keep = slip.filter((L) => !over(L)), n = slip.length - keep.length; if (n) { slip = keep; saveSlip(); anCache = null; slipEval = null; if (sheetOpen) { if (slip.length) renderSheet(true); else closeSheet(); } toast(`Removed ${n} finished pick${n > 1 ? 's' : ''} from your parlay`); }
+    const old = U.addDaysKey(day, -2); let ch = false; for (const b of bets) if (!b.done && !b.noRes && b.legs.every((L) => L.dateKey && L.dateKey < old)) { b.noRes = true; ch = true; } if (ch) save();
+  }
   // games that need live data: unsettled bets and builder legs
   function watch() {
     load();
     const s = new Set();
-    for (const b of bets) if (!b.done) for (const L of b.legs) s.add(L.gameId);
+    for (const b of bets) if (!b.done && !b.noRes) for (const L of b.legs) s.add(L.gameId);
     for (const L of slip) s.add(L.gameId);
     return [...s];
   }
-  function dateKeys() { load(); const s = new Set(); for (const b of bets) if (!b.done) for (const L of b.legs) if (L.dateKey) s.add(L.dateKey); for (const L of slip) if (L.dateKey) s.add(L.dateKey); return [...s]; }
+  function dateKeys() { load(); const s = new Set(); for (const b of bets) if (!b.done && !b.noRes) for (const L of b.legs) if (L.dateKey) s.add(L.dateKey); for (const L of slip) if (L.dateKey) s.add(L.dateKey); return [...s]; }
 
   function init() {
     const add = (html) => { const d = document.createElement('div'); d.innerHTML = html; const el = d.firstElementChild; document.body.appendChild(el); return el; };

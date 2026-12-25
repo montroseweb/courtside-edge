@@ -82,6 +82,8 @@ const U = (() => {
   }
   const ymd = ({ y, m, d }) => `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
   function etDateKey(d = new Date()) { return ymd(etParts(d)); }
+  /** the basketball day: games still running after midnight belong to the night they started */
+  function dayKey(now = Date.now()) { return etDateKey(new Date(now - 4 * 3600e3)); }
   function addDaysKey(key, n) {
     const y = +key.slice(0, 4), m = +key.slice(4, 6), d = +key.slice(6, 8);
     const dt = new Date(Date.UTC(y, m - 1, d + n, 12));
@@ -220,7 +222,7 @@ const U = (() => {
   return {
     erf, normCdf, normInv, normAtLeast, countAtLeast, clamp, lerp, sum, mean, wmean, wvar,
     amToProb, fee, breakEven, setGold, cents, pct, signed,
-    etParts, etDateKey, addDaysKey, kalshiDateCode, seasonFor, dayLabel, ago, countdown, localTime, isoDur, clockStr, fmtClock,
+    etParts, etDateKey, dayKey, addDaysKey, kalshiDateCode, seasonFor, dayLabel, ago, countdown, localTime, isoDur, clockStr, fmtClock,
     periodName, periodShort, minutesRemaining, minutesElapsed,
     normName, nameScore, esc, num, hexToRgb, rgba, shade, lum, onDark, pairColors, cdist, rng, hash, store,
   };
