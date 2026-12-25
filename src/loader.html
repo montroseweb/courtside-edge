@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080c12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Courtside">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="description" content="Live NBA courts, win probability and a Kalshi pick finder.">
+<title>Courtside Edge</title>
+<style>
+:root { --f-display: "Teko", "Arial Narrow", -apple-system, sans-serif; --f-body: -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; } body { margin: 0; background: #061430; color: #f2f7ff; font: 16px/1.45 var(--f-body); }
+#ldRetry { display: none; padding: 12px 26px; border: 1px solid #06275c; border-radius: 12px; color: #fff; font: 700 17px/1 var(--f-body); background: linear-gradient(180deg, #9ad3ff, #2f7fd6 49%, #0d4f9e 50%, #3f9be8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8); }
+/*SPLASH_CSS*/
+</style>
+</head>
+<body>
+<!--SPLASH-->
+<noscript>Courtside Edge needs JavaScript turned on.</noscript>
+<script>
+/* Small on purpose. Some static hosts stall partway through a large file, so this page stays far below that size and pulls
+   the full app (app.html) from the GitHub repo, with the host's own copy and the copy saved on the phone as backups. */
+(function () {
+  var T0 = window.__spT = Date.now(), done = false, round = 0;
+  var dir = location.pathname.replace(/[^\/]*$/, ''), hack = location.hostname === 'raw.githack.com';
+  var SRC = hack ? ['https://raw.githubusercontent.com' + dir + 'app.html', './app.html'] : ['./app.html'];
+  var el = function (id) { return document.getElementById(id); }, say = function (t) { var m = el('spMsg'); if (m) m.textContent = t; };
+  var key = new URL('./index.html', location.href).href, store = 'caches' in window;
+  var splash = document.querySelector('.splash'), btn = document.createElement('button'); btn.id = 'ldRetry'; btn.textContent = 'Try again'; splash.appendChild(btn);
+  function whole(h) { return /__CEV='[0-9a-f]{10}'/.test(h) && /<\/html>\s*$/.test(h); }
+  function run(h, keep) {
+    if (done) return; done = true; clearInterval(tick);
+    if (keep && store) caches.open('ce-live').then(function (c) { return c.put(key, new Response(h, { headers: { 'content-type': 'text/html; charset=utf-8' } })); }).catch(function () { });
+    document.open(); document.write(h); document.close();
+  }
+  function get(u, ms) {
+    var a = new AbortController(), t = setTimeout(function () { a.abort(); }, ms);
+    return fetch(u, { cache: 'no-cache', signal: a.signal }).then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.text(); })
+      .then(function (h) { clearTimeout(t); if (!whole(h)) throw new Error('incomplete'); return h; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function saved() { return store ? caches.open('ce-live').then(function (c) { return c.match(key); }).then(function (r) { return r ? r.text() : ''; }).catch(function () { return ''; }) : Promise.resolve(''); }
+  // every source retries by itself, so a one-second blip on one never waits for a timeout on the other
+  function go() {
+    var my = ++round, on = function () { return !done && my === round; }; btn.style.display = 'none'; say('Loading the app');
+    SRC.forEach(function (u, i) {
+      var n = 0, again = function () { if (on()) get(u, 12000).then(function (h) { if (on()) run(h, true); }, function () { n++; if (on()) setTimeout(again, Math.min(8000, 700 * n * n)); }); };
+      setTimeout(again, i * 3000);
+    });
+    // a copy already on the phone opens after 2.5 s if the network has not answered
+    setTimeout(function () { saved().then(function (h) { if (h && whole(h)) run(h, false); }); }, 2500);
+    setTimeout(function () { if (on()) { say('Still trying. Check your connection.'); btn.style.display = 'block'; } }, 9000);
+  }
+  btn.onclick = go;
+  var tick = setInterval(function () { var b = el('spBar'); if (b) b.style.width = Math.min(40, 8 + (Date.now() - T0) / 200) + '%'; }, 150);
+  go();
+})();
+</script>
+</body>
+</html>

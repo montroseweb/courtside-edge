@@ -311,7 +311,7 @@ const VIEWS = (() => {
   }
 
   // ---------- loading screen ----------
-  let spGone = false; const spT = Date.now();
+  let spGone = false; const spT = window.__spT || Date.now(); // the loader page starts the clock
   function splash() {
     const s = $('#splash'); if (!s || spGone) return; const age = Date.now() - spT, L = slate(), n = L.filter((g) => INTEL.get(g.id)?.players.size).length, p = Math.min(1, 0.12 + Math.min(0.3, age / 9000) + (STATE.loaded ? 0.34 : 0) + (n ? 0.3 : 0)); $('#spBar').style.width = Math.round(p * 100) + '%';
     set($('#spMsg'), !STATE.loaded ? 'Opening the feeds' : n ? 'Ready' : 'Reading tonight’s games'); if ((STATE.loaded && age > 3200 && (n || age > 6000)) || age > 9000) hideSplash();

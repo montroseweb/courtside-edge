@@ -394,7 +394,7 @@ const APP = (() => {
     try {
       const get = async (f) => { const r = await fetch(base + f, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.text(); };
       const v = ((await get('sw.js')).match(/'ce-([0-9a-f]{10})'/) || [])[1]; if (!v || v === window.__CEV) return;
-      const h = await get('index.html'); if (!h.includes(`__CEV='${v}'`) || !/<\/html>\s*$/.test(h)) return;
+      const h = await get('app.html'); if (!h.includes(`__CEV='${v}'`) || !/<\/html>\s*$/.test(h)) return;
       await (await caches.open('ce-live')).put(new URL('./index.html', location.href).href, new Response(h, { headers: { 'content-type': 'text/html; charset=utf-8' } }));
       ready = v; let tried = null; try { tried = sessionStorage.getItem('ce-up'); sessionStorage.setItem('ce-up', v); } catch { }
       const go = () => { if (navigator.serviceWorker?.controller) location.reload(); else location.replace(location.pathname + '?v=' + v + location.hash); };

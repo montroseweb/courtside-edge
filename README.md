@@ -27,7 +27,7 @@ raw.githubusercontent.com (CORS-enabled) and labels those prices as delayed.
 
 ## Install on iPhone
 
-The host shows an "External Content Notice" first: tap **Open the page**. After one successful open the app launches from the phone and takes updates straight from this repo, even when the host is slow or serves an old copy.
+The host shows an "External Content Notice" first: tap **Open the page**. `index.html` is a small loader that fetches `app.html` (the full app) from this repo, because the host stalls on large files. After one successful open the app launches from the phone and takes updates straight from this repo, even when the host is slow or serves an old copy.
 
 Open `https://raw.githack.com/montroseweb/courtside-edge/main/dist/index.html` in Safari →
 Share → Add to Home Screen. The app runs full-screen, launches from cache, and picks up new
