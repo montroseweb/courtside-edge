@@ -123,7 +123,7 @@ const COACH = (() => {
   const betRow = (b) => ({ id: b.id, s: 'bet', bet: b, at: b.at, a: b.paid, t: b.type === 'parlay' ? `${b.legs.length}-leg parlay` : `${b.legs[0].who} ${b.legs[0].sel}`, l: b.legs.map((L) => [L.ticker || '', L.yes ? 1 : 0, L.paid ?? L.ask0, L.m?.espnId || 0, L.m?.stat || '', L.m?.th?.k || 0, L.gameId]) });
   const swap = (c) => c.slice(0, 7) + c.slice(10, 13) + c.slice(7, 10);
   /** closing price of one leg: [middle, ask] of the side bought */
-  function closeOf(l) { const x = S.close.get(code(l[0])); if (!x || x === 1) return null; const q = l[0].startsWith('RH-') ? x.r?.[l[0].slice(3)] : x.k?.[l[0]]; if (!q || q[0] == null || q[1] == null) return null; const b = q[0] / 100, a = q[1] / 100, m = (a + b) / 2, ra = l[1] ? q[3] : q[2] != null ? 100 - q[2] : null; return [l[1] ? m : 1 - m, ra > 0 ? ra / 100 : l[1] ? a : 1 - b]; }
+  function closeOf(l) { const x = S.close.get(code(l[0])); if (!x || x === 1) return null; const q = l[0].startsWith('RH-') ? x.r?.[l[0].slice(3).replace(/_/g, '|')] : x.k?.[l[0]]; if (!q || q[0] == null || q[1] == null) return null; const b = q[0] / 100, a = q[1] / 100, m = (a + b) / 2, ra = l[1] ? q[3] : q[2] != null ? 100 - q[2] : null; return [l[1] ? m : 1 - m, ra > 0 ? ra / 100 : l[1] ? a : 1 - b]; }
   function wonOf(l) { const r = S.res.get(code(l[0])), w = r && r !== 1 ? r[l[0]] : null; if (w != null) return l[1] ? w : 1 - w; const g = STATE.games.get(l[6]); if (g?.state !== 'post' || !l[3] || !l[5]) return null; const p = STATE.box.get(g.id)?.byEspn?.get(l[3]); return p ? (MODEL.statVal(p, l[4]) >= l[5] ? 1 : 0) : null; }
   async function settle() {
     if (S.busy || NET.isDemo()) return; S.busy = true;
