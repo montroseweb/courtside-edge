@@ -1,0 +1,34 @@
+name: cloud-intel
+# Around-the-clock research feed for the app (Buddy chat, Visionary, odds charts): NBA headlines from around the web,
+# the league injury feed, every game's odds history and opening prices. Publishes to the `intel` branch every minute.
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cloud-intel.yml', 'tools/cloud-intel.js', 'tools/web-intel.js']
+permissions:
+  contents: write
+  actions: write   # lets the job start its own successor
+concurrency:
+  group: cloud-intel
+  cancel-in-progress: false
+jobs:
+  intel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/cloud-intel.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_MINUTES: '340'
+      - if: ${{ !cancelled() }}
+        run: gh workflow run cloud-intel.yml --ref main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}

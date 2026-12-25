@@ -4,7 +4,7 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const BASES = ['https://external-api.kalshi.com/trade-api/v2', 'https://api.elections.kalshi.com/trade-api/v2'];
-const FALLBACK = ['KXNBAGAME', 'KXNBASPREAD', 'KXNBATOTAL', 'KXNBAPTS', 'KXNBAREB', 'KXNBAAST', 'KXNBA3PT', 'KXNBAPRA', 'KXNBA1HWINNER', 'KXNBA1QWINNER', 'KXNBA2HWINNER', 'KXNBA1HSPREAD', 'KXNBA1HTOTAL', 'KXNBASTL', 'KXNBABLK'];
+const FALLBACK = ['KXNBAGAME', 'KXNBASPREAD', 'KXNBATOTAL', 'KXNBAPTS', 'KXNBAREB', 'KXNBAAST', 'KXNBA3PT', 'KXNBAPRA', 'KXNBA1HWINNER', 'KXNBA1QWINNER', 'KXNBA2HWINNER', 'KXNBA1HSPREAD', 'KXNBA1HTOTAL', 'KXNBASTL', 'KXNBABLK', 'KXNBA2D', 'KXNBA3D'];
 const NOT_GAME = /^KXNBA(MVP|ROY|DPOY|6MOY|MIP|COY|WINS|EAST|WEST|DIV|SERIES|DRAFT|FINALS|CHAMP|PLAYOFF|SEED|ALLSTAR|TRADE|COACH)|^KXNBA$/;
 const RUN_MS = (+process.env.RUN_MINUTES || 28) * 60e3, EVERY_MS = (+process.env.EVERY_SECONDS || 55) * 1e3;
 const DIR = process.env.SNAP_DIR || '/tmp/snap';
@@ -27,7 +27,7 @@ async function seriesList() {
 }
 // only per-game markets for (ET) yesterday..+4 days, in a compact array form:
 // [ticker, yes_sub_title, floor_strike, strike_type, yes_bid, yes_ask, last, volume, open_interest, extra]
-const GAME_SERIES = /^KXNBA(GAME|SPREAD|TOTAL|TEAMTOTAL|PTS|REB|AST|3PT|PRA|PR|PA|RA|STL|BLK|WINMARGIN|OT|(1Q|2Q|3Q|4Q|1H|2H)(WINNER|SPREAD|TOTAL|TEAMTOTAL)?)(PROT)?$/;
+const GAME_SERIES = /^KXNBA(GAME|SPREAD|TOTAL|TEAMTOTAL|PTS|REB|AST|3PT|PRA|PR|PA|RA|STL|BLK|2D|3D|WINMARGIN|OT|(1Q|2Q|3Q|4Q|1H|2H)(WINNER|SPREAD|TOTAL|TEAMTOTAL)?)(PROT)?$/;
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 function dateCodes() {
   const out = new Set();
