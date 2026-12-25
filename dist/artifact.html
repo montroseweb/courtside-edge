@@ -8207,7 +8207,7 @@ const VIEWS = (() => {
   function tixVision(L) {
     const B = VISION.board(L), gid = VS.gid === 'all' ? null : VS.gid, S = VISION.shortlist(B, { risk: VS.risk, n: VS.n, mix: VS.mix, sort: VS.sort, gid }, VS.all ? 24 : 8), rec = VISION.record(), rn = RISKS.find((x) => x[0] === VS.risk);
     const none = S.wait.length && !S.near.length ? '' : `<p class="muted">${B.games ? `Nothing ${VS.risk === 'all' ? '' : `priced ${rn[2]} `}beats its live price right now.${S.near.length ? ' The closest builds are below, each with the price that would make it a buy.' : ''}` : 'Tickets appear as each game is read.'}</p>`;
-    return `<section class="window vg"><div class="titlebar"><span class="tb-t">Best parlays<small>${S.total ? `${S.total} beat their price` : ''}</small></span></div><div class="vbody">
+    return `<section class="window vg"><div class="titlebar"><span class="tb-t">Best parlays<small>${S.total ? `${S.total} beat${S.total === 1 ? "s its" : " their"} price` : ''}</small></span></div><div class="vbody">
       ${fchips('risk', RISKS)}${pickers([['n', 'Number of legs', [[0, 'Any size'], [3, '3 legs'], [4, '4 legs'], [5, '5 legs']]], ['mix', 'Games', [['any', 'All games'], ['one', 'Same game'], ['mix', 'Mixed games']]], ['sort', 'Order', [['edge', 'Best edge'], ['hit', 'Most likely'], ['pay', 'Biggest payout']]]])}
       ${loading(L)}${S.live.map((c, i) => ticketHTML(c, VISION.RISK[c.risk].name, { rank: i + 1 })).join('') || none}
       ${S.live.length >= 8 && !VS.all ? '<button class="gbtn sm" data-vall="1">Show more tickets</button>' : ''}
@@ -8218,7 +8218,7 @@ const VIEWS = (() => {
   function pickVision(L) {
     const G = VS.gid === 'all' ? L : L.filter((g) => g.id === VS.gid), S = VISION.singles(G), K = VISION.RISK[VS.risk], inB = (l) => !K || (l.price >= (VS.risk === 'long' ? 0 : K.lo) && l.price < K.hi), A = S.priced.filter(inB), good = A.filter((l) => l.ev >= VISION.MIN), show = VS.all ? A : A.slice(0, Math.max(12, Math.min(good.length, 20)));
     const row = (l, i) => { const id = 's' + l.g.id + l.p.id, op = VS.open.has(id); return `<div class="vpick"><span class="rk cr">${i + 1}</span>${legHTML(l, { edge: true, gm: true })}<details class="more"${op ? ' open' : ''} data-tko="${E(id)}"><summary>Why</summary>${op ? caseHTML(l) : ''}</details></div>`; };
-    return `<section class="window vg"><div class="titlebar"><span class="tb-t">Every pick by true edge<small>${good.length} beat their price</small></span></div><div class="vbody">
+    return `<section class="window vg"><div class="titlebar"><span class="tb-t">Every pick by true edge<small>${good.length} beat${good.length === 1 ? "s its" : " their"} price</small></span></div><div class="vbody">
       ${fchips('risk', RISKS)}<p class="nb">Edge is the real chance minus Kalshi’s ask and its fee. Under 1¢ is treated as a pass: gaps that small lost money in testing.</p>
       ${loading(G)}${show.map(row).join('') || `<p class="muted">${S.open.length ? 'Kalshi has not posted these props yet.' : 'No priced picks here yet.'}</p>`}
       ${A.length > show.length ? `<button class="gbtn sm" data-vall="1">Show all ${A.length}</button>` : ''}
