@@ -166,34 +166,38 @@ const VISION = (() => {
     if (!(l.fair > 0 && l.fair < 1)) bad.push('no valid chance');
     return bad;
   }
+  /** one player's line as a leg, with every check that decides whether it can be used */
+  function mkLeg(g, p, stat, k, r, q0) {
+    const live = !(g.ls || MODEL.liveState(g)).pre, games = p.proj.games, season = p.ctx.season;
+    const starter = p.ctx.lineup ? p.ctx.lineup === 'start' : r ? r.starts / r.n >= 0.6 : p.proj.minProj >= 27;
+    const m10 = games.slice(0, 10).map((x) => x.min), mAvg = U.mean(m10), mSd = Math.sqrt(U.mean(m10.map((x) => (x - mAvg) ** 2)));
+    const pk = PICKS.priceSide({ m: mkt(p, stat, k), yes: true, pside: p.side }, g); if (!pk || pk.fair == null || pk.status === 'hit' || pk.status === 'lost') return null;
+    const h = MODEL.hitHistory(games, stat, k, season), n = h.season.n;
+    const l10 = h.l10.h / Math.max(1, h.l10.n), sea = n >= 5 ? h.season.h / n : l10;
+    // checks: each one was measured on real games before it was allowed to count
+    const ck = [
+      { ok: starter, t: starter ? (p.ctx.lineup ? 'Confirmed starter' : 'Starts every night') : 'Comes off the bench', bad: 'bench role' },
+      { ok: l10 >= 0.7, t: `Hit in ${h.l10.h} of last ${h.l10.n}` },
+      { ok: sea >= 0.65, t: n >= 5 ? `Season ${Math.round(sea * 100)}% (${h.season.h}/${n})` : 'Few games this season' },
+      { ok: mSd <= 7 && p.proj.minProj >= 22, t: `${f1(p.proj.minProj)} projected min (±${f1(mSd)})` },
+      { ok: p.st?.code === 'ACTIVE', t: p.st?.code === 'ACTIVE' ? 'Clear on the injury report' : cap(String(p.st?.code || 'unverified').toLowerCase()) },
+    ];
+    const solid = ck.every((c) => c.ok), priced = pk.price != null, ev = priced ? pk.fair - pk.price - U.fee(pk.price) : null;
+    const minus = priced && ev < 0;
+    const op = priced ? CLOUD.opened(pk.ticker) : null;
+    return { p: pk, g, pl: p, stat, k, fair: pk.fair, price: pk.price, ev, h, l10, sea, ck, solid, starter, live, mSd, open: op,
+      state: !solid ? 'watch' : !priced ? 'wait' : minus || (!live && ev < MIN) ? 'priced' : 'lock', raw: pk.data?.fp?.pModel ?? q0, buy: Math.max(0.01, pk.price == null ? pk.buyMax : U.breakEven(Math.max(0, pk.fair - (live ? 0 : MIN))) - (live ? 0.005 : 0)) };
+  }
   /** all usable legs of a game, one probability each, with the evidence that decides whether it is locked */
   function legs(g) {
     const rec = INTEL.get(g.id), out = []; if (!rec) return out;
-    const live = !(g.ls || MODEL.liveState(g)).pre;
     const rot = { home: SCOUT.get(g.home.id)?.rota, away: SCOUT.get(g.away.id)?.rota };
     for (const p of rec.players.values()) {
       if (!p.proj || p.st?.ok === false || p.proj.minProj < 18) continue;
-      const r = rot[p.side]?.list.find((x) => x.id === p.espnId), games = p.proj.games, season = p.ctx.season;
-      const starter = p.ctx.lineup ? p.ctx.lineup === 'start' : r ? r.starts / r.n >= 0.6 : p.proj.minProj >= 27;
-      const m10 = games.slice(0, 10).map((x) => x.min), mAvg = U.mean(m10), mSd = Math.sqrt(U.mean(m10.map((x) => (x - mAvg) ** 2)));
+      const r = rot[p.side]?.list.find((x) => x.id === p.espnId), season = p.ctx.season;
       for (const stat in RUNGS) for (const k of RUNGS[stat]) {
         const q0 = rawP(p.proj, stat, k, season); if (q0 == null || q0 < 0.38 || q0 > 0.985) continue;
-        const pk = PICKS.priceSide({ m: mkt(p, stat, k), yes: true, pside: p.side }, g); if (!pk || pk.fair == null || pk.status === 'hit' || pk.status === 'lost') continue;
-        const h = MODEL.hitHistory(games, stat, k, season), n = h.season.n;
-        const l10 = h.l10.h / Math.max(1, h.l10.n), sea = n >= 5 ? h.season.h / n : l10;
-        // checks: each one was measured on real games before it was allowed to count
-        const ck = [
-          { ok: starter, t: starter ? (p.ctx.lineup ? 'Confirmed starter' : 'Starts every night') : 'Comes off the bench', bad: 'bench role' },
-          { ok: l10 >= 0.7, t: `Hit in ${h.l10.h} of last ${h.l10.n}` },
-          { ok: sea >= 0.65, t: n >= 5 ? `Season ${Math.round(sea * 100)}% (${h.season.h}/${n})` : 'Few games this season' },
-          { ok: mSd <= 7 && p.proj.minProj >= 22, t: `${f1(p.proj.minProj)} projected min (±${f1(mSd)})` },
-          { ok: p.st?.code === 'ACTIVE', t: p.st?.code === 'ACTIVE' ? 'Clear on the injury report' : cap(String(p.st?.code || 'unverified').toLowerCase()) },
-        ];
-        const solid = ck.every((c) => c.ok), priced = pk.price != null, ev = priced ? pk.fair - pk.price - U.fee(pk.price) : null;
-        const minus = priced && ev < 0;
-        const op = priced ? CLOUD.opened(pk.ticker) : null;
-        out.push({ p: pk, g, pl: p, stat, k, fair: pk.fair, price: pk.price, ev, h, l10, sea, ck, solid, starter, live, mSd, open: op,
-          state: !solid ? 'watch' : !priced ? 'wait' : minus || (!live && ev < MIN) ? 'priced' : 'lock', raw: pk.data?.fp?.pModel ?? q0, buy: Math.max(0.01, pk.price == null ? pk.buyMax : U.breakEven(Math.max(0, pk.fair - (live ? 0 : MIN))) - (live ? 0.005 : 0)) });
+        const l = mkLeg(g, p, stat, k, r, q0); if (l) out.push(l);
       }
     }
     // an easier line is never less likely than a harder one that has a live price (its own max price stays the cautious one)
@@ -201,6 +205,18 @@ const VISION = (() => {
     // facts first: a leg whose evidence cannot be re-derived never reaches the screen
     const kept = out.filter((l) => { const b = facts(l); if (b.length) { dropped.set(l.g.id + l.p.id, b); return false; } return true; });
     return kept;
+  }
+  /** fast picks on screen right now: confirmed by the cloud watcher, still cheap at the newest price, player healthy and every fact re-checked */
+  function fast(G = STATE.list) {
+    const out = []; if (NET.isDemo()) return out;
+    for (const w of KALSHI.fast()) {
+      const m = KALSHI.market(w.t), g = m && G.find((x) => x.kkey === m.gameKey), rec = g && INTEL.get(g.id); if (!rec || !(g.ls || MODEL.liveState(g)).pre || g.date <= Date.now() || !m.th) continue;
+      const p = [...rec.players.values()].find((x) => (m.espnId ? x.espnId === m.espnId : U.nameScore(x.name, m.player || '') >= 0.8)); if (!p?.proj || p.st?.code !== 'ACTIVE') continue;
+      const f = g.eval?.fams?.get(PICKS.ladderKey(m))?.rows.find((r) => r.m.ticker === w.t)?.blend?.fast; if (!f) continue;
+      const l = mkLeg(g, p, m.stat, m.th.k, SCOUT.get(g[p.side].id)?.rota?.list.find((x) => x.id === p.espnId), f.f); if (!l || l.price == null || l.ev < MIN || facts(l).length) continue;
+      out.push({ ...l, fast: { ...f, since: w.s }, buy: f.max });
+    }
+    return out.sort((a, b) => b.ev - a.ev);
   }
   const dropped = new Map();
   // a leg's quality: probability first, price edge second, solid evidence third
@@ -495,5 +511,5 @@ const VISION = (() => {
   }
   const waitingLogs = () => book().filter((e) => !e.done && STATE.games.get(e.g)?.state === 'post').map((e) => e.g);
 
-  return { MIN, facts, dropped, read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, bestOf, perGame, top, TOPREC, talkOf, nameOf, waitingLogs, last, M };
+  return { MIN, facts, fast, dropped, read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, bestOf, perGame, top, TOPREC, talkOf, nameOf, waitingLogs, last, M };
 })();

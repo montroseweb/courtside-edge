@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/kalshi-snapshot.yml', 'tools/kalshi-snapshot.js']
+    paths: ['.github/workflows/kalshi-snapshot.yml', 'tools/kalshi-snapshot.js', 'tools/watch.js', 'tools/push.js', 'src/flash.js']
 permissions:
   contents: write
   actions: write   # lets the job start its own successor (GITHUB_TOKEN may dispatch workflow runs)
@@ -26,7 +26,8 @@ jobs:
       - run: node tools/kalshi-snapshot.js
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RUN_MINUTES: '340'
+          RUN_MINUTES: '55'            # short runs, so a new PUSH_KEY starts working within the hour
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}  # optional: phone alerts (the app makes the code)
           EVERY_SECONDS: '55'
       # hand over to a fresh run so the feed never goes quiet (scheduled runs are only a backup)
       - if: ${{ !cancelled() }}

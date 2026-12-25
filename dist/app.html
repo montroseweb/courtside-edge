@@ -14,7 +14,7 @@
 <meta name="description" content="Live NBA courts, win probability and a Kalshi pick finder.">
 <title>Courtside Edge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Teko:wght@400;500;600;700&display=swap">
-<script>window.__CEV='31bda21e4c';</script>
+<script>window.__CEV='4a69e3410b';</script>
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* Layout: Aero glass windows floating over a night "aurora" wallpaper; a black-glass
@@ -949,7 +949,7 @@ body.has-fab .page { padding-bottom: calc(var(--dock) + 84px); } .toast { bottom
 
 /* buddy: a messenger window */
 body[data-tab="buddy"] .page { padding-bottom: 0; } body[data-tab="buddy"] .page > .small { display: none; }
-.phone { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; height: calc(var(--vh, 100dvh) - 50px - var(--dock) - 34px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 280px; overflow: hidden; } body.kb .phone { height: calc(var(--vh) - 66px - env(safe-area-inset-top, 0px)); min-height: 0; }
+.phone { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; height: calc(var(--vh, 100dvh) - 50px - var(--dock) - 34px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 280px; overflow: hidden; } body.kb[data-tab="buddy"] .phone { position: fixed; z-index: 58; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh); min-height: 0; margin: 0; border-radius: 0; background: #0b1e42; box-shadow: 0 0 0 100vmax #0b1e42; } body.kb[data-tab="buddy"] .ph-top { padding-top: calc(8px + env(safe-area-inset-top, 0px)); } body.kb[data-tab="buddy"] { overflow: hidden; } body.kb .modal { top: var(--vt, 0px); bottom: auto; height: var(--vh); overflow-y: auto; }
 .ph-top { display: flex; align-items: center; gap: 11px; padding: 8px 12px; background: var(--gloss), var(--rise), linear-gradient(180deg, #41689f, #0c2450 50%, #17386f); border-bottom: 1px solid #01060f; box-shadow: 0 2px 7px rgba(0, 0, 0, 0.55); z-index: 1; } .ph-top b { display: block; font: 600 23px/1 var(--f-display); } .ph-top small { font-size: 12px; color: #d3e4fd; } .ph-top small i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: radial-gradient(circle at 40% 28%, #fff, #44d46e 55%); box-shadow: 0 0 6px #44d46e; } .ph-top .gel { margin-left: auto; }
 .bav { width: 42px; height: 42px; border-radius: 10px; border: 2px solid #dbe9fc; background: radial-gradient(ellipse 80% 40% at 50% 12%, rgba(255, 255, 255, 0.75), transparent 90%), radial-gradient(circle at 34% 45%, #fff 0 5%, #111 5.5% 9%, transparent 9.5%), radial-gradient(circle at 66% 45%, #fff 0 5%, #111 5.5% 9%, transparent 9.5%), radial-gradient(ellipse 24% 14% at 50% 70%, #3a0f02 60%, transparent 64%), linear-gradient(90deg, transparent 48.5%, #2a0d02 48.5% 51.5%, transparent 51.5%), radial-gradient(circle at 45% 30%, #ffab5c, #d35c12 60%, #7e2c04); box-shadow: 0 0 0 1px #01060f, 0 2px 5px rgba(0, 0, 0, 0.6); }
 .chat { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 14px 11px; display: flex; flex-direction: column; gap: 7px; background: repeating-linear-gradient(90deg, rgba(150, 200, 255, 0.045) 0 1px, transparent 1px 5px), linear-gradient(180deg, #0c2044, #071531); box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.6); }
@@ -966,6 +966,8 @@ body[data-tab="buddy"] .page { padding-bottom: 0; } body[data-tab="buddy"] .page
 .oc-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 6px; } .oc-h > b { font-size: 13px; } .oc-w { position: relative; touch-action: pan-y; } .oc { display: block; width: 100%; height: auto; } .oc text { font: 9.5px var(--f-body); fill: #87a0c4; } .og { stroke: rgba(150, 195, 250, 0.13); } .oh { stroke: rgba(180, 215, 255, 0.42); } .ob { fill: rgba(57, 135, 229, 0.17); } .ol { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ol.mod { stroke: #3987e5; } .ol.kal { stroke: #c98500; } .ol.prj { stroke: #3987e5; stroke-dasharray: 5 4; } .ol.exp { stroke: #8da0bb; stroke-width: 1.5; stroke-dasharray: 2 4; } .od { stroke: #0b1626; stroke-width: 2; } .od.mod { fill: #3987e5; } .od.kal { fill: #c98500; } .on { stroke: rgba(255, 255, 255, 0.4); } .ox { stroke: rgba(255, 255, 255, 0.7); }
 .oc-l { display: flex; flex-wrap: wrap; gap: 3px 13px; margin-top: 5px; font-size: 11.5px; color: var(--ink-2); } .oc-l i, .oc-tip i { display: inline-block; width: 15px; height: 0; margin-right: 5px; vertical-align: 3px; border-top: 2px solid #3987e5; } i.kal { border-color: #c98500 !important; } i.prj { border-top-style: dashed !important; } i.exp { border-top: 2px dotted #8da0bb !important; } .oc-n { margin: 6px 0 2px; font-size: 12.5px; color: var(--ink-2); } .oc-tip { position: absolute; top: 6px; transform: translateX(-50%); display: grid; gap: 1px; padding: 5px 9px; border-radius: 7px; font-size: 11.5px; white-space: nowrap; pointer-events: none; background: #06122a; border: 1px solid rgba(160, 205, 255, 0.45); }
 .radlist { padding: 9px; display: grid; gap: 8px; } .rad { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 11px; align-items: center; padding: 8px 10px; border-radius: 11px; border: 1px solid #020816; background: linear-gradient(180deg, rgba(150, 200, 255, 0.26), rgba(5, 16, 38, 0.65) 34px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); } #fRadar .rad { margin-top: 8px; } #fRadar:empty { display: none; } .rad.hot { border-color: #ffb14a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 16px rgba(255, 165, 60, 0.5); } .rad-d { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #06122a 56%, transparent 58%), conic-gradient(#ffb14a calc(var(--v) * 1turn), #17315c 0); box-shadow: 0 0 0 1px #01060f, inset 0 1px 0 rgba(255, 255, 255, 0.4); } .rad-d b { font: 600 18px/1 var(--f-display); } .rad-t { display: grid; gap: 1px; } .rad-t b { font-size: 14px; } .rad-t b em { margin-left: 7px; font: 700 9.5px/1 var(--f-body); font-style: normal; padding: 3px 6px; border-radius: 7px; color: #332200; background: linear-gradient(180deg, #fff2c2, #f0ad2b); } .rad-t span { font-size: 12.5px; color: var(--ink-2); } .rad-t small { font-size: 12px; color: #ffe0a3; } .rad-f { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 2px 3px; } .radlist p { margin: 0 3px; }
+.fast { display: grid; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid #03210f; background: linear-gradient(180deg, rgba(150, 255, 190, 0.3), rgba(6, 40, 34, 0.75) 38px, rgba(4, 18, 36, 0.85)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); } .fast.hot { border-color: #ffb14a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 16px rgba(255, 165, 60, 0.5); } .fast-h { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 11px; align-items: center; } .fast .nb { margin: 0; } .fast a.gbtn { text-align: center; text-decoration: none; } .radlist > .vh { margin: 2px 2px 0; }
+.ph { display: grid; gap: 7px; justify-items: start; padding: 10px 12px; border-radius: 10px; background: rgba(2, 8, 22, 0.5); box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.1); } .ph > b { font: 600 19px/1.1 var(--f-display); } .ph small { font-size: 12.5px; line-height: 1.4; color: var(--ink-2); } .ph ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; } .ph a.gel { display: inline-block; color: #eaf3ff; text-decoration: none; } .ph .gbtn { width: 100%; } .alert i.flash { background: radial-gradient(ellipse 72% 44% at 50% 20%, rgba(255, 255, 255, 0.9), transparent 90%), linear-gradient(180deg, #3fcb6c, #0a5a28); }
 .swt { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; min-height: 30px; } .swt input { position: absolute; opacity: 0; } .swt i { width: 46px; height: 24px; border-radius: 13px; position: relative; background: linear-gradient(180deg, #01050d, #1a3258); box-shadow: inset 0 2px 5px #000, 0 1px 0 rgba(255, 255, 255, 0.22); transition: background 0.2s; } .swt i::before { content: ""; position: absolute; left: 1px; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(180deg, #fff, #b9c8de); box-shadow: 0 1px 3px #000; transition: transform 0.2s; } .swt input:checked + i { background: linear-gradient(180deg, #0b5a28, #3fcb6c); } .swt input:checked + i::before { transform: translateX(22px); } .swt input:focus-visible + i { outline: 2px solid var(--aero); outline-offset: 2px; }
 .alert { position: fixed; z-index: 95; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(460px, calc(100% - 16px)); display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 11px; align-items: center; padding: 10px 13px; text-align: left; cursor: pointer; border-radius: 14px; border: 1px solid #5b3200; color: #2c1400; background: linear-gradient(180deg, #fff3cc 0%, #ffd070 49%, #f2a52b 50%, #ffc75c 100%); box-shadow: inset 0 1px 0 #fff, 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 170, 60, 0.5); } .alert.in { animation: alin 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); } @keyframes alin { from { transform: translate(-50%, -120%); } } .alert i { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(ellipse 72% 44% at 50% 20%, rgba(255, 255, 255, 0.9), transparent 90%), linear-gradient(180deg, #f0702e, #8a2300); } .alert b { display: block; font: 600 19px/1.1 var(--f-display); } .alert small { font-size: 12.5px; line-height: 1.35; display: block; }
 
@@ -1012,7 +1014,7 @@ body[data-tab="buddy"] .page { padding-bottom: 0; } body[data-tab="buddy"] .page
   <div id="banner" hidden></div>
   <nav class="datebar" id="dates" aria-label="Choose a date"></nav>
   <div id="gamesWrap" class="gwrap">
-  <section class="window best" id="radarBox" hidden aria-label="Comeback radar"><div class="titlebar"><span class="tb-t"><span class="ico i-intel"></span>Comeback Radar</span></div><div class="radlist" id="radarList"></div></section>
+  <section class="window best" id="radarBox" hidden aria-label="Radar"><div class="titlebar"><span class="tb-t"><span class="ico i-intel"></span>Radar<small id="radN"></small></span></div><div class="radlist" id="radarList"></div></section>
   <section class="games" id="games"></section>
   <section class="window best" id="bestBox" aria-label="Best edges today"><div class="titlebar"><span class="tb-t"><span class="ico i-buy"></span>Best Edges<small id="bestN"></small></span></div><div class="bestlist" id="best"></div></section>
   <p class="muted small">Scores: ESPN + NBA official live feed (fastest source wins). Prices: Kalshi public market data. Fair values are model estimates, not guarantees. Tap any court to open its Pick Finder.</p>
@@ -2169,7 +2171,7 @@ const KALSHI = (() => {
     const j = await NET.get('ghraw', path, { fresh: !sha, timeout: 20000 });
     if (!j?.markets?.length || !j.at) return;
     if (S.snapAt && j.at <= S.snapAt) return;
-    S.snapSha = sha; S.snapAt = j.at; S.snapLoaded = Date.now();
+    S.snapSha = sha; S.snapAt = j.at; S.snapLoaded = Date.now(); S.fast = new Map((j.flash || []).map((x) => [x.t, x])); S.pk = j.pk || null; S.watched = Array.isArray(j.flash);
     const live = S.reached && Date.now() - S.reached < 120e3;
     if (live) return; // direct prices are flowing; keep them
     ingest(j.markets.map(decode), null, j.at);
@@ -2240,10 +2242,12 @@ const KALSHI = (() => {
     discover, tick, cloudFile,
     setGames(list) { S.games.clear(); for (const g of list) S.games.set(g.kkey, g); },
     marketsFor: (key) => [...(S.byGame.get(key)?.values() || [])],
-    market: (ticker) => S.markets.get(ticker) || null,
+    REPO: SNAP_REPO, market: (ticker) => S.markets.get(ticker) || null,
+    /** fast picks the cloud watcher confirmed in the newest price check; none once that check is over 6 minutes old */
+    fast: (ticker) => { const ok = S.fast && Date.now() - S.snapAt < 6 * 60e3; return ticker ? (ok && S.fast.get(ticker)) || null : ok ? [...S.fast.values()] : []; },
     hasGame: (key) => (S.byGame.get(key)?.size || 0) > 0,
     onUpdate: (f) => { listeners.add(f); return () => listeners.delete(f); },
-    status: () => ({ snapAt: S.snapAt || 0, snapMode: !!S.snapAt && !(S.reached && Date.now() - S.reached < 120e3), ok: S.ok, err: S.err, updated: S.updated, reached: S.reached, discovered: S.discovered, series: [...S.gameSeries], markets: S.markets.size, events: S.diag.events, matched: S.diag.matched.size, unmatched: [...S.diag.unmatched].slice(0, 6), scanErrors: S.diag.lastScanErrors }),
+    status: () => ({ pk: S.pk || [], watched: !!S.watched, snapAt: S.snapAt || 0, snapMode: !!S.snapAt && !(S.reached && Date.now() - S.reached < 120e3), ok: S.ok, err: S.err, updated: S.updated, reached: S.reached, discovered: S.discovered, series: [...S.gameSeries], markets: S.markets.size, events: S.diag.events, matched: S.diag.matched.size, unmatched: [...S.diag.unmatched].slice(0, 6), scanErrors: S.diag.lastScanErrors }),
     gameKey, parseEventTicker, _S: S, _ingest: (l, e, a) => ingest(l, e, a),
   };
 })();
@@ -2887,6 +2891,38 @@ const MODEL = (() => {
   }
 
   return { paceMin, remPace, QF, driftOf, propAtLeast, teamRate, segState, probAtLeast, priorVar, SIG, SIG_T, SEGS, mid, noVig, pregame, liveState, pHomeWin, marginDist, totalDist, lineProb, projectPlayer, propPregameProb, propLiveProb, hitHistory, statVal, LABEL, SHORT, COMBO, STATS };
+})();
+
+/* ---- flash.js ---- */
+/* ============================================================
+   flash.js — fast picks: a line priced out of step with the same
+   player's own lines on both sides of it. One rule, shared by the
+   cloud watcher (tools/watch.js, checks Kalshi every minute) and
+   the app, so an alert and the screen can never disagree.
+   ============================================================ */
+
+const FLASH = (() => {
+  // 363 real 2026-27 games, Kalshi's own quotes up to 12 hours before tip, fees paid, first look only. One contract each.
+  // hit and ask are averages in %, profit in ¢ a contract with its 90% range; gone = share that cost 2¢+ more within the hour
+  const RECORD = { games: 363, all: { n: 291, hit: 45, ask: 34, profit: 10, lo: 6, hi: 14 }, hot: { n: 90, hit: 53, ask: 36, profit: 16 }, gone: 25 };
+  const MIN = 0.01, HOT = 0.02, HOURS = 12, STATS = { KXNBAPTS: 'pts', KXNBAREB: 'reb', KXNBAAST: 'ast', KXNBA3PT: 'fg3m' };
+  const fee = (p) => 0.07 * p * (1 - p);
+  /** what the middle line should cost, read from the lines on both sides */
+  const between = (a, b, k) => { const x = Math.sqrt, za = U.normInv(a.mid), zb = U.normInv(b.mid); return zb >= za ? null : U.normCdf(za + (zb - za) * (x(k) - x(a.k)) / (x(b.k) - x(a.k))); };
+  /** L: one player's lines for one stat, [{id, k, bid, ask}] → the ones that are too cheap */
+  function ladder(L) {
+    const Q = L.filter((q) => q.bid > 0.02 && q.ask < 0.98 && q.ask > q.bid && q.ask - q.bid <= 0.1 + 1e-9).map((q) => ({ ...q, mid: (q.bid + q.ask) / 2 })).sort((a, b) => a.k - b.k), out = [];
+    for (let i = 1; i < Q.length - 1; i++) {
+      const a = Q[i - 1], q = Q[i], b = Q[i + 1], f = between(a, b, q.k); if (f == null) continue;
+      const v = f - q.ask - fee(q.ask); if (v <= MIN) continue;
+      let max = q.ask; for (let c = Math.round(q.ask * 100); c <= 97 && f - c / 100 - fee(c / 100) > MIN; c++) max = c / 100;
+      out.push({ id: q.id, k: q.k, f, ask: q.ask, v, max, lo: { k: a.k, p: a.mid }, hi: { k: b.k, p: b.mid }, hot: v > HOT });
+    }
+    return out;
+  }
+  /** Kalshi ticker KXNBAREB-26DEC25SASNYK-SASCBRYANT11-2 → {stat, game, who, k} for the four tested stats */
+  function parse(ticker) { const p = String(ticker).split('-'), stat = STATS[p[0]], k = +p[3]; return stat && p.length === 4 && k > 0 ? { stat, game: p[1], who: p.slice(0, 3).join('-'), k } : null; }
+  return { RECORD, MIN, HOT, HOURS, ladder, parse, between };
 })();
 
 /* ---- intel.js ---- */
@@ -3776,6 +3812,9 @@ const PICKS = (() => {
     fresh: [[7.5, 0.136, 0.054, 0.008], [4.5, 0.058, 0.114, 0], [1.5, 0.059, 0.06, 0.007], [-9, 0, 0.098, 0.036]] };
   const lgt = (p) => Math.log(p / (1 - p)), sig = (x) => 1 / (1 + Math.exp(-x));
   const pw = (h, fresh) => PW[fresh ? 'fresh' : 'calm'].find((x) => h >= x[0]) || PW.calm[3];
+  // in-game props: on 40,030 real live prices our model added almost nothing to Kalshi's own number (fitted weight 0.06 in the
+  // first half of the season, 0.00 in the second), so the price is the chance and no live prop is sold as an edge
+  const LIVE_W = 0.04;
   function tested(q, mid, h, fresh) { const w = pw(h, fresh), m = lgt(U.clamp(mid, 0.02, 0.98)); return sig(m + w[1] * (lgt(U.clamp(q, 0.02, 0.98)) - m) + w[2] * (mid - 0.5) + w[3]); }
   /** a rotation player newly ruled out tonight on either team: the market reprices that better than we do */
   function freshOut(g) { const rec = INTEL.get(g.id); if (!rec) return false; for (const p of rec.players.values()) if ((p.proj?.usage?.opp?.vm || 0) >= 5) return true; return false; }
@@ -3876,7 +3915,7 @@ const PICKS = (() => {
       // model weight: props by sample size; game lines 0.65 live, pregame 0.45 for the full game and 0.3 for a quarter/half
       // (pregame segment splits are structural estimates; Kalshi's segment ladders are the better pregame read)
       // live and game-line weights are not price-tested yet, so they are held low on purpose
-      let w = isProp ? (r0.data.live ? 0.3 : pw(hrs, fresh)[1]) : !ls.pre ? 0.35 : 0.15;
+      let w = isProp ? (r0.data.live ? LIVE_W : pw(hrs, fresh)[1]) : !ls.pre ? 0.35 : 0.15;
       if (isProp && r0.data.live) { const nCur = r0.data.player.proj.cur?.length || 0; if (nCur < 10) w *= 0.8 + 0.02 * nCur; }
       let gs = 0, gw = 0; for (const q of pts) { gs += q.w * Math.abs(F.model.get(q.x) - F.curve.get(q.x)); gw += q.w; }
       const gapF = gw ? gs / gw : 0;
@@ -3891,6 +3930,8 @@ const PICKS = (() => {
       // final guarantee: the ladder's probabilities never increase with the line
       const fin = isoDec(F.rows.map((r) => ({ x: r.m.th.line, y: r.blend.p, w: 1 })));
       for (const r of F.rows) r.blend.p = fin.get(r.m.th.line);
+      // a line priced out of step with its neighbours, confirmed by the cloud watcher: worth what the lines around it say
+      if (isProp && ls.pre) for (const x of FLASH.ladder(F.rows.map((r) => ({ id: r.m.ticker, k: r.m.th.k, bid: r.m.yesBid, ask: r.m.yesAsk })))) if (KALSHI.fast(x.id)) { const r = F.rows.find((y) => y.m.ticker === x.id); r.blend.p = Math.max(r.blend.p, x.f); r.blend.fast = x; }
       F.fit = [...F.rows].map((r) => ({ L: r.m.th.line, p: r.blend.p, model: r.pModel, prior: r.blend.prior }));
     }
 
@@ -4285,7 +4326,7 @@ const PICKS = (() => {
   function feed(gameId) { return [...(FEED.get(gameId)?.values() || [])].sort((a, b) => b.firstSeen - a.firstSeen); }
   function allFeed() { const o = []; for (const f of FEED.values()) o.push(...f.values()); return o.sort((a, b) => b.firstSeen - a.firstSeen); }
 
-  return { MIN, tested, limit, freshOut, toTip, evaluate, evidence, statusLine, feed, allFeed, labels, fmtAm, holdProb, priceSide, variant, ladder, lineOf, thAt, findMarket, ADJ };
+  return { ladderKey, MIN, tested, limit, freshOut, toTip, evaluate, evidence, statusLine, feed, allFeed, labels, fmtAm, holdProb, priceSide, variant, ladder, lineOf, thAt, findMarket, ADJ };
 })();
 
 /* ---- parlay.js ---- */
@@ -4746,34 +4787,38 @@ const VISION = (() => {
     if (!(l.fair > 0 && l.fair < 1)) bad.push('no valid chance');
     return bad;
   }
+  /** one player's line as a leg, with every check that decides whether it can be used */
+  function mkLeg(g, p, stat, k, r, q0) {
+    const live = !(g.ls || MODEL.liveState(g)).pre, games = p.proj.games, season = p.ctx.season;
+    const starter = p.ctx.lineup ? p.ctx.lineup === 'start' : r ? r.starts / r.n >= 0.6 : p.proj.minProj >= 27;
+    const m10 = games.slice(0, 10).map((x) => x.min), mAvg = U.mean(m10), mSd = Math.sqrt(U.mean(m10.map((x) => (x - mAvg) ** 2)));
+    const pk = PICKS.priceSide({ m: mkt(p, stat, k), yes: true, pside: p.side }, g); if (!pk || pk.fair == null || pk.status === 'hit' || pk.status === 'lost') return null;
+    const h = MODEL.hitHistory(games, stat, k, season), n = h.season.n;
+    const l10 = h.l10.h / Math.max(1, h.l10.n), sea = n >= 5 ? h.season.h / n : l10;
+    // checks: each one was measured on real games before it was allowed to count
+    const ck = [
+      { ok: starter, t: starter ? (p.ctx.lineup ? 'Confirmed starter' : 'Starts every night') : 'Comes off the bench', bad: 'bench role' },
+      { ok: l10 >= 0.7, t: `Hit in ${h.l10.h} of last ${h.l10.n}` },
+      { ok: sea >= 0.65, t: n >= 5 ? `Season ${Math.round(sea * 100)}% (${h.season.h}/${n})` : 'Few games this season' },
+      { ok: mSd <= 7 && p.proj.minProj >= 22, t: `${f1(p.proj.minProj)} projected min (±${f1(mSd)})` },
+      { ok: p.st?.code === 'ACTIVE', t: p.st?.code === 'ACTIVE' ? 'Clear on the injury report' : cap(String(p.st?.code || 'unverified').toLowerCase()) },
+    ];
+    const solid = ck.every((c) => c.ok), priced = pk.price != null, ev = priced ? pk.fair - pk.price - U.fee(pk.price) : null;
+    const minus = priced && ev < 0;
+    const op = priced ? CLOUD.opened(pk.ticker) : null;
+    return { p: pk, g, pl: p, stat, k, fair: pk.fair, price: pk.price, ev, h, l10, sea, ck, solid, starter, live, mSd, open: op,
+      state: !solid ? 'watch' : !priced ? 'wait' : minus || (!live && ev < MIN) ? 'priced' : 'lock', raw: pk.data?.fp?.pModel ?? q0, buy: Math.max(0.01, pk.price == null ? pk.buyMax : U.breakEven(Math.max(0, pk.fair - (live ? 0 : MIN))) - (live ? 0.005 : 0)) };
+  }
   /** all usable legs of a game, one probability each, with the evidence that decides whether it is locked */
   function legs(g) {
     const rec = INTEL.get(g.id), out = []; if (!rec) return out;
-    const live = !(g.ls || MODEL.liveState(g)).pre;
     const rot = { home: SCOUT.get(g.home.id)?.rota, away: SCOUT.get(g.away.id)?.rota };
     for (const p of rec.players.values()) {
       if (!p.proj || p.st?.ok === false || p.proj.minProj < 18) continue;
-      const r = rot[p.side]?.list.find((x) => x.id === p.espnId), games = p.proj.games, season = p.ctx.season;
-      const starter = p.ctx.lineup ? p.ctx.lineup === 'start' : r ? r.starts / r.n >= 0.6 : p.proj.minProj >= 27;
-      const m10 = games.slice(0, 10).map((x) => x.min), mAvg = U.mean(m10), mSd = Math.sqrt(U.mean(m10.map((x) => (x - mAvg) ** 2)));
+      const r = rot[p.side]?.list.find((x) => x.id === p.espnId), season = p.ctx.season;
       for (const stat in RUNGS) for (const k of RUNGS[stat]) {
         const q0 = rawP(p.proj, stat, k, season); if (q0 == null || q0 < 0.38 || q0 > 0.985) continue;
-        const pk = PICKS.priceSide({ m: mkt(p, stat, k), yes: true, pside: p.side }, g); if (!pk || pk.fair == null || pk.status === 'hit' || pk.status === 'lost') continue;
-        const h = MODEL.hitHistory(games, stat, k, season), n = h.season.n;
-        const l10 = h.l10.h / Math.max(1, h.l10.n), sea = n >= 5 ? h.season.h / n : l10;
-        // checks: each one was measured on real games before it was allowed to count
-        const ck = [
-          { ok: starter, t: starter ? (p.ctx.lineup ? 'Confirmed starter' : 'Starts every night') : 'Comes off the bench', bad: 'bench role' },
-          { ok: l10 >= 0.7, t: `Hit in ${h.l10.h} of last ${h.l10.n}` },
-          { ok: sea >= 0.65, t: n >= 5 ? `Season ${Math.round(sea * 100)}% (${h.season.h}/${n})` : 'Few games this season' },
-          { ok: mSd <= 7 && p.proj.minProj >= 22, t: `${f1(p.proj.minProj)} projected min (±${f1(mSd)})` },
-          { ok: p.st?.code === 'ACTIVE', t: p.st?.code === 'ACTIVE' ? 'Clear on the injury report' : cap(String(p.st?.code || 'unverified').toLowerCase()) },
-        ];
-        const solid = ck.every((c) => c.ok), priced = pk.price != null, ev = priced ? pk.fair - pk.price - U.fee(pk.price) : null;
-        const minus = priced && ev < 0;
-        const op = priced ? CLOUD.opened(pk.ticker) : null;
-        out.push({ p: pk, g, pl: p, stat, k, fair: pk.fair, price: pk.price, ev, h, l10, sea, ck, solid, starter, live, mSd, open: op,
-          state: !solid ? 'watch' : !priced ? 'wait' : minus || (!live && ev < MIN) ? 'priced' : 'lock', raw: pk.data?.fp?.pModel ?? q0, buy: Math.max(0.01, pk.price == null ? pk.buyMax : U.breakEven(Math.max(0, pk.fair - (live ? 0 : MIN))) - (live ? 0.005 : 0)) });
+        const l = mkLeg(g, p, stat, k, r, q0); if (l) out.push(l);
       }
     }
     // an easier line is never less likely than a harder one that has a live price (its own max price stays the cautious one)
@@ -4781,6 +4826,18 @@ const VISION = (() => {
     // facts first: a leg whose evidence cannot be re-derived never reaches the screen
     const kept = out.filter((l) => { const b = facts(l); if (b.length) { dropped.set(l.g.id + l.p.id, b); return false; } return true; });
     return kept;
+  }
+  /** fast picks on screen right now: confirmed by the cloud watcher, still cheap at the newest price, player healthy and every fact re-checked */
+  function fast(G = STATE.list) {
+    const out = []; if (NET.isDemo()) return out;
+    for (const w of KALSHI.fast()) {
+      const m = KALSHI.market(w.t), g = m && G.find((x) => x.kkey === m.gameKey), rec = g && INTEL.get(g.id); if (!rec || !(g.ls || MODEL.liveState(g)).pre || g.date <= Date.now() || !m.th) continue;
+      const p = [...rec.players.values()].find((x) => (m.espnId ? x.espnId === m.espnId : U.nameScore(x.name, m.player || '') >= 0.8)); if (!p?.proj || p.st?.code !== 'ACTIVE') continue;
+      const f = g.eval?.fams?.get(PICKS.ladderKey(m))?.rows.find((r) => r.m.ticker === w.t)?.blend?.fast; if (!f) continue;
+      const l = mkLeg(g, p, m.stat, m.th.k, SCOUT.get(g[p.side].id)?.rota?.list.find((x) => x.id === p.espnId), f.f); if (!l || l.price == null || l.ev < MIN || facts(l).length) continue;
+      out.push({ ...l, fast: { ...f, since: w.s }, buy: f.max });
+    }
+    return out.sort((a, b) => b.ev - a.ev);
   }
   const dropped = new Map();
   // a leg's quality: probability first, price edge second, solid evidence third
@@ -5075,7 +5132,7 @@ const VISION = (() => {
   }
   const waitingLogs = () => book().filter((e) => !e.done && STATE.games.get(e.g)?.state === 'post').map((e) => e.g);
 
-  return { MIN, facts, dropped, read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, bestOf, perGame, top, TOPREC, talkOf, nameOf, waitingLogs, last, M };
+  return { MIN, facts, fast, dropped, read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, bestOf, perGame, top, TOPREC, talkOf, nameOf, waitingLogs, last, M };
 })();
 
 /* ---- favs.js ---- */
@@ -5190,20 +5247,29 @@ const FAVS = (() => {
 const RADAR = (() => {
   const ST = new Map(), EV = [], lg = (p) => Math.log(p / (1 - p)), sg = (z) => 1 / (1 + Math.exp(-z));
   // measured on the same 453 games: an alert gives a median 6 minutes of warning; 54% of alerted teams took the lead, 30% won
-  const RECORD = { alerts: 454, led: 54, won: 30, warn: 6 };
+  const RECORD = { alerts: 454, led: 54, won: 30, warn: 6, buy: [3, -6, 13] }; // buy: ¢ a contract at Kalshi’s real ask one minute after 774 replayed alerts (season, first half, second half)
   let on = U.store.get('radar', true), push = U.store.get('radarPush', false);
   /** chance the trailing team takes the lead at some point before the end */
-  function leadChance(g) {
+  function leadChance(g, wp = g.wp) {
     const ls = g.ls; if (!ls || ls.pre || ls.post || !ls.margin || ls.elapsed < 4) return null;
-    const side = ls.margin < 0 ? 'home' : 'away', D = Math.abs(ls.margin), pw = side === 'home' ? g.wp : 1 - g.wp;
+    const side = ls.margin < 0 ? 'home' : 'away', D = Math.abs(ls.margin), pw = side === 'home' ? wp : 1 - wp;
     return { side, D, win: pw, lead: U.clamp(sg(1.724 + 0.788 * lg(U.clamp(pw, 0.004, 0.99)) - 0.394 * D / Math.sqrt(ls.rem + 0.5)), pw, 0.97) };
   }
   function seedHistory(g, S) { // replay the scoring so far, so opening the app mid-game still knows the biggest deficits
     if (S.seeded === (g.events?.length || 0) || !g.events?.length) return; const first = !S.seeded; S.seeded = g.events.length; if (!first) return;
     let m = 0; for (const e of g.events) { m += e.side === 'home' ? e.pts : -e.pts; S.max.home = Math.max(S.max.home, -m); S.max.away = Math.max(S.max.away, m); }
   }
+  // fast picks: say each one once a day
+  let told = U.store.get('fastTold', null), fastAt = 0;
+  function fastTick(now) {
+    if (now - fastAt < 2500) return; fastAt = now; const day = U.etDateKey(); if (told?.day !== day) told = { day, L: [] };
+    for (const l of VISION.fast()) {
+      if (told.L.includes(l.p.id)) continue; told.L.push(l.p.id); U.store.set('fastTold', told); const c = (x) => Math.round(x * 100) + '¢';
+      fire(l.g, { k: 'flash', t: `${l.fast.hot ? 'Strong fast pick' : 'Fast pick'}: ${VISION.last(l.pl.name)} ${l.k}+ ${MODEL.LABEL[l.stat]} at ${c(l.price)}`, d: `Worth about ${c(l.fast.f)}. Buy at ${c(l.fast.max)} or less.` });
+    }
+  }
   function tick() {
-    const now = Date.now();
+    const now = Date.now(); if (typeof document !== 'undefined') fastTick(now);
     for (const g of STATE.list) {
       if (g.state === 'post') continue;
       let S = ST.get(g.id); if (!S) { S = { max: { home: 0, away: 0 }, low: { home: null, away: null }, fired: {}, clock: [], swing: [], n: 0 }; ST.set(g.id, S); }
@@ -5213,28 +5279,51 @@ const RADAR = (() => {
       if (g.state !== 'in') continue;
       seedHistory(g, S);
       const m = g.ls.margin; S.max.home = Math.max(S.max.home, -m); S.max.away = Math.max(S.max.away, m);
-      const c = leadChance(g); S.now = c;
+      // alerts react to the score only: the win chance here keeps one fixed pre-game spread, so the model settling onto Kalshi's price
+      // after the app opens can never look like a swing or a comeback
+      if (S.sp !== g.pre.spread) { S.sp = g.pre.spread; S.swing = []; S.low = { home: null, away: null }; }
+      const w0 = MODEL.pHomeWin(g.ls, S.sp), c = leadChance(g, w0), sh = leadChance(g); S.now = c;
       if (c) {
         const s = c.side;
         if (S.max[s] >= 8) S.low[s] = S.low[s] == null ? c.lead : Math.min(S.low[s], c.lead);
         const up = S.low[s] != null ? c.lead - S.low[s] : 0; S.up = up;
-        if (S.max[s] >= 8 && up >= 0.12 && c.D >= 3 && g.ls.elapsed <= 44 && !S.fired[s]) { S.fired[s] = now; fire(g, { k: 'come', side: s, t: `${g[s].name} comeback building`, d: `Down ${c.D} (was ${S.max[s]}). ${Math.round(c.lead * 100)}% to take the lead, ${Math.round(c.win * 100)}% to win.`, lead: c.lead }); }
+        if (S.max[s] >= 8 && up >= 0.12 && c.D >= 3 && g.ls.elapsed <= 44 && !S.fired[s]) { S.fired[s] = now; fire(g, { k: 'come', side: s, t: `${g[s].name} comeback building`, d: `Down ${c.D} (was ${S.max[s]}). ${Math.round(sh.lead * 100)}% to take the lead, ${Math.round(sh.win * 100)}% to win.`, lead: c.lead }); }
         if (up < 0.03 && S.fired[s] && now - S.fired[s] > 8 * 60e3) S.fired[s] = 0; // the push died; a new one may be reported
       }
       // big swing: win probability moved 14+ points within three game minutes
-      const el = g.ls.elapsed; S.swing.push({ el, w }); while (S.swing.length && el - S.swing[0].el > 3) S.swing.shift();
-      const b = S.swing[0], d = b ? w - b.w : 0;
+      const el = g.ls.elapsed; S.swing.push({ el, w: w0 }); while (S.swing.length && el - S.swing[0].el > 3) S.swing.shift();
+      const b = S.swing[0], d = b ? w0 - b.w : 0;
       if (Math.abs(d) >= 0.14 && now - (S.fired.swing || 0) > 6 * 60e3 && g.ls.rem > 1) { S.fired.swing = now; const s = d > 0 ? 'home' : 'away'; fire(g, { k: 'swing', side: s, t: `Big shift to ${g[s].name}`, d: `Win chance moved ${Math.round(Math.abs(d) * 100)} points in ${Math.max(1, Math.round(el - b.el))} game minute${Math.max(1, Math.round(el - b.el)) > 1 ? 's' : ''}${g.run?.side === s && g.run.pts >= 7 ? ` on a ${g.run.pts}–${g.run.opp} run` : ''}.` }); }
     }
   }
   function fire(g, e) {
-    const x = { ...e, g: g.id, at: Date.now(), clock: `${U.periodShort(g.ls.period)} ${U.fmtClock(g.ls.clockSec)}`, n: `${g.away.abbr}@${g.home.abbr}` };
+    const x = { ...e, g: g.id, at: Date.now(), clock: g.state === 'pre' ? `tips ${U.localTime(g.date)}` : `${U.periodShort(g.ls.period)} ${U.fmtClock(g.ls.clockSec)}`, n: `${g.away.abbr}@${g.home.abbr}` };
     EV.unshift(x); if (EV.length > 40) EV.pop();
     if (!on || !STATE.loaded) return;
     VIEWS.alert(x); try { navigator.vibrate?.([60, 60, 140]); } catch { }
-    if (push && typeof Notification !== 'undefined' && Notification.permission === 'granted') { const o = { body: `${x.n} ${x.clock}: ${x.d}`, icon: './icons/icon-192.png', tag: g.id + e.k }; navigator.serviceWorker?.getRegistration?.().then((r) => (r ? r.showNotification(x.t, o) : new Notification(x.t, o))).catch(() => { }); }
+    if (push && PHONE.state() !== 'on' && typeof Notification !== 'undefined' && Notification.permission === 'granted') { const o = { body: `${x.n} ${x.clock}: ${x.d}`, icon: './icons/icon-192.png', tag: g.id + e.k }; navigator.serviceWorker?.getRegistration?.().then((r) => (r ? r.showNotification(x.t, o) : new Notification(x.t, o))).catch(() => { }); }
   }
-  async function setPush(v) { if (v && typeof Notification !== 'undefined' && Notification.permission !== 'granted') { try { v = (await Notification.requestPermission()) === 'granted'; } catch { v = false; } } if (typeof Notification === 'undefined') v = false; push = v; U.store.set('radarPush', v); return v; }
+  /** real phone alerts: the phone makes its own key and address, the cloud watcher in the repo sends to it. No account, no other service. */
+  const PHONE = (() => {
+    const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    let P = U.store.get('phone', null);
+    const apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent), home = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    /** none | home (add to the Home Screen first) | denied | off | code (one step left) | on */
+    function state() {
+      if (NET.isDemo()) return 'none'; if (typeof Notification === 'undefined' || !('PushManager' in window)) return apple() && !home() ? 'home' : 'none';
+      if (Notification.permission === 'denied') return 'denied'; if (!P?.code || Notification.permission !== 'granted') return 'off'; return KALSHI.status().pk.includes(P.mark) ? 'on' : 'code';
+    }
+    async function connect() {
+      if ((await Notification.requestPermission()) !== 'granted') return state();
+      const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('not ready')), 9000))]), old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe();
+      const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']), pub = b64(await crypto.subtle.exportKey('raw', kp.publicKey)), prv = (await crypto.subtle.exportKey('jwk', kp.privateKey)).d;
+      const s = (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: un(pub) })).toJSON();
+      const mark = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s.endpoint)))].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 10);
+      P = { mark, code: btoa(JSON.stringify({ v: 1, sub: { endpoint: s.endpoint, keys: s.keys }, pub, prv })) }; U.store.set('phone', P); push = true; U.store.set('radarPush', true); return state();
+    }
+    async function off() { P = null; U.store.del('phone'); push = false; U.store.set('radarPush', false); try { const r = await navigator.serviceWorker.getRegistration(); await (await r?.pushManager.getSubscription())?.unsubscribe(); } catch { } }
+    return { state, connect, off, code: () => P?.code || '' };
+  })();
   function setOn(v) { on = v; U.store.set('radar', v); }
 
   // ---------- lines for the odds chart ----------
@@ -5272,7 +5361,7 @@ const RADAR = (() => {
     if (g.sEff * (c.side === 'home' ? 1 : -1) >= 3) why.push(`${g[c.side].abbr} is the stronger team by the spread`);
     return { ...c, up: S?.up || 0, max: S?.max[c.side] || c.D, why, hot: !!S?.fired[c.side] };
   }
-  return { tick, leadChance, expected, projected, clock, gauge, events: EV, RECORD, setPush, setOn, get on() { return on; }, get push() { return push; }, ST };
+  return { tick, leadChance, expected, projected, clock, gauge, events: EV, RECORD, PHONE, setOn, get on() { return on; }, get push() { return push; }, ST };
 })();
 
 /* ---- buddy.js ---- */
@@ -5467,6 +5556,9 @@ const BUDDY = (() => {
     if (pl.length) { mem.last = 'player'; const r = await aPlayer(pl[0], L, q); if (r?.length) return r; }
     if (!pron && L.stat && !G.games.length) { const f = findPlayers(q, true); if (f.length) { mem.last = 'player'; return [B(`I’m guessing you mean ${E(f[0].name)}.`), ...(await aPlayer(f[0], L, q) || [])]; } }
     if ((pron || (L.stat && !G.games.length)) && mem.pl) { mem.last = 'player'; return aPlayer(mem.pl, L, q); }
+    if (/\bfast\b|quick|hurry|limited|steal(s)? (of|right|tonight)|before (it|the line|they) (moves?|changes?)/.test(t) && !pl.length) {
+      const F = VISION.fast(), R = FLASH.RECORD.all; return F.length ? [B(`Move quick on ${F.length > 1 ? 'these' : 'this one'}:`), ...F.slice(0, 4).map((l) => B(`<b>${E(l.pl.name)} ${l.k}+ ${MODEL.LABEL[l.stat]}</b> at ${C(l.price)}. His ${l.fast.lo.k}+ and ${l.fast.hi.k}+ lines say it’s worth ${C(l.fast.f)}. Don’t pay over ${C(l.fast.max)}.`)), B(`Heads up: these hit ${R.hit}% in testing at a ${R.ask}¢ average price. More lose than win, the price is what pays.`)] : [B('Nothing mispriced right now. The cloud checks every line about once a minute before tip and I’ll holler when one slips.')];
+    }
     if (/comeback|come back|rally|momentum|swing/.test(t)) {
       const live = (ctxG ? [ctxG] : STATE.list).filter((g) => g.state === 'in'); if (!live.length) return [B('Nobody’s playing right now. Once a game tips I watch every one for a turn, and I’ll holler early.')];
       const c = live.map((g) => ({ g, c: RADAR.gauge(g) })).filter((x) => x.c).sort((a, b) => b.c.up - a.c.up); return c.length ? c.slice(0, 3).map(({ g, c: x }) => B(`<b>${E(g[x.side].name)}</b> down ${x.D} (was ${x.max}): ${P(x.lead)} to take the lead, ${P(x.win)} to win.${x.why.length ? ' Seeing: ' + E(x.why.join('; ')) + '.' : ''}`)) : [B('Everything live is within a bucket or two. No comeback to call.')];
@@ -8151,7 +8243,7 @@ const UI = (() => {
     $('#demoBtn').onclick = () => { $('#settings').hidden = true; APP.startDemo(); };
     $('#liveBtn').onclick = () => { $('#settings').hidden = true; APP.startLive(); };
     // Clear cache keeps My Bets and the parlay builder
-    $('#clearBtn').onclick = () => { try { Object.keys(localStorage).filter((k) => k.startsWith('ce:') && !/^ce:(bets|slip|favs|vlog|chat|radar|radarPush)(:demo)?$/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch { } $('#settings').hidden = true; APP.restart(); };
+    $('#clearBtn').onclick = () => { try { Object.keys(localStorage).filter((k) => k.startsWith('ce:') && !/^ce:(bets|slip|favs|vlog|chat|radar|radarPush|phone|fastTold|kbh)(:demo)?$/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch { } $('#settings').hidden = true; APP.restart(); };
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && finder) { clearHash(); closeFinder(); } });
     NET.onChange(() => { clearTimeout(init._t); init._t = setTimeout(renderFeeds, 200); });
   }
@@ -8285,7 +8377,7 @@ const VIEWS = (() => {
   const RISKS = [['all', 'All', 'best edge first'], ['safe', 'Safe', '50¢ and up'], ['balanced', 'Balanced', '30–50¢'], ['bold', 'Bold', '20–30¢'], ['long', 'Long shot', '8–20¢']];
   const loading = (L) => { const n = L.filter((g) => !VISION.read(g).ready).length; return n ? `<p class="load"><span class="spin s"></span>Still reading ${n} game${n > 1 ? 's' : ''}…</p>` : ''; };
   // what the test against real prices showed, in plain words
-  const PROOF = `<h4 class="vh"><i></i>How real is an edge here?</h4><ul class="bul proof"><li>We checked our past numbers against Kalshi’s real pre-game price on ${VISION.RECORD.price.props.toLocaleString('en-US')} props from ${VISION.RECORD.price.games} games. <b>Kalshi was the better forecast.</b></li><li>So every chance shown starts at Kalshi’s price and moves toward ours only as far as that test supports: about a quarter of the gap in the morning, a seventh near tip.</li><li>Tested both ways across the season, gaps under 1¢ did <b>not</b> make money, so the app no longer calls them edges. Gaps of 1¢ or more came out slightly ahead and 2¢ or more did best, on small samples. That is a lean, not proof.</li><li>One ticket per game built from steady 70–94% legs, chosen by chance against price, finished ahead when bought two or more hours before tip, in both halves of the season: +3.1¢ to +4.0¢ a contract for four legs. Bought in the last 90 minutes it only broke even. The swings are still large enough that luck could explain it. It assumes the combo costs what its legs multiply to; if Kalshi asks about 6% more, the profit is gone.</li><li>Live in-game edges, game lines and Kalshi’s combo quotes have not been tested this way. Bet small.</li></ul>`;
+  const PROOF = `<h4 class="vh"><i></i>How real is an edge here?</h4><ul class="bul proof"><li>We checked our past numbers against Kalshi’s real pre-game price on ${VISION.RECORD.price.props.toLocaleString('en-US')} props from ${VISION.RECORD.price.games} games. <b>Kalshi was the better forecast.</b></li><li>So every chance shown starts at Kalshi’s price and moves toward ours only as far as that test supports: about a quarter of the gap in the morning, a seventh near tip.</li><li>Tested both ways across the season, gaps under 1¢ did <b>not</b> make money, so the app no longer calls them edges. Gaps of 1¢ or more came out slightly ahead and 2¢ or more did best, on small samples. That is a lean, not proof.</li><li>One ticket per game built from steady 70–94% legs, chosen by chance against price, finished ahead when bought two or more hours before tip, in both halves of the season: +3.1¢ to +4.0¢ a contract for four legs. Bought in the last 90 minutes it only broke even. The swings are still large enough that luck could explain it. It assumes the combo costs what its legs multiply to; if Kalshi asks about 6% more, the profit is gone.</li><li>Live player props are priced fairly: on 40,030 real in-game prices, buying our “edges” lost money. So during games the app shows Kalshi’s chance and sells no live prop as an edge.</li><li>Live game lines and Kalshi’s combo quotes have not been tested this way. Bet small.</li></ul>`;
   function tixVision(L) {
     const B = VISION.board(L), gid = VS.gid === 'all' ? null : VS.gid, S = VISION.shortlist(B, { risk: VS.risk, n: VS.n, mix: VS.mix, sort: VS.sort, gid }, VS.all ? 24 : 8), rec = VISION.record(), rn = RISKS.find((x) => x[0] === VS.risk);
     const PG = VS.mix === 'mix' ? { list: [], none: [] } : VISION.perGame(L, { risk: VS.risk, n: VS.n, sort: VS.sort, gid }), inPG = new Set(PG.list.map((c) => c.id)); for (const k of ['live', 'near', 'wait']) S[k] = S[k].filter((c) => !inPG.has(c.id));
@@ -8447,15 +8539,39 @@ const VIEWS = (() => {
     return `<div class="rad${c.hot ? ' hot' : ''}"${o.open ? ` data-open="${g.id}" role="button" tabindex="0"` : ''}><div class="rad-d" style="--v:${U.clamp(c.lead, 0, 1)}"><b>${P(c.lead)}</b></div><div class="rad-t"><b>${E(g[c.side].name)} down ${c.D}${c.max > c.D ? `, was ${c.max}` : ''}${c.hot ? '<em>COMEBACK</em>' : ''}</b><span>${P(c.lead)} to take the lead · ${P(c.win)} to win${c.up >= 0.03 ? ` · up ${Math.round(c.up * 100)} from the low` : ''}</span>${c.why.length ? `<small>${E(c.why.join(' · '))}</small>` : ''}</div></div>`;
   }
   let radOpen = false;
+  /** a fast pick: what it is, what it is worth, the most to pay, and why, in one glance */
+  function fastHTML(l) {
+    const id = l.g.id + '|' + l.p.id, f = l.fast, m = Math.max(1, Math.round((Date.now() - f.since) / 60e3)), S = MODEL.LABEL[l.stat]; REG.set(id, l);
+    return `<div class="fast${f.hot ? ' hot' : ''}"><div class="fast-h">${UI.avatarHTML(l.p, l.g)}<div class="leg-m"><b>${E(l.pl.name)}</b><span>${l.k}+ ${S}${f.hot ? ' <em class="tag y">Strong</em>' : ''}</span><small>${E(l.g.away.abbr)}@${E(l.g.home.abbr)} · tips ${U.localTime(l.g.date)} · open ${m} min</small></div><div class="leg-a"><button class="addb${MYB.has(l.p.id) ? ' on' : ''}" data-vadd="${E(id)}" aria-label="Add to My Bets or a parlay"><i class="pl"></i><i class="ck"></i></button></div></div>
+      <div class="tkt-n"><span><label>Worth</label><b>${C(f.f)}</b></span><span><label>Ask now</label><b class="hi">${C(l.price)}</b></span><span><label>Edge</label><b class="ok">${U.signed(l.ev * 100, 1)}¢</b></span></div>
+      <p class="nb">His ${f.lo.k}+ line sits at ${C(f.lo.p)} and his ${f.hi.k}+ at ${C(f.hi.p)}, so ${l.k}+ should cost about ${C(f.f)}. Last 10: <b>${l.h.l10.h}/${l.h.l10.n}</b>, season <b>${l.h.season.h}/${l.h.season.n}</b>.</p>
+      <a class="gbtn green sm" href="${E(kurl(l))}" target="_blank" rel="noopener">Buy at ${C(f.max)} or less</a></div>`;
+  }
+  function phoneHTML() {
+    const s = RADAR.PHONE.state(), repo = 'https://github.com/' + KALSHI.REPO;
+    if (s === 'none') return ''; if (s === 'on') return '<div class="ph on"><b>Phone alerts are on</b><small>You’ll hear about fast picks and comebacks even with the app closed.</small><button class="gel xs" data-ph="off">Turn off</button></div>';
+    if (s === 'denied') return '<div class="ph"><b>Phone alerts are blocked</b><small>Turn them on in Settings, Notifications, Courtside.</small></div>';
+    if (s === 'home') return '<div class="ph"><b>Get alerts with the app closed</b><small>iPhone allows this only for apps on the Home Screen.</small><ol><li>Tap Share, then <b>Add to Home Screen</b></li><li>Open Courtside from its new icon</li><li>Come back here and turn alerts on</li></ol><small>The Home Screen app keeps its own saved bets and favorites, separate from Safari.</small></div>';
+    if (s === 'off') return '<div class="ph"><b>Get alerts with the app closed</b><small>Fast picks before tip-off and comebacks during games.</small><button class="gbtn green sm" data-ph="on">Turn on phone alerts</button></div>';
+    return `<div class="ph"><b>One step left</b><small>This phone made a private code. Save it in your GitHub repo once, and the cloud can reach you.</small><ol><li><button class="gel xs" data-ph="copy">Copy my code</button></li><li><a class="gel xs" href="${repo}/settings/secrets/actions/new" target="_blank" rel="noopener">Open GitHub secrets</a></li><li>Name it <b>PUSH_KEY</b>, paste the code, tap Add secret</li></ol><small>A test alert arrives within the hour. Keep the code private: it can send alerts to this phone.</small><button class="gel xs" data-ph="off">Cancel</button></div>`;
+  }
+  const goFast = () => { show('games', true); setTimeout(() => $('#radarBox').scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); };
   function renderRadar() {
-    const L = STATE.list.filter((g) => g.state === 'in'), box = $('#radarBox'), H = L.map((g) => ({ g, h: gaugeHTML(g, { open: 1 }), u: RADAR.gauge(g)?.up || 0 })).filter((x) => x.h).sort((a, b) => b.u - a.u); box.hidden = !L.length; if (!L.length) return;
-    set($('#radarList'), (H.map((x) => x.h).join('') || '<p class="muted small">Every live game is close. The radar speaks up when a team that trailed by 8 or more starts turning it.</p>') + `<details class="more"${radOpen ? ' open' : ''} data-radset><summary>Alerts and accuracy</summary><div class="rad-f"><label class="swt"><input type="checkbox" data-rad="on"${RADAR.on ? ' checked' : ''}><i></i>Alerts in the app</label><label class="swt"><input type="checkbox" data-rad="push"${RADAR.push ? ' checked' : ''}><i></i>Phone notifications</label></div><p class="muted small">In ${RADAR.RECORD.alerts} past alerts, ${RADAR.RECORD.led}% of the teams took the lead and ${RADAR.RECORD.won}% won, with about ${RADAR.RECORD.warn} minutes of warning. Notifications work while the app is open or in the background for a short time.</p></details>`);
+    const now = Date.now(), L = STATE.list.filter((g) => g.state === 'in'), soon = STATE.list.some((g) => g.state === 'pre' && g.date > now && g.date - now < FLASH.HOURS * 3600e3), box = $('#radarBox'), F = VISION.fast(), H = L.map((g) => ({ g, h: gaugeHTML(g, { open: 1 }), u: RADAR.gauge(g)?.up || 0 })).filter((x) => x.h).sort((a, b) => b.u - a.u);
+    box.hidden = NET.isDemo() ? !L.length : !L.length && !soon; if (box.hidden) return; const st = KALSHI.status(), age = st.snapAt ? Math.max(1, Math.round((now - st.snapAt) / 60e3)) : null, R = FLASH.RECORD;
+    set($('#radN'), F.length ? `${F.length} fast pick${F.length > 1 ? 's' : ''} open` : '');
+    set($('#radarList'), (soon && !NET.isDemo() ? `<h4 class="vh"><i></i>Fast picks</h4>${F.map(fastHTML).join('') || `<p class="muted small">${!st.watched || age == null ? 'Connecting to the price watcher…' : age > 6 ? `Prices are ${age} min old, so fast picks are paused.` : `No line is mispriced right now. Prices checked ${age} min ago.`}</p>`}${F.length ? `<p class="muted small">Tested on ${R.games} games: ${R.all.n} picks like these hit ${R.all.hit}% at a ${R.all.ask}¢ average price, ${U.signed(R.all.profit, 0)}¢ a contract after fees (likely range ${U.signed(R.all.lo, 0)} to ${U.signed(R.all.hi, 0)}). More lose than win; the price is what pays. About 1 in ${Math.round(100 / R.gone)} cost more within the hour.</p>` : ''}` : '')
+      + (L.length ? `<h4 class="vh"><i></i>Comebacks</h4>${H.map((x) => x.h).join('') || '<p class="muted small">Every live game is close. The radar speaks up when a team that trailed by 8 or more starts turning it.</p>'}` : '')
+      + `<details class="more"${radOpen ? ' open' : ''} data-radset><summary>Alerts</summary><div class="rad-f"><label class="swt"><input type="checkbox" data-rad="on"${RADAR.on ? ' checked' : ''}><i></i>Alerts in the app</label></div>${phoneHTML()}<p class="muted small">In ${RADAR.RECORD.alerts} past comeback alerts, ${RADAR.RECORD.led}% of the teams took the lead and ${RADAR.RECORD.won}% won, with about ${RADAR.RECORD.warn} minutes of warning. Buying every one of those teams to win made ${U.signed(RADAR.RECORD.buy[0], 0)}¢ a contract over the season, but ${U.signed(RADAR.RECORD.buy[1], 0)}¢ in the first half and ${U.signed(RADAR.RECORD.buy[2], 0)}¢ in the second, so treat a comeback alert as news, not a proven bet. Live player props get no fast alerts: on 40,030 real in-game prices, no edge survived testing.</p></details>`);
   }
-  let alT = 0;
+  let alT = 0; const alQ = [];
   function alert(x) {
-    if (UI.finderId() === x.g) return; // already watching it
-    const a = $('#alert'); a.innerHTML = `<i class="${x.k}"></i><span><b>${E(x.t)}</b><small>${E(x.n)} · ${E(x.clock)} · ${E(x.d)}</small></span>`; a.dataset.open = x.g; a.hidden = false; a.classList.remove('in'); void a.offsetWidth; a.classList.add('in'); clearTimeout(alT); alT = setTimeout(() => (a.hidden = true), 7500);
+    if (x.k !== 'flash' && UI.finderId() === x.g) return; // already watching it
+    if (!$('#alert').hidden) { if (alQ.length < 4) alQ.push(x); return; }
+    const a = $('#alert'); a.innerHTML = `<i class="${x.k}"></i><span><b>${E(x.t)}</b><small>${E(x.n)} · ${E(x.clock)} · ${E(x.d)}</small></span>`; if (x.k === 'flash') { delete a.dataset.open; a.dataset.fast = '1'; } else { delete a.dataset.fast; a.dataset.open = x.g; } a.hidden = false; a.classList.remove('in'); void a.offsetWidth; a.classList.add('in'); clearTimeout(alT); alT = setTimeout(alDone, x.k === 'flash' ? 11000 : 7500);
   }
+
+  function alDone() { clearTimeout(alT); $('#alert').hidden = true; const n = alQ.shift(); if (n) setTimeout(() => alert(n), 350); }
 
   /** panels inside the open game window */
   function finder(g, force) {
@@ -8502,20 +8618,56 @@ const VIEWS = (() => {
     if ((b = t('[data-vf]'))) return setF(...b.dataset.vf.split('|'));
     if (t('[data-vall]')) { VS.all = true; return renderVision(true); } if ((b = t('[data-buy]'))) return buyTix(b);
     if ((b = t('[data-bxs]'))) { const [g, s] = b.dataset.bxs.split('|'); BX.side[g] = s; return finder(STATE.games.get(g), true); } if ((b = t('[data-ocm]'))) { const [g, m] = b.dataset.ocm.split('|'); OC.mode[g] = m; return finder(STATE.games.get(g), true); }
-    if ((b = t('[data-open]'))) { $('#alert').hidden = true; location.hash = 'game-' + b.dataset.open; return; }
+    if (t('[data-fast]')) { alDone(); if (location.hash) location.hash = ''; return goFast(); }
+    if ((b = t('[data-ph]'))) return phone(b.dataset.ph);
+    if ((b = t('[data-open]'))) { if (b.id === 'alert') alDone(); location.hash = 'game-' + b.dataset.open; return; }
     if (t('#chatClr')) { chat = HELLO.map((x) => ({ ...x })); saveChat(); return renderChat(); } if (t('#splash')) return STATE.loaded && hideSplash();
     if ((b = t('[data-fopen]'))) { FS.open = b.dataset.fopen === '1'; FS.pick = null; FS.q = ''; FS.hits = []; set($('#fvForm'), favForm()); return FS.open && $('#fvForm').scrollIntoView({ block: 'end', behavior: 'smooth' }); }
     if ((b = t('[data-fhit]'))) { const [id, n] = b.dataset.fhit.split('|'); FS.pick = { id, n }; } else if (t('[data-fclear]')) FS.pick = null; else if ((b = t('[data-fstat]'))) { FS.stat = b.dataset.fstat; const R = VISION.RUNGS[FS.stat]; FS.k = R[Math.min(R.length - 1, FS.stat === 'dd' ? 0 : FS.stat === 'stl' || FS.stat === 'blk' ? 0 : 2)]; } else if ((b = t('[data-fk]'))) FS.k = +b.dataset.fk; else if (t('[data-fsave]') && FS.pick) { const x = { ...FS.pick, stat: FS.stat, k: FS.k }; if (!FAVS.has(x)) FAVS.toggle(x); FS.open = false; FS.pick = null; MYB.toast('Saved to Favorites'); FAVS.tick(); return renderFavs(true); } else return;
     set($('#fvForm'), favForm());
   }
+  async function phone(a) {
+    try {
+      if (a === 'on') { const s = await RADAR.PHONE.connect(); if (s === 'denied') MYB.toast('This phone blocked notifications'); }
+      else if (a === 'off') { await RADAR.PHONE.off(); MYB.toast('Phone alerts are off'); }
+      else if (a === 'copy') { await navigator.clipboard.writeText(RADAR.PHONE.code()); MYB.toast('Code copied'); }
+    } catch (e) { console.warn('phone alerts', e); MYB.toast(a === 'copy' ? 'Could not copy. Try again.' : 'Could not turn on alerts. Try again.'); }
+    radOpen = true; renderRadar();
+  }
   function setF(k, v) { VS[k] = k === 'n' ? +v : v; VS.all = false; U.store.set('vfilter', { tab: VS.tab, risk: VS.risk, n: VS.n, mix: VS.mix, sort: VS.sort }); renderVision(true); }
+  /* The keyboard. iOS does not shrink the page for it: it lays the keyboard on top and slides the whole page up until the box
+     you type in shows. So the chat (and any popup) is pinned to exactly the part of the screen that stays visible, it moves
+     there before the keyboard arrives so iOS has nothing left to slide, and the page behind it cannot be dragged. */
+  function keyboard() {
+    const vv = window.visualViewport, R = document.documentElement, typing = () => { const e = document.activeElement; return e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(checkbox|radio|button|submit|range)$/.test(e.type) ? e : null; };
+    let full = 0, wide = 0, guess = 0, t = 0;
+    const put = (h, top, kb) => { R.style.setProperty('--vh', Math.round(h) + 'px'); R.style.setProperty('--vt', Math.round(top) + 'px'); const was = document.body.classList.contains('kb'); document.body.classList.toggle('kb', kb); if (kb && cur === 'buddy') { if (window.scrollY) window.scrollTo(0, 0); if (!was) requestAnimationFrame(down); } };
+    const fit = () => {
+      const h = vv ? vv.height : window.innerHeight, w = window.innerWidth; if (w !== wide) { wide = w; full = 0; }
+      const el = typing(); if (!el) full = Math.max(h, R.clientHeight); else full = Math.max(full, h, R.clientHeight);
+      const real = el && full - h > 120; if (real) { guess = 0; U.store.set('kbh', { w, k: Math.round(full - h) }); }
+      if (guess && el) return put(full - guess, vv ? vv.offsetTop : 0, true);
+      put(real ? h : full, real && vv ? vv.offsetTop : 0, !!real); if (real && cur === 'buddy') down();
+    };
+    const pinned = (e) => e && (e.id === 'ask' || e.closest?.('.modal'));
+    // before the keyboard slides in: take the size it had last time
+    document.addEventListener('focusin', () => { const e = typing(); if (!pinned(e) || !matchMedia('(pointer: coarse)').matches) return; const k = U.store.get('kbh'); guess = k?.w === window.innerWidth ? k.k : Math.round(full * 0.44); fit(); clearTimeout(t); t = setTimeout(() => { guess = 0; fit(); }, 900); });
+    document.addEventListener('focusout', () => { guess = 0; setTimeout(fit, 60); });
+    vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit); window.addEventListener('resize', fit); window.addEventListener('scroll', () => { if (document.body.classList.contains('kb')) fit(); }, { passive: true });
+    document.addEventListener('touchmove', (e) => { if (!document.body.classList.contains('kb') || cur !== 'buddy' || document.querySelector('.modal:not([hidden])')) return; const c = e.target.closest?.('#chat'); if (e.target.closest?.('#chips') || (c && c.scrollHeight > c.clientHeight + 1)) return; e.preventDefault(); }, { passive: false });
+    // send and the suggestion chips keep the keyboard up, like any messenger
+    document.addEventListener('mousedown', (e) => { if (document.body.classList.contains('kb') && e.target.closest?.('.snd, #chips button')) e.preventDefault(); });
+    fit();
+  }
   function init() {
     document.addEventListener('click', onClick); for (const ev of ['pointerdown', 'touchmove']) document.addEventListener(ev, () => (touchAt = Date.now()), { passive: true, capture: true }); window.addEventListener('scroll', () => (touchAt = Date.now()), { passive: true });
     document.addEventListener('pointermove', ocMove, { passive: true }); document.addEventListener('pointerdown', ocMove, { passive: true }); document.addEventListener('submit', (e) => { if (e.target.id !== 'send') return; e.preventDefault(); const i = $('#ask'); const q = i.value; i.value = ''; ask(q); });
-    document.addEventListener('toggle', (e) => { if (e.target.dataset?.radset != null) radOpen = e.target.open; const ko = e.target.dataset?.tko; if (ko && VS.open.has(ko) !== e.target.open) { e.target.open ? VS.open.add(ko) : VS.open.delete(ko); if (e.target.open && cur === 'vision') renderVision(true); } }, true); document.addEventListener('input', (e) => { if (e.target.id === 'fQ') search(e.target.value); }); document.addEventListener('change', async (e) => { if (e.target.dataset?.vs) return setF(e.target.dataset.vs, e.target.value); const k = e.target.dataset?.rad; if (k === 'on') RADAR.setOn(e.target.checked); if (k === 'push') { const v = await RADAR.setPush(e.target.checked); if (!v && e.target.checked) MYB.toast('This phone blocked notifications'); e.target.checked = v; } });
-    // app feel: no pinch or double-tap zoom, and the keyboard pushes the chat up instead of covering it
+    document.addEventListener('toggle', (e) => { if (e.target.dataset?.radset != null) radOpen = e.target.open; const ko = e.target.dataset?.tko; if (ko && VS.open.has(ko) !== e.target.open) { e.target.open ? VS.open.add(ko) : VS.open.delete(ko); if (e.target.open && cur === 'vision') renderVision(true); } }, true); document.addEventListener('input', (e) => { if (e.target.id === 'fQ') search(e.target.value); }); document.addEventListener('change', async (e) => { if (e.target.dataset?.vs) return setF(e.target.dataset.vs, e.target.value); const k = e.target.dataset?.rad; if (k === 'on') RADAR.setOn(e.target.checked); });
+    // app feel: no pinch or double-tap zoom
     for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }); document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false }); document.addEventListener('dblclick', (e) => e.preventDefault());
-    const vv = window.visualViewport, fit = () => { const kb = vv && window.innerHeight - vv.height > 120; document.body.classList.toggle('kb', !!kb); document.documentElement.style.setProperty('--vh', (vv ? vv.height : window.innerHeight) + 'px'); if (kb) { window.scrollTo(0, 0); down(); } }; vv?.addEventListener('resize', fit); fit();
+    keyboard();
+    const go = (h) => { if (/^#fast/.test(h)) goFast(); else if (/^#game-\d+$/.test(h)) location.hash = h.slice(1); };
+    navigator.serviceWorker?.addEventListener?.('message', (e) => { if (e.data?.go) go(String(e.data.go)); }); if (/^#fast/.test(location.hash)) setTimeout(goFast, 1200);
     (window.requestIdleCallback || setTimeout)(() => wall()); window.addEventListener('resize', () => setTimeout(wall, 120)); const t = setInterval(() => { splash(); if (spGone) clearInterval(t); }, 150); document.body.dataset.tab = 'games';
   }
   return { init, show, render, finder, alert, touching, touched: () => touchAt > 0, tab: () => cur, ask, VS };

@@ -827,7 +827,7 @@ const UI = (() => {
     $('#demoBtn').onclick = () => { $('#settings').hidden = true; APP.startDemo(); };
     $('#liveBtn').onclick = () => { $('#settings').hidden = true; APP.startLive(); };
     // Clear cache keeps My Bets and the parlay builder
-    $('#clearBtn').onclick = () => { try { Object.keys(localStorage).filter((k) => k.startsWith('ce:') && !/^ce:(bets|slip|favs|vlog|chat|radar|radarPush)(:demo)?$/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch { } $('#settings').hidden = true; APP.restart(); };
+    $('#clearBtn').onclick = () => { try { Object.keys(localStorage).filter((k) => k.startsWith('ce:') && !/^ce:(bets|slip|favs|vlog|chat|radar|radarPush|phone|fastTold|kbh)(:demo)?$/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch { } $('#settings').hidden = true; APP.restart(); };
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && finder) { clearHash(); closeFinder(); } });
     NET.onChange(() => { clearTimeout(init._t); init._t = setTimeout(renderFeeds, 200); });
   }

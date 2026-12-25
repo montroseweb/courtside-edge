@@ -8,20 +8,29 @@
 const RADAR = (() => {
   const ST = new Map(), EV = [], lg = (p) => Math.log(p / (1 - p)), sg = (z) => 1 / (1 + Math.exp(-z));
   // measured on the same 453 games: an alert gives a median 6 minutes of warning; 54% of alerted teams took the lead, 30% won
-  const RECORD = { alerts: 454, led: 54, won: 30, warn: 6 };
+  const RECORD = { alerts: 454, led: 54, won: 30, warn: 6, buy: [3, -6, 13] }; // buy: ¢ a contract at Kalshi’s real ask one minute after 774 replayed alerts (season, first half, second half)
   let on = U.store.get('radar', true), push = U.store.get('radarPush', false);
   /** chance the trailing team takes the lead at some point before the end */
-  function leadChance(g) {
+  function leadChance(g, wp = g.wp) {
     const ls = g.ls; if (!ls || ls.pre || ls.post || !ls.margin || ls.elapsed < 4) return null;
-    const side = ls.margin < 0 ? 'home' : 'away', D = Math.abs(ls.margin), pw = side === 'home' ? g.wp : 1 - g.wp;
+    const side = ls.margin < 0 ? 'home' : 'away', D = Math.abs(ls.margin), pw = side === 'home' ? wp : 1 - wp;
     return { side, D, win: pw, lead: U.clamp(sg(1.724 + 0.788 * lg(U.clamp(pw, 0.004, 0.99)) - 0.394 * D / Math.sqrt(ls.rem + 0.5)), pw, 0.97) };
   }
   function seedHistory(g, S) { // replay the scoring so far, so opening the app mid-game still knows the biggest deficits
     if (S.seeded === (g.events?.length || 0) || !g.events?.length) return; const first = !S.seeded; S.seeded = g.events.length; if (!first) return;
     let m = 0; for (const e of g.events) { m += e.side === 'home' ? e.pts : -e.pts; S.max.home = Math.max(S.max.home, -m); S.max.away = Math.max(S.max.away, m); }
   }
+  // fast picks: say each one once a day
+  let told = U.store.get('fastTold', null), fastAt = 0;
+  function fastTick(now) {
+    if (now - fastAt < 2500) return; fastAt = now; const day = U.etDateKey(); if (told?.day !== day) told = { day, L: [] };
+    for (const l of VISION.fast()) {
+      if (told.L.includes(l.p.id)) continue; told.L.push(l.p.id); U.store.set('fastTold', told); const c = (x) => Math.round(x * 100) + '¢';
+      fire(l.g, { k: 'flash', t: `${l.fast.hot ? 'Strong fast pick' : 'Fast pick'}: ${VISION.last(l.pl.name)} ${l.k}+ ${MODEL.LABEL[l.stat]} at ${c(l.price)}`, d: `Worth about ${c(l.fast.f)}. Buy at ${c(l.fast.max)} or less.` });
+    }
+  }
   function tick() {
-    const now = Date.now();
+    const now = Date.now(); if (typeof document !== 'undefined') fastTick(now);
     for (const g of STATE.list) {
       if (g.state === 'post') continue;
       let S = ST.get(g.id); if (!S) { S = { max: { home: 0, away: 0 }, low: { home: null, away: null }, fired: {}, clock: [], swing: [], n: 0 }; ST.set(g.id, S); }
@@ -31,28 +40,51 @@ const RADAR = (() => {
       if (g.state !== 'in') continue;
       seedHistory(g, S);
       const m = g.ls.margin; S.max.home = Math.max(S.max.home, -m); S.max.away = Math.max(S.max.away, m);
-      const c = leadChance(g); S.now = c;
+      // alerts react to the score only: the win chance here keeps one fixed pre-game spread, so the model settling onto Kalshi's price
+      // after the app opens can never look like a swing or a comeback
+      if (S.sp !== g.pre.spread) { S.sp = g.pre.spread; S.swing = []; S.low = { home: null, away: null }; }
+      const w0 = MODEL.pHomeWin(g.ls, S.sp), c = leadChance(g, w0), sh = leadChance(g); S.now = c;
       if (c) {
         const s = c.side;
         if (S.max[s] >= 8) S.low[s] = S.low[s] == null ? c.lead : Math.min(S.low[s], c.lead);
         const up = S.low[s] != null ? c.lead - S.low[s] : 0; S.up = up;
-        if (S.max[s] >= 8 && up >= 0.12 && c.D >= 3 && g.ls.elapsed <= 44 && !S.fired[s]) { S.fired[s] = now; fire(g, { k: 'come', side: s, t: `${g[s].name} comeback building`, d: `Down ${c.D} (was ${S.max[s]}). ${Math.round(c.lead * 100)}% to take the lead, ${Math.round(c.win * 100)}% to win.`, lead: c.lead }); }
+        if (S.max[s] >= 8 && up >= 0.12 && c.D >= 3 && g.ls.elapsed <= 44 && !S.fired[s]) { S.fired[s] = now; fire(g, { k: 'come', side: s, t: `${g[s].name} comeback building`, d: `Down ${c.D} (was ${S.max[s]}). ${Math.round(sh.lead * 100)}% to take the lead, ${Math.round(sh.win * 100)}% to win.`, lead: c.lead }); }
         if (up < 0.03 && S.fired[s] && now - S.fired[s] > 8 * 60e3) S.fired[s] = 0; // the push died; a new one may be reported
       }
       // big swing: win probability moved 14+ points within three game minutes
-      const el = g.ls.elapsed; S.swing.push({ el, w }); while (S.swing.length && el - S.swing[0].el > 3) S.swing.shift();
-      const b = S.swing[0], d = b ? w - b.w : 0;
+      const el = g.ls.elapsed; S.swing.push({ el, w: w0 }); while (S.swing.length && el - S.swing[0].el > 3) S.swing.shift();
+      const b = S.swing[0], d = b ? w0 - b.w : 0;
       if (Math.abs(d) >= 0.14 && now - (S.fired.swing || 0) > 6 * 60e3 && g.ls.rem > 1) { S.fired.swing = now; const s = d > 0 ? 'home' : 'away'; fire(g, { k: 'swing', side: s, t: `Big shift to ${g[s].name}`, d: `Win chance moved ${Math.round(Math.abs(d) * 100)} points in ${Math.max(1, Math.round(el - b.el))} game minute${Math.max(1, Math.round(el - b.el)) > 1 ? 's' : ''}${g.run?.side === s && g.run.pts >= 7 ? ` on a ${g.run.pts}–${g.run.opp} run` : ''}.` }); }
     }
   }
   function fire(g, e) {
-    const x = { ...e, g: g.id, at: Date.now(), clock: `${U.periodShort(g.ls.period)} ${U.fmtClock(g.ls.clockSec)}`, n: `${g.away.abbr}@${g.home.abbr}` };
+    const x = { ...e, g: g.id, at: Date.now(), clock: g.state === 'pre' ? `tips ${U.localTime(g.date)}` : `${U.periodShort(g.ls.period)} ${U.fmtClock(g.ls.clockSec)}`, n: `${g.away.abbr}@${g.home.abbr}` };
     EV.unshift(x); if (EV.length > 40) EV.pop();
     if (!on || !STATE.loaded) return;
     VIEWS.alert(x); try { navigator.vibrate?.([60, 60, 140]); } catch { }
-    if (push && typeof Notification !== 'undefined' && Notification.permission === 'granted') { const o = { body: `${x.n} ${x.clock}: ${x.d}`, icon: './icons/icon-192.png', tag: g.id + e.k }; navigator.serviceWorker?.getRegistration?.().then((r) => (r ? r.showNotification(x.t, o) : new Notification(x.t, o))).catch(() => { }); }
+    if (push && PHONE.state() !== 'on' && typeof Notification !== 'undefined' && Notification.permission === 'granted') { const o = { body: `${x.n} ${x.clock}: ${x.d}`, icon: './icons/icon-192.png', tag: g.id + e.k }; navigator.serviceWorker?.getRegistration?.().then((r) => (r ? r.showNotification(x.t, o) : new Notification(x.t, o))).catch(() => { }); }
   }
-  async function setPush(v) { if (v && typeof Notification !== 'undefined' && Notification.permission !== 'granted') { try { v = (await Notification.requestPermission()) === 'granted'; } catch { v = false; } } if (typeof Notification === 'undefined') v = false; push = v; U.store.set('radarPush', v); return v; }
+  /** real phone alerts: the phone makes its own key and address, the cloud watcher in the repo sends to it. No account, no other service. */
+  const PHONE = (() => {
+    const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    let P = U.store.get('phone', null);
+    const apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent), home = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    /** none | home (add to the Home Screen first) | denied | off | code (one step left) | on */
+    function state() {
+      if (NET.isDemo()) return 'none'; if (typeof Notification === 'undefined' || !('PushManager' in window)) return apple() && !home() ? 'home' : 'none';
+      if (Notification.permission === 'denied') return 'denied'; if (!P?.code || Notification.permission !== 'granted') return 'off'; return KALSHI.status().pk.includes(P.mark) ? 'on' : 'code';
+    }
+    async function connect() {
+      if ((await Notification.requestPermission()) !== 'granted') return state();
+      const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('not ready')), 9000))]), old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe();
+      const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']), pub = b64(await crypto.subtle.exportKey('raw', kp.publicKey)), prv = (await crypto.subtle.exportKey('jwk', kp.privateKey)).d;
+      const s = (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: un(pub) })).toJSON();
+      const mark = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s.endpoint)))].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 10);
+      P = { mark, code: btoa(JSON.stringify({ v: 1, sub: { endpoint: s.endpoint, keys: s.keys }, pub, prv })) }; U.store.set('phone', P); push = true; U.store.set('radarPush', true); return state();
+    }
+    async function off() { P = null; U.store.del('phone'); push = false; U.store.set('radarPush', false); try { const r = await navigator.serviceWorker.getRegistration(); await (await r?.pushManager.getSubscription())?.unsubscribe(); } catch { } }
+    return { state, connect, off, code: () => P?.code || '' };
+  })();
   function setOn(v) { on = v; U.store.set('radar', v); }
 
   // ---------- lines for the odds chart ----------
@@ -90,5 +122,5 @@ const RADAR = (() => {
     if (g.sEff * (c.side === 'home' ? 1 : -1) >= 3) why.push(`${g[c.side].abbr} is the stronger team by the spread`);
     return { ...c, up: S?.up || 0, max: S?.max[c.side] || c.D, why, hot: !!S?.fired[c.side] };
   }
-  return { tick, leadChance, expected, projected, clock, gauge, events: EV, RECORD, setPush, setOn, get on() { return on; }, get push() { return push; }, ST };
+  return { tick, leadChance, expected, projected, clock, gauge, events: EV, RECORD, PHONE, setOn, get on() { return on; }, get push() { return push; }, ST };
 })();

@@ -123,7 +123,7 @@ const VIEWS = (() => {
   const RISKS = [['all', 'All', 'best edge first'], ['safe', 'Safe', '50¢ and up'], ['balanced', 'Balanced', '30–50¢'], ['bold', 'Bold', '20–30¢'], ['long', 'Long shot', '8–20¢']];
   const loading = (L) => { const n = L.filter((g) => !VISION.read(g).ready).length; return n ? `<p class="load"><span class="spin s"></span>Still reading ${n} game${n > 1 ? 's' : ''}…</p>` : ''; };
   // what the test against real prices showed, in plain words
-  const PROOF = `<h4 class="vh"><i></i>How real is an edge here?</h4><ul class="bul proof"><li>We checked our past numbers against Kalshi’s real pre-game price on ${VISION.RECORD.price.props.toLocaleString('en-US')} props from ${VISION.RECORD.price.games} games. <b>Kalshi was the better forecast.</b></li><li>So every chance shown starts at Kalshi’s price and moves toward ours only as far as that test supports: about a quarter of the gap in the morning, a seventh near tip.</li><li>Tested both ways across the season, gaps under 1¢ did <b>not</b> make money, so the app no longer calls them edges. Gaps of 1¢ or more came out slightly ahead and 2¢ or more did best, on small samples. That is a lean, not proof.</li><li>One ticket per game built from steady 70–94% legs, chosen by chance against price, finished ahead when bought two or more hours before tip, in both halves of the season: +3.1¢ to +4.0¢ a contract for four legs. Bought in the last 90 minutes it only broke even. The swings are still large enough that luck could explain it. It assumes the combo costs what its legs multiply to; if Kalshi asks about 6% more, the profit is gone.</li><li>Live in-game edges, game lines and Kalshi’s combo quotes have not been tested this way. Bet small.</li></ul>`;
+  const PROOF = `<h4 class="vh"><i></i>How real is an edge here?</h4><ul class="bul proof"><li>We checked our past numbers against Kalshi’s real pre-game price on ${VISION.RECORD.price.props.toLocaleString('en-US')} props from ${VISION.RECORD.price.games} games. <b>Kalshi was the better forecast.</b></li><li>So every chance shown starts at Kalshi’s price and moves toward ours only as far as that test supports: about a quarter of the gap in the morning, a seventh near tip.</li><li>Tested both ways across the season, gaps under 1¢ did <b>not</b> make money, so the app no longer calls them edges. Gaps of 1¢ or more came out slightly ahead and 2¢ or more did best, on small samples. That is a lean, not proof.</li><li>One ticket per game built from steady 70–94% legs, chosen by chance against price, finished ahead when bought two or more hours before tip, in both halves of the season: +3.1¢ to +4.0¢ a contract for four legs. Bought in the last 90 minutes it only broke even. The swings are still large enough that luck could explain it. It assumes the combo costs what its legs multiply to; if Kalshi asks about 6% more, the profit is gone.</li><li>Live player props are priced fairly: on 40,030 real in-game prices, buying our “edges” lost money. So during games the app shows Kalshi’s chance and sells no live prop as an edge.</li><li>Live game lines and Kalshi’s combo quotes have not been tested this way. Bet small.</li></ul>`;
   function tixVision(L) {
     const B = VISION.board(L), gid = VS.gid === 'all' ? null : VS.gid, S = VISION.shortlist(B, { risk: VS.risk, n: VS.n, mix: VS.mix, sort: VS.sort, gid }, VS.all ? 24 : 8), rec = VISION.record(), rn = RISKS.find((x) => x[0] === VS.risk);
     const PG = VS.mix === 'mix' ? { list: [], none: [] } : VISION.perGame(L, { risk: VS.risk, n: VS.n, sort: VS.sort, gid }), inPG = new Set(PG.list.map((c) => c.id)); for (const k of ['live', 'near', 'wait']) S[k] = S[k].filter((c) => !inPG.has(c.id));
@@ -285,15 +285,39 @@ const VIEWS = (() => {
     return `<div class="rad${c.hot ? ' hot' : ''}"${o.open ? ` data-open="${g.id}" role="button" tabindex="0"` : ''}><div class="rad-d" style="--v:${U.clamp(c.lead, 0, 1)}"><b>${P(c.lead)}</b></div><div class="rad-t"><b>${E(g[c.side].name)} down ${c.D}${c.max > c.D ? `, was ${c.max}` : ''}${c.hot ? '<em>COMEBACK</em>' : ''}</b><span>${P(c.lead)} to take the lead · ${P(c.win)} to win${c.up >= 0.03 ? ` · up ${Math.round(c.up * 100)} from the low` : ''}</span>${c.why.length ? `<small>${E(c.why.join(' · '))}</small>` : ''}</div></div>`;
   }
   let radOpen = false;
+  /** a fast pick: what it is, what it is worth, the most to pay, and why, in one glance */
+  function fastHTML(l) {
+    const id = l.g.id + '|' + l.p.id, f = l.fast, m = Math.max(1, Math.round((Date.now() - f.since) / 60e3)), S = MODEL.LABEL[l.stat]; REG.set(id, l);
+    return `<div class="fast${f.hot ? ' hot' : ''}"><div class="fast-h">${UI.avatarHTML(l.p, l.g)}<div class="leg-m"><b>${E(l.pl.name)}</b><span>${l.k}+ ${S}${f.hot ? ' <em class="tag y">Strong</em>' : ''}</span><small>${E(l.g.away.abbr)}@${E(l.g.home.abbr)} · tips ${U.localTime(l.g.date)} · open ${m} min</small></div><div class="leg-a"><button class="addb${MYB.has(l.p.id) ? ' on' : ''}" data-vadd="${E(id)}" aria-label="Add to My Bets or a parlay"><i class="pl"></i><i class="ck"></i></button></div></div>
+      <div class="tkt-n"><span><label>Worth</label><b>${C(f.f)}</b></span><span><label>Ask now</label><b class="hi">${C(l.price)}</b></span><span><label>Edge</label><b class="ok">${U.signed(l.ev * 100, 1)}¢</b></span></div>
+      <p class="nb">His ${f.lo.k}+ line sits at ${C(f.lo.p)} and his ${f.hi.k}+ at ${C(f.hi.p)}, so ${l.k}+ should cost about ${C(f.f)}. Last 10: <b>${l.h.l10.h}/${l.h.l10.n}</b>, season <b>${l.h.season.h}/${l.h.season.n}</b>.</p>
+      <a class="gbtn green sm" href="${E(kurl(l))}" target="_blank" rel="noopener">Buy at ${C(f.max)} or less</a></div>`;
+  }
+  function phoneHTML() {
+    const s = RADAR.PHONE.state(), repo = 'https://github.com/' + KALSHI.REPO;
+    if (s === 'none') return ''; if (s === 'on') return '<div class="ph on"><b>Phone alerts are on</b><small>You’ll hear about fast picks and comebacks even with the app closed.</small><button class="gel xs" data-ph="off">Turn off</button></div>';
+    if (s === 'denied') return '<div class="ph"><b>Phone alerts are blocked</b><small>Turn them on in Settings, Notifications, Courtside.</small></div>';
+    if (s === 'home') return '<div class="ph"><b>Get alerts with the app closed</b><small>iPhone allows this only for apps on the Home Screen.</small><ol><li>Tap Share, then <b>Add to Home Screen</b></li><li>Open Courtside from its new icon</li><li>Come back here and turn alerts on</li></ol><small>The Home Screen app keeps its own saved bets and favorites, separate from Safari.</small></div>';
+    if (s === 'off') return '<div class="ph"><b>Get alerts with the app closed</b><small>Fast picks before tip-off and comebacks during games.</small><button class="gbtn green sm" data-ph="on">Turn on phone alerts</button></div>';
+    return `<div class="ph"><b>One step left</b><small>This phone made a private code. Save it in your GitHub repo once, and the cloud can reach you.</small><ol><li><button class="gel xs" data-ph="copy">Copy my code</button></li><li><a class="gel xs" href="${repo}/settings/secrets/actions/new" target="_blank" rel="noopener">Open GitHub secrets</a></li><li>Name it <b>PUSH_KEY</b>, paste the code, tap Add secret</li></ol><small>A test alert arrives within the hour. Keep the code private: it can send alerts to this phone.</small><button class="gel xs" data-ph="off">Cancel</button></div>`;
+  }
+  const goFast = () => { show('games', true); setTimeout(() => $('#radarBox').scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); };
   function renderRadar() {
-    const L = STATE.list.filter((g) => g.state === 'in'), box = $('#radarBox'), H = L.map((g) => ({ g, h: gaugeHTML(g, { open: 1 }), u: RADAR.gauge(g)?.up || 0 })).filter((x) => x.h).sort((a, b) => b.u - a.u); box.hidden = !L.length; if (!L.length) return;
-    set($('#radarList'), (H.map((x) => x.h).join('') || '<p class="muted small">Every live game is close. The radar speaks up when a team that trailed by 8 or more starts turning it.</p>') + `<details class="more"${radOpen ? ' open' : ''} data-radset><summary>Alerts and accuracy</summary><div class="rad-f"><label class="swt"><input type="checkbox" data-rad="on"${RADAR.on ? ' checked' : ''}><i></i>Alerts in the app</label><label class="swt"><input type="checkbox" data-rad="push"${RADAR.push ? ' checked' : ''}><i></i>Phone notifications</label></div><p class="muted small">In ${RADAR.RECORD.alerts} past alerts, ${RADAR.RECORD.led}% of the teams took the lead and ${RADAR.RECORD.won}% won, with about ${RADAR.RECORD.warn} minutes of warning. Notifications work while the app is open or in the background for a short time.</p></details>`);
+    const now = Date.now(), L = STATE.list.filter((g) => g.state === 'in'), soon = STATE.list.some((g) => g.state === 'pre' && g.date > now && g.date - now < FLASH.HOURS * 3600e3), box = $('#radarBox'), F = VISION.fast(), H = L.map((g) => ({ g, h: gaugeHTML(g, { open: 1 }), u: RADAR.gauge(g)?.up || 0 })).filter((x) => x.h).sort((a, b) => b.u - a.u);
+    box.hidden = NET.isDemo() ? !L.length : !L.length && !soon; if (box.hidden) return; const st = KALSHI.status(), age = st.snapAt ? Math.max(1, Math.round((now - st.snapAt) / 60e3)) : null, R = FLASH.RECORD;
+    set($('#radN'), F.length ? `${F.length} fast pick${F.length > 1 ? 's' : ''} open` : '');
+    set($('#radarList'), (soon && !NET.isDemo() ? `<h4 class="vh"><i></i>Fast picks</h4>${F.map(fastHTML).join('') || `<p class="muted small">${!st.watched || age == null ? 'Connecting to the price watcher…' : age > 6 ? `Prices are ${age} min old, so fast picks are paused.` : `No line is mispriced right now. Prices checked ${age} min ago.`}</p>`}${F.length ? `<p class="muted small">Tested on ${R.games} games: ${R.all.n} picks like these hit ${R.all.hit}% at a ${R.all.ask}¢ average price, ${U.signed(R.all.profit, 0)}¢ a contract after fees (likely range ${U.signed(R.all.lo, 0)} to ${U.signed(R.all.hi, 0)}). More lose than win; the price is what pays. About 1 in ${Math.round(100 / R.gone)} cost more within the hour.</p>` : ''}` : '')
+      + (L.length ? `<h4 class="vh"><i></i>Comebacks</h4>${H.map((x) => x.h).join('') || '<p class="muted small">Every live game is close. The radar speaks up when a team that trailed by 8 or more starts turning it.</p>'}` : '')
+      + `<details class="more"${radOpen ? ' open' : ''} data-radset><summary>Alerts</summary><div class="rad-f"><label class="swt"><input type="checkbox" data-rad="on"${RADAR.on ? ' checked' : ''}><i></i>Alerts in the app</label></div>${phoneHTML()}<p class="muted small">In ${RADAR.RECORD.alerts} past comeback alerts, ${RADAR.RECORD.led}% of the teams took the lead and ${RADAR.RECORD.won}% won, with about ${RADAR.RECORD.warn} minutes of warning. Buying every one of those teams to win made ${U.signed(RADAR.RECORD.buy[0], 0)}¢ a contract over the season, but ${U.signed(RADAR.RECORD.buy[1], 0)}¢ in the first half and ${U.signed(RADAR.RECORD.buy[2], 0)}¢ in the second, so treat a comeback alert as news, not a proven bet. Live player props get no fast alerts: on 40,030 real in-game prices, no edge survived testing.</p></details>`);
   }
-  let alT = 0;
+  let alT = 0; const alQ = [];
   function alert(x) {
-    if (UI.finderId() === x.g) return; // already watching it
-    const a = $('#alert'); a.innerHTML = `<i class="${x.k}"></i><span><b>${E(x.t)}</b><small>${E(x.n)} · ${E(x.clock)} · ${E(x.d)}</small></span>`; a.dataset.open = x.g; a.hidden = false; a.classList.remove('in'); void a.offsetWidth; a.classList.add('in'); clearTimeout(alT); alT = setTimeout(() => (a.hidden = true), 7500);
+    if (x.k !== 'flash' && UI.finderId() === x.g) return; // already watching it
+    if (!$('#alert').hidden) { if (alQ.length < 4) alQ.push(x); return; }
+    const a = $('#alert'); a.innerHTML = `<i class="${x.k}"></i><span><b>${E(x.t)}</b><small>${E(x.n)} · ${E(x.clock)} · ${E(x.d)}</small></span>`; if (x.k === 'flash') { delete a.dataset.open; a.dataset.fast = '1'; } else { delete a.dataset.fast; a.dataset.open = x.g; } a.hidden = false; a.classList.remove('in'); void a.offsetWidth; a.classList.add('in'); clearTimeout(alT); alT = setTimeout(alDone, x.k === 'flash' ? 11000 : 7500);
   }
+
+  function alDone() { clearTimeout(alT); $('#alert').hidden = true; const n = alQ.shift(); if (n) setTimeout(() => alert(n), 350); }
 
   /** panels inside the open game window */
   function finder(g, force) {
@@ -340,20 +364,56 @@ const VIEWS = (() => {
     if ((b = t('[data-vf]'))) return setF(...b.dataset.vf.split('|'));
     if (t('[data-vall]')) { VS.all = true; return renderVision(true); } if ((b = t('[data-buy]'))) return buyTix(b);
     if ((b = t('[data-bxs]'))) { const [g, s] = b.dataset.bxs.split('|'); BX.side[g] = s; return finder(STATE.games.get(g), true); } if ((b = t('[data-ocm]'))) { const [g, m] = b.dataset.ocm.split('|'); OC.mode[g] = m; return finder(STATE.games.get(g), true); }
-    if ((b = t('[data-open]'))) { $('#alert').hidden = true; location.hash = 'game-' + b.dataset.open; return; }
+    if (t('[data-fast]')) { alDone(); if (location.hash) location.hash = ''; return goFast(); }
+    if ((b = t('[data-ph]'))) return phone(b.dataset.ph);
+    if ((b = t('[data-open]'))) { if (b.id === 'alert') alDone(); location.hash = 'game-' + b.dataset.open; return; }
     if (t('#chatClr')) { chat = HELLO.map((x) => ({ ...x })); saveChat(); return renderChat(); } if (t('#splash')) return STATE.loaded && hideSplash();
     if ((b = t('[data-fopen]'))) { FS.open = b.dataset.fopen === '1'; FS.pick = null; FS.q = ''; FS.hits = []; set($('#fvForm'), favForm()); return FS.open && $('#fvForm').scrollIntoView({ block: 'end', behavior: 'smooth' }); }
     if ((b = t('[data-fhit]'))) { const [id, n] = b.dataset.fhit.split('|'); FS.pick = { id, n }; } else if (t('[data-fclear]')) FS.pick = null; else if ((b = t('[data-fstat]'))) { FS.stat = b.dataset.fstat; const R = VISION.RUNGS[FS.stat]; FS.k = R[Math.min(R.length - 1, FS.stat === 'dd' ? 0 : FS.stat === 'stl' || FS.stat === 'blk' ? 0 : 2)]; } else if ((b = t('[data-fk]'))) FS.k = +b.dataset.fk; else if (t('[data-fsave]') && FS.pick) { const x = { ...FS.pick, stat: FS.stat, k: FS.k }; if (!FAVS.has(x)) FAVS.toggle(x); FS.open = false; FS.pick = null; MYB.toast('Saved to Favorites'); FAVS.tick(); return renderFavs(true); } else return;
     set($('#fvForm'), favForm());
   }
+  async function phone(a) {
+    try {
+      if (a === 'on') { const s = await RADAR.PHONE.connect(); if (s === 'denied') MYB.toast('This phone blocked notifications'); }
+      else if (a === 'off') { await RADAR.PHONE.off(); MYB.toast('Phone alerts are off'); }
+      else if (a === 'copy') { await navigator.clipboard.writeText(RADAR.PHONE.code()); MYB.toast('Code copied'); }
+    } catch (e) { console.warn('phone alerts', e); MYB.toast(a === 'copy' ? 'Could not copy. Try again.' : 'Could not turn on alerts. Try again.'); }
+    radOpen = true; renderRadar();
+  }
   function setF(k, v) { VS[k] = k === 'n' ? +v : v; VS.all = false; U.store.set('vfilter', { tab: VS.tab, risk: VS.risk, n: VS.n, mix: VS.mix, sort: VS.sort }); renderVision(true); }
+  /* The keyboard. iOS does not shrink the page for it: it lays the keyboard on top and slides the whole page up until the box
+     you type in shows. So the chat (and any popup) is pinned to exactly the part of the screen that stays visible, it moves
+     there before the keyboard arrives so iOS has nothing left to slide, and the page behind it cannot be dragged. */
+  function keyboard() {
+    const vv = window.visualViewport, R = document.documentElement, typing = () => { const e = document.activeElement; return e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(checkbox|radio|button|submit|range)$/.test(e.type) ? e : null; };
+    let full = 0, wide = 0, guess = 0, t = 0;
+    const put = (h, top, kb) => { R.style.setProperty('--vh', Math.round(h) + 'px'); R.style.setProperty('--vt', Math.round(top) + 'px'); const was = document.body.classList.contains('kb'); document.body.classList.toggle('kb', kb); if (kb && cur === 'buddy') { if (window.scrollY) window.scrollTo(0, 0); if (!was) requestAnimationFrame(down); } };
+    const fit = () => {
+      const h = vv ? vv.height : window.innerHeight, w = window.innerWidth; if (w !== wide) { wide = w; full = 0; }
+      const el = typing(); if (!el) full = Math.max(h, R.clientHeight); else full = Math.max(full, h, R.clientHeight);
+      const real = el && full - h > 120; if (real) { guess = 0; U.store.set('kbh', { w, k: Math.round(full - h) }); }
+      if (guess && el) return put(full - guess, vv ? vv.offsetTop : 0, true);
+      put(real ? h : full, real && vv ? vv.offsetTop : 0, !!real); if (real && cur === 'buddy') down();
+    };
+    const pinned = (e) => e && (e.id === 'ask' || e.closest?.('.modal'));
+    // before the keyboard slides in: take the size it had last time
+    document.addEventListener('focusin', () => { const e = typing(); if (!pinned(e) || !matchMedia('(pointer: coarse)').matches) return; const k = U.store.get('kbh'); guess = k?.w === window.innerWidth ? k.k : Math.round(full * 0.44); fit(); clearTimeout(t); t = setTimeout(() => { guess = 0; fit(); }, 900); });
+    document.addEventListener('focusout', () => { guess = 0; setTimeout(fit, 60); });
+    vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit); window.addEventListener('resize', fit); window.addEventListener('scroll', () => { if (document.body.classList.contains('kb')) fit(); }, { passive: true });
+    document.addEventListener('touchmove', (e) => { if (!document.body.classList.contains('kb') || cur !== 'buddy' || document.querySelector('.modal:not([hidden])')) return; const c = e.target.closest?.('#chat'); if (e.target.closest?.('#chips') || (c && c.scrollHeight > c.clientHeight + 1)) return; e.preventDefault(); }, { passive: false });
+    // send and the suggestion chips keep the keyboard up, like any messenger
+    document.addEventListener('mousedown', (e) => { if (document.body.classList.contains('kb') && e.target.closest?.('.snd, #chips button')) e.preventDefault(); });
+    fit();
+  }
   function init() {
     document.addEventListener('click', onClick); for (const ev of ['pointerdown', 'touchmove']) document.addEventListener(ev, () => (touchAt = Date.now()), { passive: true, capture: true }); window.addEventListener('scroll', () => (touchAt = Date.now()), { passive: true });
     document.addEventListener('pointermove', ocMove, { passive: true }); document.addEventListener('pointerdown', ocMove, { passive: true }); document.addEventListener('submit', (e) => { if (e.target.id !== 'send') return; e.preventDefault(); const i = $('#ask'); const q = i.value; i.value = ''; ask(q); });
-    document.addEventListener('toggle', (e) => { if (e.target.dataset?.radset != null) radOpen = e.target.open; const ko = e.target.dataset?.tko; if (ko && VS.open.has(ko) !== e.target.open) { e.target.open ? VS.open.add(ko) : VS.open.delete(ko); if (e.target.open && cur === 'vision') renderVision(true); } }, true); document.addEventListener('input', (e) => { if (e.target.id === 'fQ') search(e.target.value); }); document.addEventListener('change', async (e) => { if (e.target.dataset?.vs) return setF(e.target.dataset.vs, e.target.value); const k = e.target.dataset?.rad; if (k === 'on') RADAR.setOn(e.target.checked); if (k === 'push') { const v = await RADAR.setPush(e.target.checked); if (!v && e.target.checked) MYB.toast('This phone blocked notifications'); e.target.checked = v; } });
-    // app feel: no pinch or double-tap zoom, and the keyboard pushes the chat up instead of covering it
+    document.addEventListener('toggle', (e) => { if (e.target.dataset?.radset != null) radOpen = e.target.open; const ko = e.target.dataset?.tko; if (ko && VS.open.has(ko) !== e.target.open) { e.target.open ? VS.open.add(ko) : VS.open.delete(ko); if (e.target.open && cur === 'vision') renderVision(true); } }, true); document.addEventListener('input', (e) => { if (e.target.id === 'fQ') search(e.target.value); }); document.addEventListener('change', async (e) => { if (e.target.dataset?.vs) return setF(e.target.dataset.vs, e.target.value); const k = e.target.dataset?.rad; if (k === 'on') RADAR.setOn(e.target.checked); });
+    // app feel: no pinch or double-tap zoom
     for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }); document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false }); document.addEventListener('dblclick', (e) => e.preventDefault());
-    const vv = window.visualViewport, fit = () => { const kb = vv && window.innerHeight - vv.height > 120; document.body.classList.toggle('kb', !!kb); document.documentElement.style.setProperty('--vh', (vv ? vv.height : window.innerHeight) + 'px'); if (kb) { window.scrollTo(0, 0); down(); } }; vv?.addEventListener('resize', fit); fit();
+    keyboard();
+    const go = (h) => { if (/^#fast/.test(h)) goFast(); else if (/^#game-\d+$/.test(h)) location.hash = h.slice(1); };
+    navigator.serviceWorker?.addEventListener?.('message', (e) => { if (e.data?.go) go(String(e.data.go)); }); if (/^#fast/.test(location.hash)) setTimeout(goFast, 1200);
     (window.requestIdleCallback || setTimeout)(() => wall()); window.addEventListener('resize', () => setTimeout(wall, 120)); const t = setInterval(() => { splash(); if (spGone) clearInterval(t); }, 150); document.body.dataset.tab = 'games';
   }
   return { init, show, render, finder, alert, touching, touched: () => touchAt > 0, tab: () => cur, ask, VS };

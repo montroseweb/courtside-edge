@@ -22,6 +22,15 @@ self.addEventListener('install', (e) => {
   e.waitUntil(Promise.race([pull().catch(() => { }), wait(8000)]));
 });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('ce-') && ![V, LIVE, 'ce-fonts'].includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+// phone alerts from the cloud watcher (tools/watch.js). Tapping one opens the app on that pick or game.
+self.addEventListener('push', (e) => {
+  let m = {}; try { m = e.data.json(); } catch { }
+  e.waitUntil(self.registration.showNotification(String(m.title || 'Courtside Edge'), { body: String(m.body || ''), icon: at('./icons/icon-192.png'), tag: String(m.title || 'ce'), data: { go: /^#(fast|game-\d+)$/.test(m.url) ? m.url : '' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close(); const go = e.notification.data?.go || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async (L) => { const c = L.find((x) => x.url.startsWith(self.registration.scope)); if (c) { await c.focus().catch(() => { }); return c.postMessage({ go }); } return self.clients.openWindow(at('./index.html') + go); }));
+});
 self.addEventListener('fetch', (e) => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url), scope = new URL(self.registration.scope);

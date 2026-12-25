@@ -74,14 +74,19 @@ function sh(cmd) { return execSync(cmd, { cwd: DIR, stdio: ['ignore', 'pipe', 'p
     sh('git init -q'); sh('git config user.name "kalshi-snapshot"'); sh('git config user.email "actions@users.noreply.github.com"');
     sh(`git remote add origin https://x-access-token:${token}@github.com/${repo}.git`);
   }
-  const t0 = Date.now(); let series = await seriesList(), n = 0;
+  const t0 = Date.now(); let series = await seriesList(), n = 0, before = null;
+  // the watcher finds fast picks in each snapshot and sends the phone alerts; if it fails, prices still flow
+  if (repo) { try { before = await (await fetch(`https://raw.githubusercontent.com/${repo}/refs/heads/data/kalshi.json?r=${t0}`)).json(); } catch { before = null; } }
+  let W = null; try { W = require('./watch.js').create(process.env.PUSH_KEY, before); before = null; W.hello().catch(() => { }); } catch (e) { console.log('watcher off:', e.message); }
+  if (repo && W) (async () => { while (Date.now() - t0 < RUN_MS) { let on = false; try { on = await W.live(); } catch (e) { console.log('live:', e.message); } await sleep(on ? 20e3 : 90e3); } })();
   while (Date.now() - t0 < RUN_MS) {
     const c0 = Date.now();
     try {
       if (n % 30 === 29) series = await seriesList();
       const snap = await snapshot(series);
+      if (W) { try { snap.flash = await W.flash(snap.markets, snap.at); Object.assign(snap, W.extra()); } catch (e) { console.log('watch:', e.message); } }
       fs.writeFileSync(DIR + '/kalshi.json', JSON.stringify(snap));
-      console.log(new Date().toISOString(), 'markets', snap.markets.length, 'series ok', snap.okSeries, '/', series.length);
+      console.log(new Date().toISOString(), 'markets', snap.markets.length, 'series ok', snap.okSeries, '/', series.length, 'fast picks', snap.flash?.length ?? '-');
       if (repo && token && snap.okSeries) {
         sh(`git checkout -q --orphan s${n}`); sh('git add -A'); sh('git commit -qm "kalshi snapshot"');
         sh('git push -qf origin HEAD:refs/heads/data');

@@ -285,7 +285,7 @@ const KALSHI = (() => {
     const j = await NET.get('ghraw', path, { fresh: !sha, timeout: 20000 });
     if (!j?.markets?.length || !j.at) return;
     if (S.snapAt && j.at <= S.snapAt) return;
-    S.snapSha = sha; S.snapAt = j.at; S.snapLoaded = Date.now();
+    S.snapSha = sha; S.snapAt = j.at; S.snapLoaded = Date.now(); S.fast = new Map((j.flash || []).map((x) => [x.t, x])); S.pk = j.pk || null; S.watched = Array.isArray(j.flash);
     const live = S.reached && Date.now() - S.reached < 120e3;
     if (live) return; // direct prices are flowing; keep them
     ingest(j.markets.map(decode), null, j.at);
@@ -356,10 +356,12 @@ const KALSHI = (() => {
     discover, tick, cloudFile,
     setGames(list) { S.games.clear(); for (const g of list) S.games.set(g.kkey, g); },
     marketsFor: (key) => [...(S.byGame.get(key)?.values() || [])],
-    market: (ticker) => S.markets.get(ticker) || null,
+    REPO: SNAP_REPO, market: (ticker) => S.markets.get(ticker) || null,
+    /** fast picks the cloud watcher confirmed in the newest price check; none once that check is over 6 minutes old */
+    fast: (ticker) => { const ok = S.fast && Date.now() - S.snapAt < 6 * 60e3; return ticker ? (ok && S.fast.get(ticker)) || null : ok ? [...S.fast.values()] : []; },
     hasGame: (key) => (S.byGame.get(key)?.size || 0) > 0,
     onUpdate: (f) => { listeners.add(f); return () => listeners.delete(f); },
-    status: () => ({ snapAt: S.snapAt || 0, snapMode: !!S.snapAt && !(S.reached && Date.now() - S.reached < 120e3), ok: S.ok, err: S.err, updated: S.updated, reached: S.reached, discovered: S.discovered, series: [...S.gameSeries], markets: S.markets.size, events: S.diag.events, matched: S.diag.matched.size, unmatched: [...S.diag.unmatched].slice(0, 6), scanErrors: S.diag.lastScanErrors }),
+    status: () => ({ pk: S.pk || [], watched: !!S.watched, snapAt: S.snapAt || 0, snapMode: !!S.snapAt && !(S.reached && Date.now() - S.reached < 120e3), ok: S.ok, err: S.err, updated: S.updated, reached: S.reached, discovered: S.discovered, series: [...S.gameSeries], markets: S.markets.size, events: S.diag.events, matched: S.diag.matched.size, unmatched: [...S.diag.unmatched].slice(0, 6), scanErrors: S.diag.lastScanErrors }),
     gameKey, parseEventTicker, _S: S, _ingest: (l, e, a) => ingest(l, e, a),
   };
 })();

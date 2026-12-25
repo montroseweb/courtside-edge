@@ -189,6 +189,9 @@ const BUDDY = (() => {
     if (pl.length) { mem.last = 'player'; const r = await aPlayer(pl[0], L, q); if (r?.length) return r; }
     if (!pron && L.stat && !G.games.length) { const f = findPlayers(q, true); if (f.length) { mem.last = 'player'; return [B(`I’m guessing you mean ${E(f[0].name)}.`), ...(await aPlayer(f[0], L, q) || [])]; } }
     if ((pron || (L.stat && !G.games.length)) && mem.pl) { mem.last = 'player'; return aPlayer(mem.pl, L, q); }
+    if (/\bfast\b|quick|hurry|limited|steal(s)? (of|right|tonight)|before (it|the line|they) (moves?|changes?)/.test(t) && !pl.length) {
+      const F = VISION.fast(), R = FLASH.RECORD.all; return F.length ? [B(`Move quick on ${F.length > 1 ? 'these' : 'this one'}:`), ...F.slice(0, 4).map((l) => B(`<b>${E(l.pl.name)} ${l.k}+ ${MODEL.LABEL[l.stat]}</b> at ${C(l.price)}. His ${l.fast.lo.k}+ and ${l.fast.hi.k}+ lines say it’s worth ${C(l.fast.f)}. Don’t pay over ${C(l.fast.max)}.`)), B(`Heads up: these hit ${R.hit}% in testing at a ${R.ask}¢ average price. More lose than win, the price is what pays.`)] : [B('Nothing mispriced right now. The cloud checks every line about once a minute before tip and I’ll holler when one slips.')];
+    }
     if (/comeback|come back|rally|momentum|swing/.test(t)) {
       const live = (ctxG ? [ctxG] : STATE.list).filter((g) => g.state === 'in'); if (!live.length) return [B('Nobody’s playing right now. Once a game tips I watch every one for a turn, and I’ll holler early.')];
       const c = live.map((g) => ({ g, c: RADAR.gauge(g) })).filter((x) => x.c).sort((a, b) => b.c.up - a.c.up); return c.length ? c.slice(0, 3).map(({ g, c: x }) => B(`<b>${E(g[x.side].name)}</b> down ${x.D} (was ${x.max}): ${P(x.lead)} to take the lead, ${P(x.win)} to win.${x.why.length ? ' Seeing: ' + E(x.why.join('; ')) + '.' : ''}`)) : [B('Everything live is within a bucket or two. No comeback to call.')];

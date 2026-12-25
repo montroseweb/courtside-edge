@@ -173,6 +173,9 @@ const PICKS = (() => {
     fresh: [[7.5, 0.136, 0.054, 0.008], [4.5, 0.058, 0.114, 0], [1.5, 0.059, 0.06, 0.007], [-9, 0, 0.098, 0.036]] };
   const lgt = (p) => Math.log(p / (1 - p)), sig = (x) => 1 / (1 + Math.exp(-x));
   const pw = (h, fresh) => PW[fresh ? 'fresh' : 'calm'].find((x) => h >= x[0]) || PW.calm[3];
+  // in-game props: on 40,030 real live prices our model added almost nothing to Kalshi's own number (fitted weight 0.06 in the
+  // first half of the season, 0.00 in the second), so the price is the chance and no live prop is sold as an edge
+  const LIVE_W = 0.04;
   function tested(q, mid, h, fresh) { const w = pw(h, fresh), m = lgt(U.clamp(mid, 0.02, 0.98)); return sig(m + w[1] * (lgt(U.clamp(q, 0.02, 0.98)) - m) + w[2] * (mid - 0.5) + w[3]); }
   /** a rotation player newly ruled out tonight on either team: the market reprices that better than we do */
   function freshOut(g) { const rec = INTEL.get(g.id); if (!rec) return false; for (const p of rec.players.values()) if ((p.proj?.usage?.opp?.vm || 0) >= 5) return true; return false; }
@@ -273,7 +276,7 @@ const PICKS = (() => {
       // model weight: props by sample size; game lines 0.65 live, pregame 0.45 for the full game and 0.3 for a quarter/half
       // (pregame segment splits are structural estimates; Kalshi's segment ladders are the better pregame read)
       // live and game-line weights are not price-tested yet, so they are held low on purpose
-      let w = isProp ? (r0.data.live ? 0.3 : pw(hrs, fresh)[1]) : !ls.pre ? 0.35 : 0.15;
+      let w = isProp ? (r0.data.live ? LIVE_W : pw(hrs, fresh)[1]) : !ls.pre ? 0.35 : 0.15;
       if (isProp && r0.data.live) { const nCur = r0.data.player.proj.cur?.length || 0; if (nCur < 10) w *= 0.8 + 0.02 * nCur; }
       let gs = 0, gw = 0; for (const q of pts) { gs += q.w * Math.abs(F.model.get(q.x) - F.curve.get(q.x)); gw += q.w; }
       const gapF = gw ? gs / gw : 0;
@@ -288,6 +291,8 @@ const PICKS = (() => {
       // final guarantee: the ladder's probabilities never increase with the line
       const fin = isoDec(F.rows.map((r) => ({ x: r.m.th.line, y: r.blend.p, w: 1 })));
       for (const r of F.rows) r.blend.p = fin.get(r.m.th.line);
+      // a line priced out of step with its neighbours, confirmed by the cloud watcher: worth what the lines around it say
+      if (isProp && ls.pre) for (const x of FLASH.ladder(F.rows.map((r) => ({ id: r.m.ticker, k: r.m.th.k, bid: r.m.yesBid, ask: r.m.yesAsk })))) if (KALSHI.fast(x.id)) { const r = F.rows.find((y) => y.m.ticker === x.id); r.blend.p = Math.max(r.blend.p, x.f); r.blend.fast = x; }
       F.fit = [...F.rows].map((r) => ({ L: r.m.th.line, p: r.blend.p, model: r.pModel, prior: r.blend.prior }));
     }
 
@@ -682,5 +687,5 @@ const PICKS = (() => {
   function feed(gameId) { return [...(FEED.get(gameId)?.values() || [])].sort((a, b) => b.firstSeen - a.firstSeen); }
   function allFeed() { const o = []; for (const f of FEED.values()) o.push(...f.values()); return o.sort((a, b) => b.firstSeen - a.firstSeen); }
 
-  return { MIN, tested, limit, freshOut, toTip, evaluate, evidence, statusLine, feed, allFeed, labels, fmtAm, holdProb, priceSide, variant, ladder, lineOf, thAt, findMarket, ADJ };
+  return { ladderKey, MIN, tested, limit, freshOut, toTip, evaluate, evidence, statusLine, feed, allFeed, labels, fmtAm, holdProb, priceSide, variant, ladder, lineOf, thAt, findMarket, ADJ };
 })();

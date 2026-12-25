@@ -94,7 +94,8 @@ The chances are honest. The profit is **not statistically proven** (t under 2 ca
 - **The bar:** a single pick needs at least 1¢ after fees. A ticket needs 1¢ after fees and every leg at least 1¢ above its own ask.
 - Price movement, hot form and extra shooting-form terms were tested the same way and added nothing. They are not used.
 - 530 situational filters (streaks, back-to-backs, home, blowouts, absences, bench) were searched for profit. What looked good in October–November did not hold in December. Never sell one as an edge.
-- **Not tested against prices:** live in-game edges, game lines, Kalshi's combo quotes. Our weight there is held at 15–35% and they need +4 points.
+- **Live player props are priced fairly.** 40,030 real in-game prices, each graded with the box score at that moment: our model's fitted weight was 0.06 in one half of the season and 0.00 in the other, and buying its "edges" lost 1–3¢ a contract. The app now gives it 4%. Never sell a live prop as an edge.
+- **Not tested against prices:** game lines live and Kalshi's combo quotes. Our weight there is held at 15–35% and they need +4 points.
 - Before Kalshi posts a line, "pay up to" is the highest ask at which the tested number still wins.
 - Never widen an edge because the board looks empty. Every game still shows its best ticket (1.6) with its true numbers beside it.
 - **Limit orders lose.** Resting a bid under the ask was tested at five depths and three windows: fills came mostly on players about to miss, −0.1¢ to −3.7¢ a contract in nearly every cell. Never suggest them.
@@ -117,6 +118,24 @@ Recipe (`VISION.bestOf`): steady starters (7+ of last 10, 65%+ this season), eac
 - **Top picks** (`VISION.top`): one line per player, same steadiness, 60–93%. The top 30 a night hit 81–84% and made +0.3¢ to +1.0¢.
 
 ---
+
+### 1.7 Fast picks: the only single worth rushing for
+
+A player's lines on one stat must agree with each other. When a middle line costs at least 1¢ (after fees) less than the lines on both sides of it say it should, buy it.
+
+| Real asks up to 12 hours before tip, fees paid, 363 games | Picks | Hit | Average ask | Profit |
+|---|---|---|---|---|
+| 1¢+ too cheap | 291 | 45% | 34¢ | **+10¢** (90% range +6 to +14; first half +9.6, second half +11.2) |
+| 2¢+ too cheap ("Strong") | 90 | 53% | 36¢ | **+16¢** |
+| Same price range, lines in step | 10,442 | 31% | 31¢ | −1.8¢ |
+
+- Worth is read from the two neighbours only (straight line on the square root of the line, in standard-normal units). Points, rebounds, assists and threes. All quotes used must be two-sided and within 10¢.
+- About 1 in 4 cost 2¢+ more within the hour. The test looked once an hour; the watcher looks every minute, so very short-lived gaps are not covered by the test. It waits for two checks in a row before it speaks.
+- Most of these lose. The price is what pays. Always show the hit rate and the most to pay.
+- **After tip-off the same rule made nothing** (1,328 picks, −0.4¢). Never send it live.
+- No alert for a player on the injury list, and none at all when the injury list or the price feed is stale.
+- **Comeback alerts are news, not bets.** Buying all 774 alerted teams one minute later: +3.4¢ (t 0.7), −5.8¢ in the first half of the season, +13.1¢ in the second.
+- One rule, one file (`src/flash.js`), run by the cloud watcher (`tools/watch.js`) and the app. Phone alerts go straight from the watcher to the phone (`tools/push.js`), with the code kept in the `PUSH_KEY` repo secret.
 
 ## 2. Read the whole game before naming a pick
 
