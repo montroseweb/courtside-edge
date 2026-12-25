@@ -31,7 +31,27 @@ function etMidnight(tk) {
   return Date.UTC(y, m, d) + (12 - h) * 3600e3;
 }
 const cents = (o) => { if (o == null) return null; const v = o.close_dollars ?? (o.close != null ? (typeof o.close === 'string' ? o.close : o.close / 100) : null); return v == null ? null : Math.round(+v * 100); };
+function publish(branch, files) {
+  if (!process.env.GITHUB_TOKEN) return; const dir = DIR + '-' + branch; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  for (const f in files) fs.writeFileSync(dir + '/' + f, JSON.stringify(files[f])); const sh = (c) => execSync(c, { cwd: dir, stdio: 'pipe' });
+  sh('git init -q -b ' + branch); sh('git config user.name price-history'); sh('git config user.email actions@users.noreply.github.com'); sh('git add -A'); sh('git commit -q -m prices');
+  sh(`git push -q -f https://x-access-token:${process.env.GITHUB_TOKEN}@github.com/${process.env.GITHUB_REPOSITORY}.git ${branch}`); console.log('published', branch);
+}
+// minute-by-minute winner prices of every finished game, to grade the comeback radar against what a buyer would have paid.
+// Published to the `lines` branch. Row: [ticker, won 0/1, "minute:bid:ask,…"] with minutes since ET midnight, only when the quote changed.
+async function winners() {
+  const M = new Map(), out = [];
+  for (const src of ['/markets?status=settled&', '/historical/markets?']) { let cur = '', p = 0; do { const j = await get(`${src}series_ticker=KXNBAGAME&limit=1000${cur ? '&cursor=' + encodeURIComponent(cur) : ''}`); if (!j) break; for (const m of j.markets || []) { const at = etMidnight(m.ticker); if (at && at >= Date.UTC(2026, 9, 15) && /^(yes|no)$/.test(m.result || '')) M.set(m.ticker, { t: m.ticker, w: m.result === 'yes' ? 1 : 0, at }); } cur = j.cursor || ''; p++; } while (cur && p < 40); }
+  const job = [...M.values()], run = async () => { for (let m; (m = job.shift());) {
+    let q = [], a = m.at / 1000 + 12 * 3600; // noon to 2:30 am ET
+    for (const [x, y] of [[a, a + 14.5 * 3600]]) { const j = await get(`/markets/candlesticks?market_tickers=${m.t}&start_ts=${x}&end_ts=${y}&period_interval=1`); q = q.concat(j?.markets?.[0]?.candlesticks || []); }
+    let last = ''; const s = []; for (const k of q) { const b = cents(k.yes_bid), c = cents(k.yes_ask); if (b == null || c == null || b + ':' + c === last) continue; last = b + ':' + c; s.push(Math.round((k.end_period_ts * 1000 - m.at) / 60e3) + ':' + last); }
+    if (s.length) out.push([m.t, m.w, s.join(',')]); await sleep(50);
+  } };
+  await Promise.all([run(), run(), run()]); console.log('winner markets', M.size, 'with minutes', out.length); if (out.length) publish('lines', { 'winners.json': { at: Date.now(), rows: out } });
+}
 (async () => {
+  try { await winners(); } catch (e) { console.log('winners failed', e.message); }
   const M = new Map();
   for (const s of SERIES) for (const src of ['/markets?status=settled&', '/historical/markets?']) {
     let cur = '', n = 0, p = 0;
@@ -60,9 +80,5 @@ const cents = (o) => { if (o == null) return null; const v = o.close_dollars ?? 
     await Promise.all([run(), run(), run()]);
   }
   console.log('markets', M.size, 'with prices', out.length, 'min', ((Date.now() - t0) / 60e3).toFixed(1));
-  if (!process.env.GITHUB_TOKEN || !out.length) return;
-  fs.mkdirSync(DIR, { recursive: true }); const sh = (c) => execSync(c, { cwd: DIR, stdio: 'pipe' });
-  fs.writeFileSync(DIR + '/prices.json', JSON.stringify({ at: Date.now(), rows: out }));
-  sh('git init -q -b history'); sh('git config user.name price-history'); sh('git config user.email actions@users.noreply.github.com'); sh('git add -A'); sh('git commit -q -m prices');
-  sh(`git push -q -f https://x-access-token:${process.env.GITHUB_TOKEN}@github.com/${process.env.GITHUB_REPOSITORY}.git history`); console.log('published');
+  if (out.length) publish('history', { 'prices.json': { at: Date.now(), rows: out } });
 })();
