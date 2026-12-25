@@ -287,10 +287,36 @@ const KALSHI = (() => {
     if (S.snapAt && j.at <= S.snapAt) return;
     S.snapSha = sha; S.snapAt = j.at; S.snapLoaded = Date.now(); S.fast = new Map((j.flash || []).map((x) => [x.t, x])); S.pk = j.pk || null; S.watched = Array.isArray(j.flash);
     const live = S.reached && Date.now() - S.reached < 120e3;
-    if (live) return; // direct prices are flowing; keep them
-    ingest(j.markets.map(decode), null, j.at);
+    if (live) { S.rhx = RH.index(j.rh); if (S.rhx.at) rhOnly(j.at); return; } // direct prices are flowing; keep them
+    S.rhx = RH.index(j.rh); ingest(j.markets.map(decode), null, j.at); if (S.rhx.at) rhOnly(j.at);
     for (const [t, m] of S.markets) if (m.snapAt && m.snapAt < j.at) { S.markets.delete(t); S.byGame.get(m.gameKey)?.delete(t); }
     S.gameSeries.size; // (series polling is irrelevant in snapshot mode)
+  }
+
+  // ---- Robinhood: what the bet really costs ----
+  const codeOf = (m) => { const e = String(m.event || '').split('-')[1]; return /^\d{2}[A-Z]{3}\d{2}[A-Z]{6}$/.test(e || '') ? e : m.gameKey; };
+  /** → {state: 'on' | 'off' | 'soon' | 'none', q, on}; on = Robinhood lists it and its quote is fresh enough to pay */
+  function px(m) {
+    if (!m || m.rhq) return m ? { state: 'on', q: m.rhq, on: RH.ok(m.rhq, S.games.get(m.gameKey)?.state === 'in') } : { state: 'none' };
+    if (m._rx?.ix !== S.rhx) { const g = S.games.get(m.gameKey), r = S.rhx && g && !/PROT$/.test(m.series || '') && !/^(BOOK|MODEL|CUSTOM)-/.test(m.ticker) ? RH.find(S.rhx, { ticker: m.ticker, g: codeOf(m), kind: m.kind, seg: m.seg, side: m.side === 'home' ? g.home.code : m.side === 'away' ? g.away.code : m.side, stat: m.stat, player: m.player, k: m.th?.k }) : { state: 'none' }; m._rx = { ix: S.rhx, r }; }
+    const r = m._rx.r; return { state: r.state, q: r.q, on: r.state === 'on' && RH.ok(r.q, S.games.get(m.gameKey)?.state === 'in') };
+  }
+  const ask = (m, yes = true) => { const x = px(m); if (x.on) return yes ? x.q.ask : x.q.bid != null ? 1 - x.q.bid : null; return m ? (yes ? m.yesAsk : m.noAsk) : null; };
+  const bid = (m, yes = true) => { const x = px(m); if (x.on) return yes ? x.q.bid : x.q.ask != null ? 1 - x.q.ask : null; return m ? (yes ? m.yesBid : m.noBid) : null; };
+  /** a team's price from whichever venue has the tight fresh quote, Robinhood first */
+  const mid = (m) => { const x = px(m); return x.on && x.q.bid != null && x.q.ask != null && x.q.ask - x.q.bid <= 0.06 ? (x.q.bid + x.q.ask) / 2 : MODEL.mid(m); };
+  /** lines only Robinhood lists join the board as markets of their own */
+  function rhOnly(at) {
+    const used = new Set(), touched = new Set(); for (const m of S.markets.values()) if (!m.rhq) { const q = px(m).q; if (q?.id) used.add(q.id); if (q?.alt?.id) used.add(q.alt.id); }
+    for (const [id, q] of S.rhx.by) {
+      if (used.has(id)) continue; const [g, kind, seg, side, stat, who, k] = q.row, key = resolveKey({ key: g, date: g.slice(0, 7), away: g.slice(7, 10), home: g.slice(10, 13) }); if (!key) continue;
+      const G = S.games.get(key), sd = side === 'tie' ? 'tie' : side === G.home.code ? 'home' : side === G.away.code ? 'away' : null; if (side && !sd) continue;
+      const ticker = 'RH-' + id.replace(/\|/g, '_'), sub = kind === 'prop' ? (stat === 'dd' || stat === 'td' ? `${who}: ${stat === 'dd' ? 'Double' : 'Triple'} Double` : `${who}: ${k}+`) : '', prev = S.markets.get(ticker);
+      const m = { ticker, event: '', series: 'RH', gameKey: key, kind, seg: seg || null, side: sd, stat: stat || null, player: who || null, th: kind === 'ml' ? null : { op: '>', line: k - 0.5, k }, range: null, prot: false, title: sub, sub, rules: '',
+        yesBid: q.bid, yesAsk: q.ask, noBid: q.ask != null ? 1 - q.ask : null, noAsk: q.bid != null ? 1 - q.bid : null, last: null, prevPrice: null, vol: 0, oi: 0, status: 'active', close: 0, seenAt: Date.now(), quoteAt: q.t * 1000, hist: prev?.hist || [], espnId: prev?.espnId, snapAt: at, rhq: q };
+      S.markets.set(ticker, m); if (!S.byGame.has(key)) S.byGame.set(key, new Map()); S.byGame.get(key).set(ticker, m); touched.add(key);
+    }
+    if (touched.size) notify(touched);
   }
 
   async function pollSeries(ser, pri) {
@@ -353,7 +379,8 @@ const KALSHI = (() => {
     return NET.get('ghraw', `/${SNAP_REPO}/refs/heads/intel/${name}?m=${Math.floor(Date.now() / 60000)}`, { timeout: 20000 });
   }
   return {
-    discover, tick, cloudFile,
+    discover, tick, cloudFile, px, ask, bid, mid, rhAt: () => S.rhx?.at || 0,
+    link: (m) => { const x = px(m); return x.q ? RH.link(x.q) : ''; },
     setGames(list) { S.games.clear(); for (const g of list) S.games.set(g.kkey, g); },
     marketsFor: (key) => [...(S.byGame.get(key)?.values() || [])],
     REPO: SNAP_REPO, market: (ticker) => S.markets.get(ticker) || null,

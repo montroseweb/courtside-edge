@@ -106,7 +106,7 @@ const APP = (() => {
     if (g.state === 'pre') { g.pre = MODEL.pregame(g, rec?.summary, mk); g.preSnap = g.pre; }
     else g.pre = g.preSnap || MODEL.pregame(g, rec?.summary, []);
     const mlH = mk.find((m) => m.kind === 'ml' && !m.seg && m.side === 'home'), mlA = mk.find((m) => m.kind === 'ml' && !m.seg && m.side === 'away');
-    let kp = MODEL.mid(mlH); if (kp == null && MODEL.mid(mlA) != null) kp = 1 - MODEL.mid(mlA);
+    let kp = KALSHI.mid(mlH); if (kp == null && KALSHI.mid(mlA) != null) kp = 1 - KALSHI.mid(mlA);
     g.kp = kp;
     const now = Date.now();
     if (g.state === 'in') {
@@ -293,6 +293,7 @@ const APP = (() => {
   }
 
   async function boot() {
+    U.setGold(!!U.store.get('gold', false));
     STATE.gen++;
     const gen = STATE.gen;
     timers.forEach(clearTimeout); timers.length = 0;

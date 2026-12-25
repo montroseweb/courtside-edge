@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), PUSH = require('./push.js');
 const src = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f + '.js'), 'utf8');
 function engine() {
   const fired = [], STATE = { list: [], loaded: true, box: new Map() };
-  const X = new Function('STATE', 'VIEWS', 'CLOUD', 'NET', 'PARLAY', 'VISION', 'KALSHI', 'localStorage', 'navigator', ['util', 'teams', 'tv', 'espn', 'model', 'flash', 'radar'].map(src).join('\n') + '\nreturn { U, TEAMS, ESPN, MODEL, FLASH, RADAR };')(
+  const X = new Function('STATE', 'VIEWS', 'CLOUD', 'NET', 'PARLAY', 'VISION', 'KALSHI', 'localStorage', 'navigator', ['util', 'teams', 'tv', 'espn', 'rh', 'model', 'flash', 'radar'].map(src).join('\n') + '\nreturn { U, TEAMS, ESPN, MODEL, FLASH, RADAR, RH };')(
     STATE, { alert: (x) => fired.push(x) }, { odds: () => [] }, {}, {}, { last: (n) => n }, {}, undefined, {});
   return { ...X, STATE, fired };
 }
@@ -12,7 +12,7 @@ const HOST = ['https://site.api.espn.com', 'https://site.web.api.espn.com'], P =
 async function espn(p) { for (const h of HOST) { try { const r = await fetch(h + P + p, { headers: { accept: 'application/json', 'user-agent': 'nba-feed' }, signal: AbortSignal.timeout(9000) }); if (r.ok) return await r.json(); } catch { /* next host */ } } return null; }
 
 function create(secret, before) {
-  const E = engine(), { U, ESPN, MODEL, FLASH, RADAR, STATE } = E, S = { games: new Map(), hurt: null, hurtAt: 0, look: new Map(), day: '', sent: new Set(), n: 0 };
+  const E = engine(), { U, ESPN, MODEL, FLASH, RADAR, RH, STATE } = E, S = { games: new Map(), hurt: null, hurtAt: 0, look: new Map(), day: '', sent: new Set(), n: 0 };
   let to = PUSH.phones(secret); const log = [];
   if (before?.sentDay === U.etDateKey()) { S.day = before.sentDay; S.sent = new Set(before.sent || []); S.n = S.sent.size; }
   for (const x of before?.flash || []) S.look.set(x.t, { n: 1, since: x.s }); // a new run keeps the clock of picks that are still open
@@ -37,17 +37,18 @@ function create(secret, before) {
     S.hurt = new Set(j.injuries.flatMap((t) => (t.injuries || []).filter((x) => !/^active$/i.test(x.status || '')).map((x) => U.normName(x.athlete?.displayName || '')))); S.hurtAt = Date.now();
   }
   /** snapshot rows → fast picks seen in two checks in a row, for healthy players in games that start within 12 hours */
-  async function flash(rows, at = Date.now()) {
+  async function flash(rows, at = Date.now(), rh = null) {
+    const ix = RH.index(rh), till = (id, p, name, ask) => { const x = RH.find(ix, { ticker: id, g: p.game, kind: 'prop', stat: p.stat, player: name, k: p.k }); return x.state === 'off' ? null : x.state === 'on' && RH.ok(x.q, false) ? x.q.ask : ask; }; // what Robinhood asks
     await Promise.all([games(), hurt()]); if (!S.hurt || at - S.hurtAt > 15 * 60e3) return []; // no injury report, no picks
     const by = new Map(), G = new Map([...S.games.values()].map((g) => [g.code, g])), now = new Map(), out = [];
-    for (const r of rows) { const p = FLASH.parse(r[0]); if (!p || r[4] == null || r[5] == null) continue; const g = G.get(p.game); if (!g || g.state !== 'pre' || g.date <= at || g.date - at > FLASH.HOURS * 3600e3) continue; (by.get(p.who) || by.set(p.who, { g, stat: p.stat, name: String(r[1]).split(':')[0].trim(), L: [] }).get(p.who)).L.push({ id: r[0], k: p.k, bid: r[4], ask: r[5] }); }
+    for (const r of rows) { const p = FLASH.parse(r[0]); if (!p || r[4] == null || r[5] == null) continue; const g = G.get(p.game); if (!g || g.state !== 'pre' || g.date <= at || g.date - at > FLASH.HOURS * 3600e3) continue; (by.get(p.who) || by.set(p.who, { g, stat: p.stat, name: String(r[1]).split(':')[0].trim(), L: [] }).get(p.who)).L.push({ id: r[0], k: p.k, bid: r[4], ask: r[5], buy: till(r[0], p, String(r[1]).split(':')[0].trim(), r[5]) }); }
     for (const x of by.values()) {
       if (S.hurt.has(U.normName(x.name))) continue;
       for (const f of FLASH.ladder(x.L)) {
         const o = S.look.get(f.id) || { n: 0, since: at }; o.n++; now.set(f.id, o); if (o.n < 2) continue;
         const r = (v) => +v.toFixed(3); out.push({ t: f.id, f: r(f.f), a: f.ask, m: f.max, s: o.since, lo: [f.lo.k, r(f.lo.p)], hi: [f.hi.k, r(f.hi.p)], h: f.hot ? 1 : 0 });
         const pc = (v) => Math.round(v * 100), when = new Date(x.g.date).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
-        await push(f.id, { k: 'flash', title: `${f.hot ? 'STRONG fast pick' : 'Fast pick'}: ${x.name} ${f.k}+ ${MODEL.LABEL[x.stat]}, ${pc(f.ask)}¢`, body: `${x.g.away.abbr}@${x.g.home.abbr} ${when} ET. Worth about ${pc(f.f)}¢. Buy at ${pc(f.max)}¢ or less, skip it above that.`, url: '#fast' }, 600);
+        await push(f.id, { k: 'flash', title: `${f.hot ? 'STRONG fast pick' : 'Fast pick'}: ${x.name} ${f.k}+ ${MODEL.LABEL[x.stat]}, ${pc(f.ask)}¢`, body: `${x.g.away.abbr}@${x.g.home.abbr} ${when} ET. Worth about ${pc(f.f)}¢. On Robinhood, pay ${pc(f.max)}¢ or less.`, url: '#fast' }, 600);
       }
     }
     S.look = now; return out;

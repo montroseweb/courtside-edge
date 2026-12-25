@@ -63,15 +63,13 @@ const U = (() => {
 
   // ---------- odds / pricing ----------
   const amToProb = (am) => { am = +am; if (!isFinite(am) || am === 0) return NaN; return am < 0 ? -am / (-am + 100) : 100 / (am + 100); };
-  const KALSHI_FEE_RATE = 0.07;
-  const fee = (price) => KALSHI_FEE_RATE * price * (1 - price);              // $/contract, taker, large-order limit
-  // price at which a contract with true prob p breaks even after fee
-  function breakEven(p) {
-    const A = KALSHI_FEE_RATE, B = 1 + KALSHI_FEE_RATE;
-    // A x^2 - B x + p = 0
-    const disc = B * B - 4 * A * p;
-    return clamp((B - Math.sqrt(Math.max(0, disc))) / (2 * A), 0, 1);
-  }
+  // Robinhood's cost to open one contract: commission 10% (Gold 5%) × price × (1 − price), at most 1¢, plus an exchange fee of up to 1¢.
+  // The full exchange cent is counted, so a shown edge is never larger than the real one. Nothing is charged when a contract settles.
+  let RATE = 0.1; const EXCH = 0.01;
+  const setGold = (on) => { RATE = on ? 0.05 : 0.1; };
+  const fee = (price) => (price > 0 && price < 1 ? Math.min(0.01, RATE * price * (1 - price)) + EXCH : 0);
+  /** price at which a contract with true chance p breaks even after the fee */
+  function breakEven(p) { let x = clamp(p - 0.02, 0, 1); for (let i = 0; i < 6; i++) x = clamp(p - fee(clamp(x, 0.001, 0.999)), 0, 1); return x; }
   const cents = (x) => (x == null || !isFinite(x) ? '—' : Math.round(x * 100) + '¢');
   const pct = (x, d = 0) => (x == null || !isFinite(x) ? '—' : (x * 100).toFixed(d) + '%');
   const signed = (x, d = 1) => (x == null || !isFinite(x) ? '—' : (x > 0 ? '+' : '') + x.toFixed(d));
@@ -221,7 +219,7 @@ const U = (() => {
 
   return {
     erf, normCdf, normInv, normAtLeast, countAtLeast, clamp, lerp, sum, mean, wmean, wvar,
-    amToProb, fee, breakEven, KALSHI_FEE_RATE, cents, pct, signed,
+    amToProb, fee, breakEven, setGold, cents, pct, signed,
     etParts, etDateKey, addDaysKey, kalshiDateCode, seasonFor, dayLabel, ago, countdown, localTime, isoDur, clockStr, fmtClock,
     periodName, periodShort, minutesRemaining, minutesElapsed,
     normName, nameScore, esc, num, hexToRgb, rgba, shade, lum, onDark, pairColors, cdist, rng, hash, store,

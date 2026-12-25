@@ -292,7 +292,7 @@ const PICKS = (() => {
       const fin = isoDec(F.rows.map((r) => ({ x: r.m.th.line, y: r.blend.p, w: 1 })));
       for (const r of F.rows) r.blend.p = fin.get(r.m.th.line);
       // a line priced out of step with its neighbours, confirmed by the cloud watcher: worth what the lines around it say
-      if (isProp && ls.pre) for (const x of FLASH.ladder(F.rows.map((r) => ({ id: r.m.ticker, k: r.m.th.k, bid: r.m.yesBid, ask: r.m.yesAsk })))) if (KALSHI.fast(x.id)) { const r = F.rows.find((y) => y.m.ticker === x.id); r.blend.p = Math.max(r.blend.p, x.f); r.blend.fast = x; }
+      if (isProp && ls.pre) for (const x of FLASH.ladder(F.rows.map((r) => ({ id: r.m.ticker, k: r.m.th.k, bid: r.m.yesBid, ask: r.m.yesAsk, buy: KALSHI.px(r.m).state === 'off' ? null : KALSHI.ask(r.m) })))) if (KALSHI.fast(x.id)) { const r = F.rows.find((y) => y.m.ticker === x.id); r.blend.p = Math.max(r.blend.p, x.f); r.blend.fast = x; }
       F.fit = [...F.rows].map((r) => ({ L: r.m.th.line, p: r.blend.p, model: r.pModel, prior: r.blend.prior }));
     }
 
@@ -329,7 +329,7 @@ const PICKS = (() => {
       }
       for (const yes of [true, false]) {
         if (m.kind === 'prop' && (!yes || m.th?.op === '<')) continue; // player props: overs only (buy YES on "X+")
-        const price = yes ? m.yesAsk : m.noAsk;
+        const X = m.book ? null : KALSHI.px(m), price = m.book ? (yes ? m.yesAsk : m.noAsk) : KALSHI.ask(m, yes);
         if (price == null || price <= 0.02 || price >= 0.96) continue; // no value in 97¢+ contracts
         const fair = yes ? fp.p : 1 - fp.p;                 // algorithmic true winning probability
         const implied = price;                               // market implied winning probability (ask / book price)
@@ -345,12 +345,13 @@ const PICKS = (() => {
         const scale = Math.round(U.clamp((kellyFull * 0.25) / 0.03 * 10 * (1 - Math.min(0.5, unc * 3)), 0, 10) * 10) / 10;
         // ---- Phase 2 gates ----
         const spreadQ = m.book ? 0 : (m.yesAsk != null && m.yesBid != null ? m.yesAsk - m.yesBid : 1);
-        const bidSide = m.book ? 1 : yes ? m.yesBid : m.noBid;
+        const bidSide = m.book ? 1 : yes ? m.yesBid : m.noBid;                    // (the two-sided forecast price, not the till)
         // expected log-growth of full Kelly (KL divergence): balances edge against hit rate
         const growth = ev > 0 ? fair * Math.log(fair / cost) + (1 - fair) * Math.log((1 - fair) / Math.max(1e-6, 1 - cost)) : 0;
         let reason = null;
         let thin = null;
-        if (!m.book && (spreadQ > (isT ? 0.1 + 1e-9 : 0.12) || !(bidSide > 0.005))) {
+        if (X?.state === 'off') reason = 'NOT ON ROBINHOOD: this line is only listed on Kalshi';
+        else if (!m.book && (spreadQ > (isT ? 0.1 + 1e-9 : 0.12) || !(bidSide > 0.005))) {
           // a thin rung is tradable at its ask; keep it only when the liquid rungs of the same ladder price it higher
           // than the ask (the market contradicts itself) and the edge is at least +6.00%
           const prior = fp.prior != null ? (yes ? fp.prior : 1 - fp.prior) : null;
@@ -378,7 +379,7 @@ const PICKS = (() => {
           survivor: !reason, reason, trend, growth, fam: famKey(m, yes), thin,
           playable: !reason && price <= buyMax + 1e-9,
           lag: lag && Math.sign(move) === (yes ? 1 : -1) ? lag : null,
-          live: !ls.pre, liq: { spread: spreadW, vol: m.vol, oi: m.oi }, m, data, yes, book: m.book || null, delayed: delayed || 0, am: m.book ? (yes ? m.yesAm : m.noAm) : null,
+          live: !ls.pre, liq: { spread: spreadW, vol: m.vol, oi: m.oi }, m, data, yes, book: m.book || null, px: X?.on ? 'rh' : 'kal', rh: X?.state || null, url: X?.q ? RH.link(X.q) : '', delayed: delayed || 0, am: m.book ? (yes ? m.yesAm : m.noAm) : null,
         });
       }
     }
@@ -647,7 +648,7 @@ const PICKS = (() => {
     const h = holdProb({ id, ticker, yes: !!d.yes, m }, g);
     const rec = INTEL.get(g.id);
     const pl = m.kind === 'prop' && rec ? ((m.espnId && rec.players.get(m.espnId)) || [...rec.players.values()].find((x) => U.nameScore(x.name, m.player || '') >= 0.8)) : null;
-    const price = mk ? (d.yes ? mk.yesAsk : mk.noAsk) : null;
+    const X = mk ? KALSHI.px(mk) : null, price = mk ? KALSHI.ask(mk, !!d.yes) : null;
     let fair = h.p;
     // a line Kalshi doesn't list: same ladder math as the listed rungs — the ladder's market curve at this line and
     // the ladder's model weight — then kept between the neighbouring listed rungs so the order can't break
@@ -663,7 +664,7 @@ const PICKS = (() => {
       }
     }
     const lb = labels(m, g, !!d.yes);
-    const o = { id, ticker, gameId: g.id, kind: m.kind, seg: m.seg, stat: m.stat, side: d.yes ? 'YES' : 'NO', yes: !!d.yes, label: lb.t, sub: lb.s, m, custom: !mk, modelOnly: !mk || price == null,
+    const o = { px: X?.on ? 'rh' : 'kal', rh: X?.state || null, url: X?.q ? RH.link(X.q) : '', id, ticker, gameId: g.id, kind: m.kind, seg: m.seg, stat: m.stat, side: d.yes ? 'YES' : 'NO', yes: !!d.yes, label: lb.t, sub: lb.s, m, custom: !mk, modelOnly: !mk || price == null,
       fair, price, implied: price, status: h.status, note: h.note, live: !(g.ls || MODEL.liveState(g)).pre, fam: famKey(m, !!d.yes), tier: '', lag: null, delayed: mk?.snapAt ? (Date.now() - mk.snapAt) / 60000 : 0,
       data: { player: pl || (m.kind === 'prop' ? { name: m.player, espnId: m.espnId, side: d.pside || 'home' } : null), fp: { p: fair } } };
     if (fair == null) return { ...o, netEdge: null, kelly: 0, buyMax: 0, fairMax: 0, maxEntry: 0, rating: 40 };
@@ -674,7 +675,7 @@ const PICKS = (() => {
     const fee = U.fee(price), cost = price + fee, ev = fair - cost, netEdge = fair - price;
     return { ...o, netEdge, edge: netEdge, fee, cost, ev, roi: ev / cost, buyMax, maxEntry: buyMax, fairMax: U.breakEven(fair), kelly: ev > 0 ? ev / (1 - cost) * 0.25 : 0,
       growth: ev > 0 ? fair * Math.log(fair / cost) + (1 - fair) * Math.log((1 - fair) / Math.max(1e-6, 1 - cost)) : 0,
-      rating: Math.round(U.clamp(40 + 59 * (1 - Math.exp(-Math.max(0, 62 + 14 * ((netEdge - 0.04) / 0.05) + 10 * (fair - 0.5) - 40) / 30)), 30, 99)), playable: (isT ? ev >= MIN : netEdge >= 0.04) && price <= buyMax + 1e-9 };
+      rating: Math.round(U.clamp(40 + 59 * (1 - Math.exp(-Math.max(0, 62 + 14 * ((netEdge - 0.04) / 0.05) + 10 * (fair - 0.5) - 40) / 30)), 30, 99)), playable: (isT ? ev >= MIN : netEdge >= 0.04) && price <= buyMax + 1e-9 && X?.state !== 'off' };
   }
   /** the same bet as p, moved to another line (props: over that line; lines: same team/side) */
   function variant(p, g, line) {

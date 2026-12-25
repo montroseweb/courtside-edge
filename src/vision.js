@@ -171,7 +171,7 @@ const VISION = (() => {
     const live = !(g.ls || MODEL.liveState(g)).pre, games = p.proj.games, season = p.ctx.season;
     const starter = p.ctx.lineup ? p.ctx.lineup === 'start' : r ? r.starts / r.n >= 0.6 : p.proj.minProj >= 27;
     const m10 = games.slice(0, 10).map((x) => x.min), mAvg = U.mean(m10), mSd = Math.sqrt(U.mean(m10.map((x) => (x - mAvg) ** 2)));
-    const pk = PICKS.priceSide({ m: mkt(p, stat, k), yes: true, pside: p.side }, g); if (!pk || pk.fair == null || pk.status === 'hit' || pk.status === 'lost') return null;
+    const pk = PICKS.priceSide({ m: mkt(p, stat, k), yes: true, pside: p.side }, g); if (!pk || pk.fair == null || pk.status === 'hit' || pk.status === 'lost' || pk.rh === 'off') return null; // a line you can't buy on Robinhood is not a pick
     const h = MODEL.hitHistory(games, stat, k, season), n = h.season.n;
     const l10 = h.l10.h / Math.max(1, h.l10.n), sea = n >= 5 ? h.season.h / n : l10;
     // checks: each one was measured on real games before it was allowed to count
@@ -443,7 +443,7 @@ const VISION = (() => {
   /** the case for one leg: separate facts from separate sources, and the best argument against it */
   function caseFor(l) {
     if (l._case && Date.now() - l._case.at < 15000) return l._case; const pro = [], con = [], P2 = (x) => Math.round(x * 100) + '%';
-    if (l.line) { pro.push(['Price', `True ${P2(l.fair)} from pace, both ratings, rest and injuries. Kalshi asks ${C1(l.price)}.`]); con.push('Game lines are the sharpest market, so this edge can close fast.'); return (l._case = { pro, con, at: Date.now() }); }
+    if (l.line) { pro.push(['Price', `True ${P2(l.fair)} from pace, both ratings, rest and injuries. ${l.p.px === 'rh' ? 'Robinhood' : 'Kalshi'} asks ${C1(l.price)}.`]); con.push('Game lines are the sharpest market, so this edge can close fast.'); return (l._case = { pro, con, at: Date.now() }); }
     const p = l.pl, j = p.proj, dd = l.stat === 'dd', mu = dd ? null : j.proj[l.stat]?.mu, S = dd ? '' : MODEL.LABEL[l.stat], rot = SCOUT.get(l.g[p.side].id)?.rota?.list.find((x) => x.id === p.espnId), an = l.why || (l.why = anatomy(p, l.stat, l.k)), h = l.h;
     if (mu != null) { if (mu >= l.k) pro.push(['Projection', `${f1(mu)} ${S} against a line of ${l.k}.`]); else con.push(`His average projection is ${f1(mu)}, just under ${l.k}, so he needs a slightly better night than usual.`); }
     const l10 = l.l10, sN = h.season.n; if (l10 >= 0.6) pro.push(['Form', `Cleared it in ${h.l10.h} of his last ${h.l10.n}${sN > 10 ? ` and ${h.season.h} of ${sN} this season, so it is not a hot week` : ''}.`.replace(', so it is not a hot week', l.sea >= 0.6 ? ', so it is not just a hot week' : '')]);

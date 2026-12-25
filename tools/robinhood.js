@@ -38,9 +38,10 @@ function reader(TEAMS) {
 function create(TEAMS, before) {
   const R = reader(TEAMS), E = new Map(), S = { odd: new Map(), pages: 0, fail: 0, rows: 0 }; // event id → {n, t, p, seen, at, live, rows, u}
   for (const [id, n, t, u, g] of before?.rhe || []) E.set(id, { n, t, u: u || '', g: g || '', at: 0, dead: 0, rows: [], got: 0 });
+  for (const r of before?.rh?.rows || []) { const pg = before.rh.pages[r[11]], o = pg && E.get(pg[0]); if (!o || Date.now() / 1000 - pg[1] > 3600) continue; (o.raw ||= []).push(r); o.got = pg[1] * 1000; } // a new run starts from the last readings
   const NBA = (e) => /BASKETBALL|_(WINNER|SPREAD|TOTALS)$/.test(e.t || '') && (!e.n || !!R.pair(e.n)), add = (e) => { if (!e?.id || E.has(e.id)) return false; const o = { n: e.name || '', t: (e.eventType || '').replace('EVENT_TYPE_', ''), u: '', at: 0, dead: 0, rows: [], got: 0 }; if (!NBA({ n: o.n, t: '_' + o.t })) return false; E.set(e.id, o); return true; };
   async function page(url) {
-    for (let i = 0; i < 2; i++) { try { const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html' }, signal: AbortSignal.timeout(15000) }); S.pages++; if (r.status === 429 || r.status === 403) { S.stop = Date.now() + 10 * 60e3; S.code = r.status; return null; } if (r.status === 404) return { gone: 1 }; const m = (await r.text()).match(/__NEXT_DATA__"[^>]*>(.*?)<\/script>/s); if (m) return { p: JSON.parse(m[1]).props?.pageProps || {}, u: r.url }; } catch { /* once more */ } }
+    for (let i = 0; i < 2; i++) { try { const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html' }, signal: AbortSignal.timeout(15000) }); S.pages++; if (r.status === 429 || r.status === 403) { S.stop = Date.now() + 10 * 60e3; S.code = r.status; return null; } if (r.status === 404) return { gone: 1 }; const m = (await r.text()).match(/__NEXT_DATA__"[^>]*>(.*?)<\/script>/s); if (m) return { p: JSON.parse(m[1]).props?.pageProps || {}, u: r.url, at: Date.now() - (+r.headers.get('age') || 0) * 1000 }; } catch { /* once more */ } }
     S.fail++; return null;
   }
   async function seed() { const j = await page(B); for (const e of [j?.p?.events, j?.p?.marqueeEvents].flatMap((x) => Object.values(x || {}))) add(e.event || e); return E.size; }
@@ -56,7 +57,7 @@ function create(TEAMS, before) {
       const a = +q.yes_ask_price || 0, b = +q.yes_bid_price || 0, t = Math.max(Date.parse(q.ask_venue_timestamp) || 0, Date.parse(q.bid_venue_timestamp) || 0, Date.parse(q.updated_at) || 0); if (!(a > 0 && a < 1) && !(b > 0)) continue;
       rows.push({ x, a: a > 0 && a < 1 ? a : null, b: b || null, as: Math.round(+q.ask_size || 0), t, s: c.exchangeSource });
     }
-    o.rows = rows; o.got = Date.now(); o.when = when;
+    o.rows = rows; o.raw = null; o.got = j.at; o.when = when;
   }
   const DAY = 864e5, dayOf = (g) => { const m = String(g || '').match(/^(\d{2})([A-Z]{3})(\d{2})/); return m ? Date.UTC(2000 + +m[1], MON.indexOf(m[2]), +m[3]) + 5 * 36e5 : 0; }; // that date at midnight Eastern
   /** how long a page may wait, by how soon its game is and what it holds; live = Set of game codes in play or starting within 12 hours */
@@ -73,12 +74,12 @@ function create(TEAMS, before) {
   }
   /** compact rows: [game, kind, segment, team, stat, player, needs, bid, ask, ask size, quote time (s), page index, exchange, Kalshi ticker] */
   function out() {
-    const pages = [], rows = [], n = Date.now();
-    for (const [id, o] of E) { if (o.dead || !o.rows.length || n - o.got > 2 * 36e5) continue; const i = pages.push([id, Math.round(o.got / 1000)]) - 1; for (const r of o.rows) { const x = r.x; rows.push(x.kx ? [0, 0, 0, 0, 0, 0, 0, r.b, r.a, r.as, Math.round(r.t / 1000), i, r.s, x.kx] : [x.g, x.kind, x.seg || 0, x.side || 0, x.stat || 0, x.who || 0, x.k || 0, r.b, r.a, r.as, Math.round(r.t / 1000), i, r.s]); } }
-    S.rows = rows.length; return { at: n, pages, rows };
+    const pages = [], rows = [], n = Date.now(); let todo = 0;
+    for (const [id, o] of E) { if (!o.dead && !o.at && !o.raw && (!o.g || wait(o) < 3e5)) todo++; if (o.dead || !(o.rows.length || o.raw) || n - o.got > 2 * 36e5) continue; const i = pages.push([id, Math.round(o.got / 1000)]) - 1; if (o.raw) { for (const r of o.raw) { const c = r.slice(); c[11] = i; rows.push(c); } continue; } for (const r of o.rows) { const x = r.x; rows.push(x.kx ? [0, 0, 0, 0, 0, 0, 0, r.b, r.a, r.as, Math.round(r.t / 1000), i, r.s, x.kx] : [x.g, x.kind, x.seg || 0, x.side || 0, x.stat || 0, x.who || 0, x.k || 0, r.b, r.a, r.as, Math.round(r.t / 1000), i, r.s]); } }
+    S.rows = rows.length; S.todo = todo; return { at: n, full: todo ? 0 : 1, pages, rows };
   }
   const memo = () => [...E].filter(([, o]) => !o.dead).map(([id, o]) => [id, o.n, o.t, o.u.includes(id) ? '' : o.u, o.g || '']);
-  return { run, out, memo, S, E, seed, status: () => ({ events: E.size, rows: S.rows, pages: S.pages, fail: S.fail, stop: S.stop > Date.now() ? S.code : 0, odd: [...S.odd].slice(0, 6) }) };
+  return { run, out, memo, S, E, seed, status: () => ({ events: E.size, todo: S.todo, rows: S.rows, pages: S.pages, fail: S.fail, stop: S.stop > Date.now() ? S.code : 0, odd: [...S.odd].slice(0, 6) }) };
 }
 module.exports = { create, reader };
 if (require.main === module) (async () => { const { TEAMS } = require('./watch.js').engine(), fs = require('fs'), f = process.argv[3]; let bf = null; try { bf = JSON.parse(fs.readFileSync(f)); } catch { } const C = create(TEAMS, bf); await C.run((+process.argv[2] || 40) * 1000); const o = C.out(); if (f) fs.writeFileSync(f, JSON.stringify({ rh: o, rhe: C.memo() })); console.log(JSON.stringify(C.status()), C.S.err || ''); const c = {}; for (const r of o.rows) { const k = r[13] ? 'KX' : r[1] + (r[2] ? ':seg' : '') + (r[4] ? ':' + r[4] : ''); c[k] = (c[k] || 0) + 1; } console.log(c); })();

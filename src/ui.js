@@ -26,19 +26,19 @@ const UI = (() => {
   function kalshiStale(g) {
     const st = KALSHI.status();
     if (NET.isDemo() || !KALSHI.hasGame(g.kkey) || !st.snapMode || Date.now() - st.snapAt <= 10 * 60e3) return '';
-    return `<p class="kslim">Kalshi feed is ${U.ago(st.snapAt).replace(' ago', '')} old — picks are held until it refreshes (details at the bottom).</p>`;
+    return `<p class="kslim">Prices are ${U.ago(st.snapAt).replace(' ago', '')} old, so picks are held until they refresh.</p>`;
   }
   function kalshiNote(g) {
     const st = KALSHI.status(), h = NET.health('kalshi');
     if (NET.isDemo()) return '';
-    if (KALSHI.hasGame(g.kkey) && st.snapMode && Date.now() - st.snapAt > 10 * 60e3) return `<div class="knote bad"><b>Kalshi feed is ${U.ago(st.snapAt).replace(' ago', '')} old — no picks are cleared on stale prices.</b> The feed job restarts automatically; for direct second-by-second prices deploy the Vercel copy. <a class="gel primary" href="${DEPLOY}" target="_blank" rel="noopener">Deploy on Vercel</a></div>`;
-    if (KALSHI.hasGame(g.kkey)) return st.snapMode ? `<div class="knote ok"><b>Real Kalshi prices via the published feed</b> — updated ${U.ago(st.snapAt)} (refreshes about every minute). Your browser can't reach Kalshi directly from this host, so confirm the live price before entering. For second-by-second prices, use the Vercel copy. <a class="gel" href="${DEPLOY}" target="_blank" rel="noopener">Deploy on Vercel</a></div>` : '';
+    if (KALSHI.hasGame(g.kkey) && st.snapMode && Date.now() - st.snapAt > 10 * 60e3) return `<div class="knote bad"><b>Prices are ${U.ago(st.snapAt).replace(' ago', '')} old, so no pick is cleared.</b> The price reader restarts by itself.</div>`;
+    if (KALSHI.hasGame(g.kkey)) return st.snapMode ? `<div class="knote ok"><b>${KALSHI.rhAt() ? 'Robinhood’s own prices' : 'Kalshi prices'}</b>, read ${U.ago(st.snapAt)}, about once a minute. Check the ask on Robinhood before you buy.</div>` : '';
     const routes = NET.routes('kalshi').map((r) => `${U.esc(r.host)} (${r.kind}): ${U.esc(r.result)}`).join(' · ');
     if (st.reached || st.ok) {
       return `<div class="knote ok"><b>Kalshi connected</b> — ${st.events} NBA events found, none open for this game yet${st.unmatched.length ? ` (unmatched: ${U.esc(st.unmatched.join(', '))})` : ''}. Model and sportsbook picks are shown below.</div>`;
     }
     const blocked = h.level === 'down' || st.scanErrors > 0 || (st.discovered && !st.reached);
-    return `<div class="knote${blocked ? ' bad' : ''}"><b>${blocked ? 'Kalshi prices are blocked from this link.' : 'Connecting to Kalshi…'}</b> ${blocked ? 'Browsers can\'t call Kalshi directly and the free relays are refusing or rate-limiting. Until it connects, the picks below use the model and sportsbook lines; check each on Kalshi or Robinhood against its <b>Buy if ≤</b> price.' : 'Trying direct, then relay routes.'}
+    return `<div class="knote${blocked ? ' bad' : ''}"><b>${blocked ? 'Kalshi prices are blocked from this link.' : 'Connecting to Kalshi…'}</b> ${blocked ? 'Browsers can\'t call Kalshi directly and the free relays are refusing or rate-limiting. Until it connects, the picks below use the model and sportsbook lines; check each on Robinhood against its <b>Buy if ≤</b> price.' : 'Trying direct, then relay routes.'}
       <a class="gel primary" href="${DEPLOY}" target="_blank" rel="noopener">Fix it: deploy my copy on Vercel (1 min)</a>
       ${routes ? `<small>Routes tried: ${routes}</small>` : ''}</div>`;
   }
@@ -72,7 +72,7 @@ const UI = (() => {
     if (g.kp != null) {
       r.mk.hidden = false; r.mk.style.left = ((1 - g.kp) * 100).toFixed(1) + '%';
       r.em.textContent = '';
-      r.mk.title = `Kalshi market: ${g.away.abbr} ${Math.round((1 - g.kp) * 100)}¢ · ${g.home.abbr} ${Math.round(g.kp * 100)}¢`;
+      r.mk.title = `Market: ${g.away.abbr} ${Math.round((1 - g.kp) * 100)}¢ · ${g.home.abbr} ${Math.round(g.kp * 100)}¢`;
     } else r.mk.hidden = true;
   }
 
@@ -151,7 +151,7 @@ const UI = (() => {
 
   // ---------- feed LEDs ----------
   function renderFeeds() {
-    const srcs = [['espn', 'ESPN', 'ESPN'], ['nba', 'NBA', 'NBA'], ['kalshi', 'KALSHI', 'KAL']];
+    const srcs = [['espn', 'ESPN', 'ESPN'], ['nba', 'NBA', 'NBA'], ['kalshi', 'PRICES', 'RH']];
     $('#feeds').innerHTML = srcs.map(([k, l, ls]) => {
       let h = NET.health(k);
       if (k === 'kalshi') { const ks = KALSHI.status(); if (ks.snapMode && Date.now() - ks.snapAt < 5 * 60e3) h = { ...h, level: 'stale', lat: 0, err: '', mode: 'feed' }; }
@@ -182,10 +182,12 @@ const UI = (() => {
     return `<span class="bn-rank">${rank}</span><span class="bn-body">
         <span class="bn-top"><b>${U.esc(who)}</b>${fresh ? '<em class="bn-new">NEW</em>' : ''}${extra || ''}</span>
         <small>${U.esc(sel)} · ${sideTxt(p, g)} · ${U.esc(g.away.abbr)}@${U.esc(g.home.abbr)} · ${clock}${p.lag ? ' · <em class="lagx">LAG</em>' : ''}${p.delayed ? ` · price ${Math.max(1, Math.round(p.delayed))}m old` : ''}</small>
-        <span class="bn-vals"><span><label>Kalshi Ask</label><b>${c0(p.price)}</b></span><span><label>True Probability</label><b>${P2(p.fair)}</b></span><span class="e"><label>Edge</label><b>${U.signed(p.netEdge * 100, 2)}%</b></span></span>
+        <span class="bn-vals"><span><label>${askName(p)}</label><b>${c0(p.price)}</b></span><span><label>True Probability</label><b>${P2(p.fair)}</b></span><span class="e"><label>Edge</label><b>${U.signed(p.netEdge * 100, 2)}%</b></span></span>
         <span class="bn-foot"><span class="bn-age${fresh ? ' new' : ''}">found ${secs(first)} ago · updated ${secs(t.changed)} ago</span>${addBtn(MYB.has(p.id), 'data-rowadd="1"')}</span>
       </span>`;
   }
+  // where the shown price comes from: Robinhood itself, or Kalshi's quote while Robinhood has not opened the line
+  const askName = (p) => (p?.px === 'rh' || NET.isDemo() ? 'Robinhood Ask' : 'Kalshi Ask');
   // keyed live list: rows persist, re-rank every tick, slide to their new positions (FLIP), flash on rank changes
   function keyed(box, items) {
     if (!box._rows) { box.innerHTML = ''; box._h = null; box._rows = new Map(); }
@@ -218,7 +220,7 @@ const UI = (() => {
     if (nEl.textContent !== nTxt) nEl.textContent = nTxt;
     if (!$('#fBuyBox').open) return;
     if (!bl.buy.length) {
-      const h = buyHTML(bl, 8, KALSHI.hasGame(g.kkey) ? 'Zero contracts inside a buy zone at current prices.' : 'No Kalshi prices for this game yet.');
+      const h = buyHTML(bl, 8, KALSHI.hasGame(g.kkey) ? 'Zero contracts inside a buy zone at current prices.' : 'No prices for this game yet.');
       if (box._h !== h || box._rows) { box.innerHTML = h; box._h = h; box._rows = null; }
       return;
     }
@@ -293,7 +295,7 @@ const UI = (() => {
   function buyHTML(lists, max, empty) {
     let h = `<p class="muted small bn-empty">${empty}</p>`;
     if (lists.watch.length) h += `<h4 class="subh">Survived stress tests — above buy zone, wait for the price</h4>` + lists.watch.slice(0, 5).map(({ p, g }) => watchRow(p, g)).join('');
-    else if (lists.model.length) h += `<h4 class="subh">Model overs — check the price on Kalshi</h4>` + lists.model.slice(0, 5).map(({ p, g }) => watchRow(p, g)).join('');
+    else if (lists.model.length) h += `<h4 class="subh">Model overs — check the price on Robinhood</h4>` + lists.model.slice(0, 5).map(({ p, g }) => watchRow(p, g)).join('');
     return h;
   }
   function renderTicker() { renderBest(); }
@@ -472,9 +474,9 @@ const UI = (() => {
   }
   function marketLine(p, g) {
     const [, sel] = heading(p, g);
-    if (p.modelOnly) return `${sel} — no live Kalshi quote (buy only at ≤ $${p.maxEntry.toFixed(2)})`;
+    if (p.modelOnly) return `${sel} — no live quote (buy only at ≤ $${p.maxEntry.toFixed(2)})`;
     if (p.book) return `${sel} at ${PICKS.fmtAm(p.am)} (${U.esc(p.book)})`;
-    return `${sel} at $${p.price.toFixed(2)} Kalshi ${p.side} ask (${amOf(p.price)})${p.delayed ? ` · price ${U.ago(p.m.snapAt)}` : ''}`;
+    return `${sel} at $${p.price.toFixed(2)} ${p.px === 'rh' ? 'Robinhood' : 'Kalshi'} ${p.side} ask (${amOf(p.price)})${p.delayed ? ` · price ${U.ago(p.m.snapAt)}` : ''}`;
   }
   // three-zone bracket in cents per contract: BUY ≤ buyMax (edge after fees) · FAIR ≤ break-even · DO NOT BUY above
   const c0 = (x) => (x == null || !isFinite(x) ? '—' : Math.round(x * 100) + '¢');
@@ -545,18 +547,19 @@ const UI = (() => {
     if (p.lag) chips.push('<span class="chipx lag">LAG</span>');
     if (p.thin) chips.push(`<span class="chipx thin">THIN BOOK · LADDER ${c0(p.thin.prior)}</span>`);
     if (p.playable) chips.push('<span class="chipx new">BUY ZONE</span>');
+    if (p.rh === 'off') chips.push('<span class="chipx lag">NOT ON ROBINHOOD</span>'); else if (p.price != null && p.px !== 'rh' && p.rh === 'soon') chips.push('<span class="chipx delayed">OPENS LATER ON ROBINHOOD</span>');
     if (p.delayed) chips.push(`<span class="chipx delayed">${Math.max(1, Math.round(p.delayed))}m DELAY</span>`);
     if (p.book) chips.push(`<span class="chipx book">${U.esc(p.book.toUpperCase())}</span>`);
     const stc = p.kind === 'prop' ? p.data.player.st?.code : null;
     if (stc && stc !== 'ACTIVE') chips.push(`<span class="chipx lag">${U.esc(stc)}</span>`);
     if (fe) { const m = Math.max(0, Math.round((Date.now() - fe.firstSeen) / 60000)); chips.push(`<span>logged ${m ? m + 'm' : '<1m'} ago · ${U.esc(fe.periodTag)}</span>`); }
-    if (adj) chips.unshift(`<span class="chipx custom">YOUR LINE</span>${p.status === 'hit' ? '<span class="chipx new">ALREADY HIT ✓</span>' : p.status === 'lost' ? '<span class="chipx lag">ALREADY LOST</span>' : p.custom ? '<span class="chipx lag">NO KALSHI MARKET AT THIS LINE</span>' : ''}`);
+    if (adj) chips.unshift(`<span class="chipx custom">YOUR LINE</span>${p.status === 'hit' ? '<span class="chipx new">ALREADY HIT ✓</span>' : p.status === 'lost' ? '<span class="chipx lag">ALREADY LOST</span>' : p.custom ? '<span class="chipx lag">NOT LISTED AT THIS LINE</span>' : ''}`);
     if (p.reason && !adj) chips.push(`<span class="rejt">${U.esc(p.reason)}</span>`);
     const [who, sel] = heading(p, g);
     const pid = U.esc(base.id), hk = base.id + ':hist', ek = base.id + ':ev';
-    const askLabel = p.book ? U.esc(p.book) : 'Kalshi Ask';
+    const askLabel = p.book ? U.esc(p.book) : askName(p);
     const cells = p.modelOnly
-      ? [['Kalshi Ask', 'no quote'], ['True Probability', P2(p.fair)], ['Buy if ≤', c0(p.buyMax), 'pos'], ['1/4-Kelly % of bankroll', '—']]
+      ? [['Robinhood Ask', 'no quote'], ['True Probability', P2(p.fair)], ['Buy if ≤', c0(p.buyMax), 'pos'], ['1/4-Kelly % of bankroll', '—']]
       : [[askLabel, p.book ? `${c0(p.price)}<em>${PICKS.fmtAm(p.am)}</em>` : c0(p.price)], ['True Probability', P2(p.fair)], ['Mathematical Edge', p.netEdge == null ? '—' : U.signed(p.netEdge * 100, 2) + '%', p.netEdge >= 0 ? 'pos' : 'neg'], ['1/4-Kelly % of bankroll', kellyPct(p.kelly || 0)]];
     const showHist = p.kind === 'prop' && p.data.player?.proj;
     return `<article class="pick tier-${(base.tier || 'none').toLowerCase()}${base.survivor || base.modelOnly || adj ? '' : ' dim'}${adj ? ' adj' : ''}" id="pk-${U.esc(base.id.replace(/[^A-Za-z0-9_-]/g, '_'))}" data-id="${pid}">
@@ -598,7 +601,7 @@ const UI = (() => {
     return `<article class="pick parlay" id="${id}" data-id="${id}">
       <div class="pk-h"><span class="badge plx">${c.legs.length}-LEG<b>${c.edge != null ? (c.edge * 100).toFixed(1) : '—'}</b></span><span class="pk-t"><b>${c.legs.length}-Leg ${c.adjusted ? 'Parlay · your lines' : 'Optimal Parlay'}</b><small>hits ${(c.trueP * 100).toFixed(1)}%${c.mkt != null ? ` vs ${c1(c.mkt)} price` : ' · a leg has no Kalshi market at its line'}</small></span>${c.adjusted ? `<button class="lreset" data-pxreset="${id}">Reset</button>` : ''}</div>
       <ol class="plegs">${legs}</ol>
-      ${statRow([['Kalshi Ask', c1(c.mkt)], ['True Probability', P2(c.trueP)], ['Mathematical Edge', c.edge == null ? '—' : U.signed(c.edge * 100, 2) + '%', c.edge == null ? '' : c.edge >= 0 ? 'pos' : 'neg'], ['1/4-Kelly % of bankroll', kellyPct(c.kelly || 0)]])}
+      ${statRow([['Legs multiplied', c1(c.mkt)], ['True Probability', P2(c.trueP)], ['Mathematical Edge', c.edge == null ? '—' : U.signed(c.edge * 100, 2) + '%', c.edge == null ? '' : c.edge >= 0 ? 'pos' : 'neg'], ['1/4-Kelly % of bankroll', kellyPct(c.kelly || 0)]])}
       ${bracket(c.buyMax, c.fairMax, c.mkt, c1)}
       <div class="pk-m">${c.ratio ? `<span class="chipx ${c.ratio >= 1 ? 'new' : 'lag'}">HITS ${c.ratio.toFixed(2)}× ITS PRICE</span>` : ''}${c.lift > 0.005 ? `<span class="chipx corr">CORRELATION +${(c.lift * 100).toFixed(1)}%</span>` : ''}<span>combo price = leg asks multiplied</span></div>
       <div class="pk-tabs"><button class="tab${openDetails.has(ek) ? ' on' : ''}" data-k="${ek}">Mathematical Synergy &amp; Correlation Analysis</button>${addBtn(MYB.hasPx(id), `data-addpx="${id}"`)}</div>
@@ -678,7 +681,7 @@ const UI = (() => {
   function probsHTML(g) {
     const pre = g.pre?.src || {};
     const cells = [
-      ['Model', g.wp, true], ['Kalshi', g.kp], ['ESPN', g.state === 'in' ? g.espnWP : pre.bpi], ['Book', g.state === 'pre' ? pre.bookP : null],
+      ['Model', g.wp, true], ['Market', g.kp], ['ESPN', g.state === 'in' ? g.espnWP : pre.bpi], ['Book', g.state === 'pre' ? pre.bookP : null],
     ].filter((c) => c[1] != null);
     return cells.map(([l, v, main]) => `<div class="pb${main ? ' main' : ''}"><label>${l}</label><b>${g.home.abbr} ${U.pct(v)}</b></div>`).join('') + (g.run && g.run.pts - g.run.opp >= 6 && g.state === 'in' ? `<div class="pb run"><label>Momentum</label><b>${g[g.run.side].abbr} ${g.run.pts}–${g.run.opp} run</b></div>` : '');
   }
@@ -704,7 +707,7 @@ const UI = (() => {
       const tie = Math.max(0, 1 - h.p - a.p);
       return `<div class="sf${done ? ' done' : ''}"><label>${seg}</label><span>${U.esc(g.away.abbr)} <b>${U.cents(a.p)}</b></span><span>${U.esc(g.home.abbr)} <b>${U.cents(h.p)}</b></span><small>${done ? 'settled' : 'tie ' + U.pct(tie)}</small></div>`;
     }).join('');
-    return `<h4 class="subh">Quarter &amp; half winners — fair prices</h4><div class="segfair">${cells}</div><p class="muted small">Compare these with Robinhood or a sportsbook when Kalshi has no quarter market. A tied segment usually settles NO for both teams.</p>`;
+    return `<h4 class="subh">Quarter &amp; half winners — fair prices</h4><div class="segfair">${cells}</div><p class="muted small">Compare these with Robinhood when no quarter price is shown. A tied segment usually settles NO for both teams.</p>`;
   }
 
   function boardHTML(g) {
@@ -835,6 +838,7 @@ const UI = (() => {
     $('#games').onkeydown = (e) => { if (e.key === 'Enter') { const c = e.target.closest('.gcard'); if (c) location.hash = 'game-' + c.dataset.id; } };
     if ($('#ticker')) $('#ticker').onclick = (e) => { const b = e.target.closest('[data-game]'); if (!b) return; location.hash = 'game-' + b.dataset.game; setTimeout(() => { const t = document.getElementById('pk-' + b.dataset.pick.replace(/[^A-Za-z0-9_-]/g, '_')); if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('flash'); } }, 600); };
     $('#btnSettings').onclick = () => { const s = $('#settings'); s.hidden = !s.hidden; if (!s.hidden) $('#proxyIn').value = NET.getProxy(); };
+    $('#goldIn').checked = !!U.store.get('gold', false); $('#goldIn').onchange = (e) => { U.store.set('gold', e.target.checked); U.setGold(e.target.checked); for (const g of STATE.list) g.eval = PICKS.evaluate(g); };
     $('#setClose').onclick = () => ($('#settings').hidden = true);
     $('#proxySave').onclick = () => { NET.setProxy($('#proxyIn').value.trim()); $('#settings').hidden = true; APP.restart(); };
     $('#demoBtn').onclick = () => { $('#settings').hidden = true; APP.startDemo(); };
@@ -845,5 +849,5 @@ const UI = (() => {
     NET.onChange(() => { clearTimeout(init._t); init._t = setTimeout(renderFeeds, 200); });
   }
 
-  return { livePaint, courtPlay, morph, init, renderGames, updateCard, renderDates, renderFeeds, renderTicker, openFinder, closeFinder, updateFinder, scoreFx, banner, finderId: () => finder?.id || null, heading, avatarHTML, logoImg, statRow, parlaysFor, renderBest, sideTxt: (p, g) => sideTxt(p, g), F };
+  return { livePaint, courtPlay, morph, init, renderGames, updateCard, renderDates, renderFeeds, renderTicker, openFinder, closeFinder, updateFinder, scoreFx, banner, finderId: () => finder?.id || null, heading, avatarHTML, logoImg, statRow, parlaysFor, renderBest, sideTxt: (p, g) => sideTxt(p, g), askName, F };
 })();

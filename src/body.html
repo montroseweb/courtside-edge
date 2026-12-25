@@ -31,6 +31,8 @@
 <div id="settings" class="sheet window" hidden role="dialog" aria-label="Settings">
   <div class="titlebar"><span class="tb-t">Settings</span><button class="wb cl" id="setClose" aria-label="Close settings">✕</button></div>
   <div class="sbody">
+    <label class="swt"><input type="checkbox" id="goldIn"><i></i>I have Robinhood Gold</label>
+    <p class="muted small">Every edge already includes Robinhood’s costs: up to 1¢ commission plus up to 1¢ exchange fee a contract. Gold halves the commission rate, which helps most under 28¢ and over 72¢.</p>
     <p>Feeds load through this site's built-in proxy when hosted on Vercel or Netlify, then fall back to direct requests. If a feed's light stays red, paste a CORS proxy prefix here (the included Cloudflare Worker works); use <code>{url}</code> as a placeholder or the target URL is appended.</p>
     <label for="proxyIn">Custom proxy prefix</label>
     <input id="proxyIn" type="text" placeholder="https://your-proxy.workers.dev/?url=" autocomplete="off" spellcheck="false">

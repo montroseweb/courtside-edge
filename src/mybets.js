@@ -48,7 +48,7 @@ const MYB = (() => {
   // ---------- live evaluation ----------
   function evalLeg(L) {
     const g = STATE.games.get(L.gameId), mk = KALSHI.market(L.ticker);
-    let ask = mk ? (L.yes ? mk.yesAsk : mk.noAsk) : null, bid = mk ? (L.yes ? mk.yesBid : mk.noBid) : null;
+    let ask = mk ? KALSHI.ask(mk, L.yes) : null, bid = mk ? KALSHI.bid(mk, L.yes) : null;
     if (!g) { const l = L.last || {}; return { p: l.p ?? null, status: l.status || 'pending', note: l.note || 'Game not on the current scoreboard', clock: l.clock || '', ask: ask ?? null, bid, g: null }; }
     const h = PICKS.holdProb(L, g);
     if (h.status === 'hit') { ask = ask ?? 1; bid = bid ?? 0.99; } else if (h.status === 'lost') { ask = ask ?? 0; bid = bid ?? 0; }
@@ -113,7 +113,7 @@ const MYB = (() => {
         <div class="pop-pick"><b>${U.esc(o.title)}</b><small>${U.esc(o.sub || '')}</small></div>
         <label for="popPrice">What price did you enter at?</label>
         <div class="pin"><input id="popPrice" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${def}" aria-describedby="popHint"><span>¢</span></div>
-        <small class="muted" id="popHint">${o.ask != null ? `Kalshi ask now ${cc(o.ask)} per contract` : 'No live Kalshi quote — type what you paid'}${o.mode === 'complete' ? ' (combined leg asks)' : ''}</small>
+        <small class="muted" id="popHint">${o.ask != null ? `Ask now ${cc(o.ask)} a contract` : 'No live quote. Type what you paid'}${o.mode === 'complete' ? ' (combined leg asks)' : ''}</small>
         <button class="gbtn green" data-act="add">${o.mode === 'complete' ? 'Add parlay to my bets' : 'Add to my bets'}</button>
         ${o.mode === 'complete' ? '' : parlayBtn(o)}
       </div></div>`;
@@ -270,8 +270,8 @@ const MYB = (() => {
     const p = g && (s.line != null || s.kind === 'ml') ? cpPick(s, g) : null;
     if (!p) return `<p class="muted small">${s.kind === 'prop' ? 'Pick a player.' : 'Loading this game’s model…'}</p>`;
     const [who, sel] = UI.heading(p, g);
-    const vals = UI.statRow([['Kalshi Ask', p.price != null ? cc(p.price) : 'no market'], ['True Probability', P2(p.fair)], ['Edge', p.netEdge == null ? '—' : U.signed(p.netEdge * 100, 2) + '%', p.netEdge == null ? '' : p.netEdge >= 0 ? 'pos' : 'neg']]).replace('pk-row', 'pk-row r3');
-    return `<div class="cp-sel"><b>${U.esc(who)}</b> — ${U.esc(sel)} · ${UI.sideTxt(p, g)}</div>${vals}<small class="muted">${p.custom ? 'No Kalshi market at this line — model probability only; type your price when you add it.' : p.playable ? 'Kalshi lists this line and the price beats its real chance after the fee.' : 'Kalshi lists this line.'}${p.note ? ' ' + U.esc(p.note) + '.' : ''}</small>`;
+    const vals = UI.statRow([[UI.askName(p), p.price != null ? cc(p.price) : 'no market'], ['True Probability', P2(p.fair)], ['Edge', p.netEdge == null ? '—' : U.signed(p.netEdge * 100, 2) + '%', p.netEdge == null ? '' : p.netEdge >= 0 ? 'pos' : 'neg']]).replace('pk-row', 'pk-row r3');
+    return `<div class="cp-sel"><b>${U.esc(who)}</b> — ${U.esc(sel)} · ${UI.sideTxt(p, g)}</div>${vals}<small class="muted">${p.custom ? 'Not listed at this line — model probability only; type your price when you add it.' : p.playable ? 'Kalshi lists this line and the price beats its real chance after the fee.' : 'Kalshi lists this line.'}${p.note ? ' ' + U.esc(p.note) + '.' : ''}</small>`;
   }
   function customHTML(scope, s, g) {
     const games = cpGames();
@@ -361,10 +361,10 @@ const MYB = (() => {
     const lostI = ev.findIndex((e) => e.status === 'lost');
     if (lostI >= 0) B.push({ c: 'bad', t: `${nm(lostI)} already lost — this parlay can't win. Remove it.` });
     else if (n === 1) B.push({ c: 'tip', t: 'One leg isn’t a parlay yet. Add a second leg that pairs well with it — see Best adds below.' });
-    else if (cur && cur.ask == null) B.push({ c: 'warn', t: `Can't grade the price — a leg has no live Kalshi quote. Real chance is ${P2(cur.p)}, so pay no more than ${cc(cur.be)}.` });
+    else if (cur && cur.ask == null) B.push({ c: 'warn', t: `Can't grade the price — a leg has no live quote. Real chance is ${P2(cur.p)}, so pay no more than ${cc(cur.be)}.` });
     else if (cur && cur.edge >= 0.04 && cur.ratio >= 1.15) B.push({ c: 'good', t: `Strong ticket: it hits about ${P2(cur.p)} of the time but costs only ${cc(cur.ask)} — about ${cc(cur.p - cur.cost)} of value per contract after the fee.` });
     else if (cur && cur.edge > 0) B.push({ c: 'warn', t: `Thin edge: ${P2(cur.p)} real chance vs a ${cc(cur.ask)} price — only ${cc(Math.max(0, cur.p - cur.cost))} of value after the fee. One better leg would help.` });
-    else if (cur) B.push({ c: 'bad', t: `Bad price: Kalshi charges ${cc(cur.ask)} but this is only worth ${cc(cur.p)}. Don't buy above ${cc(cur.be)}.` });
+    else if (cur) B.push({ c: 'bad', t: `Bad price: it costs ${cc(cur.ask)} but this is only worth ${cc(cur.p)}. Don't buy above ${cc(cur.be)}.` });
     for (const [i, e] of ev.entries()) {
       if (e.status === 'hit') B.push({ c: 'good', t: `${nm(i)} already hit — it's locked in.` });
       else if (e.status === 'pending') B.push({ c: 'warn', t: `${nm(i)}: no live estimate yet (${e.note || 'waiting for data'}).` });
@@ -428,7 +428,7 @@ const MYB = (() => {
       return `<li class="sl ${e.status || ''}"><b class="sl-n">${e.status === 'hit' ? '✓' : i + 1}</b><span class="sl-t"><b>${U.esc(L.who)}</b><small>${U.esc(L.sel)} · ${U.esc(L.away)}@${U.esc(L.home)}${e.clock ? ' · ' + U.esc(e.clock) : ''}</small>${step}</span><span class="sl-v"><em>${cc(e.ask)}</em><small>${e.status === 'hit' ? 'HIT' : e.status === 'lost' ? 'LOST' : pc(e.p)}</small></span><button class="sl-x" data-rmleg="${U.esc(L.id)}" aria-label="Remove ${U.esc(L.who)}">✕</button></li>`;
     }).join('');
     const ask = t.ask, p = t.p, edge = ask != null && p != null ? p - ask : null;
-    const vals = UI.statRow([['Kalshi ask', cc(ask)], ['Real probability', P2(p)], ['Mathematical edge', edge == null ? '—' : U.signed(edge * 100, 2) + '%', edge == null ? '' : edge >= 0 ? 'pos' : 'neg']]).replace('pk-row', 'pk-row r3');
+    const vals = UI.statRow([['Legs multiplied', cc(ask)], ['Real probability', P2(p)], ['Mathematical edge', edge == null ? '—' : U.signed(edge * 100, 2) + '%', edge == null ? '' : edge >= 0 ? 'pos' : 'neg']]).replace('pk-row', 'pk-row r3');
     const be = p != null ? U.breakEven(p) : null;
     const shown = saMore ? A.B : A.B.slice(0, 4);
     const sa = shown.map((x) => `<li class="sa-${x.c}"><i></i><span>${U.esc(x.t)}</span></li>`).join('') + (A.B.length > 4 ? `<li class="sa-toggle"><button class="bx" data-samore>${saMore ? 'Show less' : `Show all ${A.B.length} notes`}</button></li>` : '');
@@ -437,7 +437,7 @@ const MYB = (() => {
       <h4 class="subh">Strength analysis</h4><ul class="sa">${sa}</ul>
       ${adds ? `<h4 class="subh">Best adds</h4><ul class="adds">${adds}</ul>` : ''}`;
     if (box._h !== h) { box.innerHTML = h; box._h = h; }
-    const foot = `${vals}${be != null ? `<p class="be">Profitable at or below <b>${cc(be)}</b>/contract · Kalshi's combo quote can differ from the leg asks multiplied.</p>` : ''}<button class="gbtn green" id="slipDone">Complete parlay · ${slip.length} leg${slip.length > 1 ? 's' : ''}</button>`;
+    const foot = `${vals}${be != null ? `<p class="be">Profitable at or below <b>${cc(be)}</b>/contract · Robinhood quotes combos itself, usually above the legs multiplied.</p>` : ''}<button class="gbtn green" id="slipDone">Complete parlay · ${slip.length} leg${slip.length > 1 ? 's' : ''}</button>`;
     const fe = $('#slipFoot'); if (fe._h !== foot) { fe.innerHTML = foot; fe._h = foot; }
     renderCustom($('#slipCustom'), 'slip');
     $('#slipTitle').textContent = `Parlay Builder · ${slip.length} leg${slip.length > 1 ? 's' : ''}`;
@@ -462,7 +462,7 @@ const MYB = (() => {
     const ask = e.ask, chg = paid && ask != null ? (ask - paid) / paid : null;
     const st = e.status;
     return `<li class="bl ${st}" data-g="${U.esc(L.gameId)}"><div class="bl-h"><b>${st === 'hit' ? '✓' : st === 'lost' ? '✕' : i + 1}</b><span><b>${U.esc(L.who)}</b> — ${U.esc(L.sel)}</span><em>${U.esc(L.away)}@${U.esc(L.home)}${e.clock ? ' · ' + U.esc(e.clock) : ''}</em></div>
-      ${UI.statRow([['Paid price', cc(paid)], ['Live Kalshi ask', cc(ask)], ['Change', chg == null ? '—' : U.signed(chg * 100, 1) + '%', chg == null ? '' : chg >= 0 ? 'pos' : 'neg'], ['Hold confidence', st === 'hit' ? '100%' : st === 'lost' ? '0%' : pc(e.p), holdCls(e.p, st)]]).replace('pk-row', 'pk-row mini')}
+      ${UI.statRow([['Paid price', cc(paid)], ['Live ask', cc(ask)], ['Change', chg == null ? '—' : U.signed(chg * 100, 1) + '%', chg == null ? '' : chg >= 0 ? 'pos' : 'neg'], ['Hold confidence', st === 'hit' ? '100%' : st === 'lost' ? '0%' : pc(e.p), holdCls(e.p, st)]]).replace('pk-row', 'pk-row mini')}
       ${e.note ? `<small class="bl-note">${U.esc(e.note)}</small>` : ''}</li>`;
   }
   const holdCls = (p, st) => (st === 'hit' ? 'pos' : st === 'lost' ? 'neg' : p == null ? '' : p >= 0.6 ? 'pos' : p < 0.3 ? 'neg' : 'mid');
@@ -475,7 +475,7 @@ const MYB = (() => {
     const st = R.status, hold = st === 'hit' ? 100 : st === 'lost' ? 0 : R.p == null ? '—' : Math.round(U.clamp(R.p, 0.01, 0.99) * 100);
     const ask = R.ask, chg = ask != null ? (ask - b.paid) / b.paid : null;
     const pill = st === 'hit' ? '<span class="bst hit">HIT ✓</span>' : st === 'lost' ? '<span class="bst lost">LOST</span>' : R.sell ? '<span class="bst sell">SELL</span>' : (R.ev[0]?.g?.state === 'in' || R.ev.some((e) => e.g?.state === 'in')) ? '<span class="bst live">LIVE</span>' : '<span class="bst pre">OPEN</span>';
-    const row = UI.statRow([['Paid price', cc(b.paid)], ['Live Kalshi ask', cc(ask)], ['Change', chg == null ? '—' : U.signed(chg * 100, 1) + '%', chg == null ? '' : chg >= 0 ? 'pos' : 'neg'], ['Hold confidence', hold === '—' ? '—' : hold + '%', holdCls(R.p, st)]]);
+    const row = UI.statRow([['Paid price', cc(b.paid)], ['Live ask', cc(ask)], ['Change', chg == null ? '—' : U.signed(chg * 100, 1) + '%', chg == null ? '' : chg >= 0 ? 'pos' : 'neg'], ['Hold confidence', hold === '—' ? '—' : hold + '%', holdCls(R.p, st)]]);
     const sell = R.sell ? `<div class="sellnow" role="alert"><b>SELL NOW</b><span>${U.esc(R.sell.why)}</span></div>` : '';
     const foot = `<div class="bfoot"><span>Added ${new Date(b.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><button class="bx" data-rm="${b.id}">Remove</button></div>`;
     if (b.type === 'parlay') {
