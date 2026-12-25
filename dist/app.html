@@ -14,7 +14,7 @@
 <meta name="description" content="Live NBA courts, win probability and a Kalshi pick finder.">
 <title>Courtside Edge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Teko:wght@400;500;600;700&display=swap">
-<script>window.__CEV='7a1f55b951';</script>
+<script>window.__CEV='6b898056ef';</script>
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* Layout: Aero glass windows floating over a night "aurora" wallpaper; a black-glass
@@ -5371,8 +5371,8 @@ const COACH = (() => {
   const code = (tk) => (tk.startsWith('RH-') ? tk.slice(3, 16) : tk.split('-')[1] || '');
   const logs = () => { const L = U.store.get(K('clog'), []); return Array.isArray(L) ? L.filter((x) => x && Array.isArray(x.l) && x.l.length) : []; };
   /** write down each pick the first time the app shows it as a buy, with the price at that moment */
-  function note() {
-    if (NET.isDemo()) return; const L = logs(), have = new Set(L.map((x) => x.id)), G = STATE.list.filter((g) => g.state === 'pre' && g.date > Date.now() && g.date - Date.now() < 14 * 36e5); let dirty = false;
+  function note(one) {
+    if (NET.isDemo()) return; const L = logs(), have = new Set(L.map((x) => x.id)), G = STATE.list.filter((g) => g.state === 'pre' && g.date > Date.now() && g.date - Date.now() < 14 * 36e5).filter((g, i, A) => one == null || i === one % A.length); let dirty = false;
     const add = (id, s, a, p, t, l) => { if (have.has(id) || !(a > 0) || l.some((x) => /^(CUSTOM|BOOK|MODEL)/.test(x[0]))) return; have.add(id); L.push({ id, s, at: Date.now(), a: +a.toFixed(4), p: +p.toFixed(3), t, l }); dirty = true; };
     const leg = (l) => [l.p.ticker, l.p.yes === false ? 0 : 1, +(+l.price).toFixed(3), l.pl?.espnId || 0, l.stat || '', l.k || 0, l.g.id];
     if (!G.length) return; for (const l of VISION.singles(G).priced) if (l.ev >= MIN && l.p?.ticker) add('p' + l.p.id, l.fast ? 'fast' : PICKS.nextUp(l.pl, l.stat) ? 'nmu' : 'pick', l.price, l.fair, VISION.nameOf(l), [leg(l)]);
@@ -5446,7 +5446,11 @@ const COACH = (() => {
   const pane = () => ({ money: moneyHTML, report: reportHTML, edges: edgesHTML }[S.tab]?.() || '');
 
   const typing = () => !!document.activeElement?.classList?.contains('qin');
-  function tick() { if (Date.now() - S.at < 20e3) return; S.at = Date.now(); loadLab().catch(() => { }); try { note(); } catch { /* next time */ } settle().catch(() => { S.busy = false; }); }
+  let turn = 0, noteAt = 0;
+  function tick() { // one game every few seconds, so the bookkeeping never makes the screen stutter
+    const t = Date.now(); if (t - noteAt > 4000) { noteAt = t; try { note(turn++); } catch { /* next time */ } }
+    if (t - S.at < 20e3) return; S.at = t; loadLab().catch(() => { }); settle().catch(() => { S.busy = false; });
+  }
   function init() {
     document.addEventListener('input', (e) => { const el = e.target.closest?.('[data-cq]'); if (!el) return; const id = el.dataset.cq; S.q.set(id, el.value); const o = el.closest('.cq').querySelector('.cq-o'), t = T.get(id); if (o && t) o.innerHTML = verdictHTML(t, el.value); });
     document.addEventListener('change', (e) => { const el = e.target.closest?.('[data-cq]'); if (el) saveQuote(el.dataset.cq); });
