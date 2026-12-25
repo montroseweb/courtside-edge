@@ -7,9 +7,9 @@
 const PICKS = (() => {
   const FEED = new Map();       // gameId → Map(key → entry)
   const atQuote = new Map();    // ticker → {quoteAt, p}
-  const PLAY_MIN = 0.025;       // minimum edge (after fees) to call it a pick
+  const MIN = 0.01;             // smallest tested edge after fees worth calling a pick: smaller ones lost money both ways across the season
   const persisted = U.store.get('feed:' + U.etDateKey(), {});
-  for (const gid in persisted) FEED.set(gid, new Map(persisted[gid].map((e) => [e.key, e])));
+  for (const gid in persisted || {}) if (Array.isArray(persisted[gid])) FEED.set(gid, new Map(persisted[gid].map((e) => [e.key, e])));
   let saveT = 0;
   function persist() {
     if (NET.isDemo() || Date.now() - saveT < 5000) return; saveT = Date.now();
@@ -178,7 +178,7 @@ const PICKS = (() => {
   function freshOut(g) { const rec = INTEL.get(g.id); if (!rec) return false; for (const p of rec.players.values()) if ((p.proj?.usage?.opp?.vm || 0) >= 5) return true; return false; }
   const toTip = (g) => (g.date - Date.now()) / 36e5;
   /** the most a prop is worth paying before tip: the highest ask at which the tested number still beats ask + fee */
-  function limit(q, g, fresh = freshOut(g)) { const h = toTip(g); let best = 0; for (let c = 3; c <= 95; c++) { const a = c / 100; if (tested(q, a - 0.01, h, fresh) > a + U.fee(a)) best = a; } return best; }
+  function limit(q, g, fresh = freshOut(g)) { const h = toTip(g); let best = 0; for (let c = 3; c <= 95; c++) { const a = c / 100; if (tested(q, a - 0.01, h, fresh) >= a + U.fee(a) + MIN) best = a; } return best; }
 
   function curveAt(F, L, modelAtL) {
     const xs = [...F.curve.keys()].sort((a, b) => a - b);
@@ -335,7 +335,7 @@ const PICKS = (() => {
         const BE = m.book ? (x) => U.clamp(x, 0, 1) : U.breakEven;
         const fairMax = BE(fair);                            // above this: negative EV after fees
         const isT = !!r.blend?.tested && yes;               // number already shrunk to what real prices support: any edge after fees counts
-        const buyMax = isT ? Math.floor(BE(fair) * 100) / 100 : Math.min(Math.max(0, fair - 0.04), BE(Math.max(0, fair - safety)));
+        const buyMax = isT ? Math.floor(BE(Math.max(0, fair - MIN)) * 100) / 100 : Math.min(Math.max(0, fair - 0.04), BE(Math.max(0, fair - safety)));
         const kellyFull = ev > 0 ? ev / (1 - cost) : 0;
         const scale = Math.round(U.clamp((kellyFull * 0.25) / 0.03 * 10 * (1 - Math.min(0.5, unc * 3)), 0, 10) * 10) / 10;
         // ---- Phase 2 gates ----
@@ -354,7 +354,7 @@ const PICKS = (() => {
         }
         else if (delayed > 10) reason = `PRICE STALE: Kalshi feed ${Math.round(delayed)} min old (> 10 min)`;
         else if (r.blend && F?.liquid && F.gap > 0.22 && !r.quoteStale) reason = `MARKET CONFLICT: model ${(pModel * 100).toFixed(0)}% vs Kalshi's liquid ladder ${(fp.prior * 100).toFixed(0)}% — a gap this large usually means the model is missing news (minutes, role, injury)`;
-        else if (isT && ev <= 0) reason = `EDGE ${U.signed(ev * 100, 2)}¢ after the fee`;
+        else if (isT && ev < MIN) reason = `EDGE ${U.signed(ev * 100, 2)}¢ after the fee < 1¢ minimum`;
         else if (!isT && (netEdge < 0.04 || ev <= 0)) reason = `EDGE ${U.signed(netEdge * 100, 2)}% < +4.00% minimum`;
         else if (!isT && fair < 0.30 && !(netEdge >= 0.10 && roi >= 0.6)) reason = `TRUE PROBABILITY ${(fair * 100).toFixed(2)}% < 30.00% floor`;
         else if (trend && trend.l10 >= 0.7 && trend.regress) reason = `TREND SANITIZED: L10 ${trend.hh.l10.h}/${trend.hh.l10.n} but projection ${trend.muAdj.toFixed(1)} < 95% of L10 avg ${trend.hh.avg10.toFixed(1)}`;
@@ -654,12 +654,12 @@ const PICKS = (() => {
     if (fair == null) return { ...o, netEdge: null, kelly: 0, buyMax: 0, fairMax: 0, maxEntry: 0, rating: 40 };
     const unc = 0.04, safety = unc * 0.8 + 0.005;
     const isT = m.kind === 'prop' && !o.live && d.yes;
-    const buyMax = isT ? (price == null ? limit(h.p, g) : Math.floor(U.breakEven(fair) * 100) / 100) : Math.min(Math.max(0, fair - 0.04), U.breakEven(Math.max(0, fair - safety)));
+    const buyMax = isT ? (price == null ? limit(h.p, g) : Math.floor(U.breakEven(Math.max(0, fair - MIN)) * 100) / 100) : Math.min(Math.max(0, fair - 0.04), U.breakEven(Math.max(0, fair - safety)));
     if (price == null) return { ...o, netEdge: null, edge: null, kelly: 0, buyMax, maxEntry: buyMax, fairMax: U.breakEven(fair), rating: Math.round(U.clamp(50 + 40 * (fair - 0.5), 30, 85)) };
     const fee = U.fee(price), cost = price + fee, ev = fair - cost, netEdge = fair - price;
     return { ...o, netEdge, edge: netEdge, fee, cost, ev, roi: ev / cost, buyMax, maxEntry: buyMax, fairMax: U.breakEven(fair), kelly: ev > 0 ? ev / (1 - cost) * 0.25 : 0,
       growth: ev > 0 ? fair * Math.log(fair / cost) + (1 - fair) * Math.log((1 - fair) / Math.max(1e-6, 1 - cost)) : 0,
-      rating: Math.round(U.clamp(40 + 59 * (1 - Math.exp(-Math.max(0, 62 + 14 * ((netEdge - 0.04) / 0.05) + 10 * (fair - 0.5) - 40) / 30)), 30, 99)), playable: (isT ? ev > 0 : netEdge >= 0.04) && price <= buyMax + 1e-9 };
+      rating: Math.round(U.clamp(40 + 59 * (1 - Math.exp(-Math.max(0, 62 + 14 * ((netEdge - 0.04) / 0.05) + 10 * (fair - 0.5) - 40) / 30)), 30, 99)), playable: (isT ? ev >= MIN : netEdge >= 0.04) && price <= buyMax + 1e-9 };
   }
   /** the same bet as p, moved to another line (props: over that line; lines: same team/side) */
   function variant(p, g, line) {
@@ -672,5 +672,5 @@ const PICKS = (() => {
   function feed(gameId) { return [...(FEED.get(gameId)?.values() || [])].sort((a, b) => b.firstSeen - a.firstSeen); }
   function allFeed() { const o = []; for (const f of FEED.values()) o.push(...f.values()); return o.sort((a, b) => b.firstSeen - a.firstSeen); }
 
-  return { tested, limit, freshOut, toTip, evaluate, evidence, statusLine, feed, allFeed, labels, fmtAm, holdProb, priceSide, variant, ladder, lineOf, thAt, findMarket, ADJ };
+  return { MIN, tested, limit, freshOut, toTip, evaluate, evidence, statusLine, feed, allFeed, labels, fmtAm, holdProb, priceSide, variant, ladder, lineOf, thAt, findMarket, ADJ };
 })();

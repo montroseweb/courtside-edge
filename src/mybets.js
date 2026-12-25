@@ -9,7 +9,8 @@ const MYB = (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const KEY = () => (NET.isDemo() ? 'bets:demo' : 'bets'), SKEY = () => (NET.isDemo() ? 'slip:demo' : 'slip');
   let mode = null, bets = [], slip = [];
-  function load() { const k = KEY(); if (mode === k) return; mode = k; bets = U.store.get(k, []) || []; slip = U.store.get(SKEY(), []) || []; }
+  function load() { const k = KEY(); if (mode === k) return; mode = k; const okL = (L) => L && typeof L === 'object' && L.id && L.m && L.gameId, arr = (x) => (Array.isArray(x) ? x : []);
+    bets = arr(U.store.get(k, [])).filter((b) => b && b.id && Array.isArray(b.legs) && b.legs.length && b.legs.every(okL)); slip = arr(U.store.get(SKEY(), [])).filter(okL); }
   const save = () => U.store.set(KEY(), bets);
   const saveSlip = () => U.store.set(SKEY(), slip);
   let view = 'games', pop = null, sheetOpen = false, toastT = 0, touchAt = 0;

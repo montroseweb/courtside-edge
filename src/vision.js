@@ -9,6 +9,7 @@
 
 const VISION = (() => {
   // the rungs Kalshi lists: points by 5s, rebounds and assists by 2s, threes / steals / blocks by 1s
+  const MIN = PICKS.MIN; // 1¢ after fees
   const RUNGS = { pts: [10, 15, 20, 25, 30, 35, 40], reb: [2, 4, 6, 8, 10, 12, 14], ast: [2, 4, 6, 8, 10, 12], fg3m: [1, 2, 3, 4, 5, 6], stl: [1, 2, 3], blk: [1, 2, 3], dd: [2] };
   // walk-forward test on 453 real 2026-27 games (projections from earlier games only). [legs]: [said %, hit %, hit % in the December games the settings were not tuned on]
   // [chance given %, hit %, hit % on December games kept out of tuning, tickets]; sgp = one game, mix = legs from different games
@@ -149,6 +150,22 @@ const VISION = (() => {
     push('blow', `Blowout risk trims minutes (spread ${f1(Math.abs(ctx.spreadTeam || 0))})`, alt({ spreadTeam: 0 }));
     return o.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
   }
+  /** last line of defence: every fact behind a leg is re-derived from the raw box-score log and the live report. Any mismatch drops the leg. */
+  function facts(l) {
+    const p = l.pl, rec = INTEL.get(l.g.id), bad = [];
+    if (!rec || rec.players.get(p.espnId) !== p) bad.push('not on tonight’s roster');
+    if (p.side !== 'home' && p.side !== 'away') bad.push('no team');
+    if (p.st?.ok === false || !p.st?.code) bad.push('status not confirmed');
+    if (l.g.state === 'post') bad.push('game over');
+    const G = p.proj.games || [], v = G.slice(0, 10).map((r) => (l.stat === 'dd' ? [r.pts, r.reb, r.ast, r.stl, r.blk].filter((x) => x >= 10).length : r[l.stat]));
+    if (G.length < 10 || v.some((x) => typeof x !== 'number' || !isFinite(x))) bad.push('not enough real games');
+    if (v.filter((x) => x >= l.k).length !== l.h.l10.h) bad.push('form does not match the log');
+    if (new Set(G.slice(0, 10).map((r) => r.eventId)).size !== Math.min(10, G.length)) bad.push('duplicate games');
+    if (G[0] && l.g.date - G[0].date > 45 * 864e5) bad.push('has not played in weeks');
+    if (l.price != null) { const m = KALSHI.market(l.p.ticker); if (!m || m.kind !== 'prop' || m.th?.k !== l.k || m.stat !== l.stat) bad.push('price is for another line'); else if (m.espnId ? m.espnId !== p.espnId : U.nameScore(m.player || '', p.name) < 0.8) bad.push('price is for another player'); }
+    if (!(l.fair > 0 && l.fair < 1)) bad.push('no valid chance');
+    return bad;
+  }
   /** all usable legs of a game, one probability each, with the evidence that decides whether it is locked */
   function legs(g) {
     const rec = INTEL.get(g.id), out = []; if (!rec) return out;
@@ -176,11 +193,14 @@ const VISION = (() => {
         const minus = priced && ev < 0;
         const op = priced ? CLOUD.opened(pk.ticker) : null;
         out.push({ p: pk, g, pl: p, stat, k, fair: pk.fair, price: pk.price, ev, h, l10, sea, ck, solid, starter, live, mSd, open: op,
-          state: !solid ? 'watch' : !priced ? 'wait' : minus ? 'priced' : 'lock', raw: pk.data?.fp?.pModel ?? q0, buy: Math.max(0.01, pk.price == null ? pk.buyMax : U.breakEven(pk.fair) - 0.005) });
+          state: !solid ? 'watch' : !priced ? 'wait' : minus || (!live && ev < MIN) ? 'priced' : 'lock', raw: pk.data?.fp?.pModel ?? q0, buy: Math.max(0.01, pk.price == null ? pk.buyMax : U.breakEven(Math.max(0, pk.fair - (live ? 0 : MIN))) - (live ? 0.005 : 0)) });
       }
     }
-    return out;
+    // facts first: a leg whose evidence cannot be re-derived never reaches the screen
+    const kept = out.filter((l) => { const b = facts(l); if (b.length) { dropped.set(l.g.id + l.p.id, b); return false; } return true; });
+    return kept;
   }
+  const dropped = new Map();
   // a leg's quality: probability first, price edge second, solid evidence third
   const score = (l) => l.fair + (l.ev != null ? U.clamp(l.ev, -0.1, 0.1) * 1.2 : 0) + (l.solid ? 0.04 : 0);
 
@@ -330,7 +350,7 @@ const VISION = (() => {
       const c = combo(L); if (!c || c.ev == null || c.ev < -0.05) continue;
       const games = new Set(L.map((l) => l.g.id)).size;
       const own = L.every((l) => l.raw != null) ? L.reduce((a, l) => a * l.raw, 1) * (c.p / c.ind) : null;
-      const good = c.ev > 0 && L.every((l) => l.fair > l.price); // no leg may ride on the others
+      const good = c.ev >= MIN && L.every((l) => l.fair - l.price >= MIN); // no leg may ride on the others
       (good ? T : N).push({ ...c, id, risk, games, own, gap: c.p - c.ask, near: !good });
     }
     T.sort((a, b) => b.growth - a.growth); N.sort((a, b) => b.ev / b.cost - a.ev / a.cost);
@@ -394,7 +414,7 @@ const VISION = (() => {
   // ---------- the app's own record: what it locked before tip-off, settled from the final box score ----------
   const KEY = () => 'vlog' + (NET.isDemo() ? ':demo' : '');
   let log = null, logDemo = null;
-  const book = () => { if (!log || logDemo !== NET.isDemo()) { logDemo = NET.isDemo(); log = U.store.get(KEY(), []); } return log; };
+  const book = () => { if (!log || logDemo !== NET.isDemo()) { logDemo = NET.isDemo(); log = U.store.get(KEY(), []); if (!Array.isArray(log)) log = []; log = log.filter((x) => x && x.g && Array.isArray(x.t)); } return log; };
   function track() {
     const L = book(); let dirty = false;
     for (const g of STATE.list) {
@@ -419,5 +439,5 @@ const VISION = (() => {
   }
   const waitingLogs = () => book().filter((e) => !e.done && STATE.games.get(e.g)?.state === 'post').map((e) => e.g);
 
-  return { read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, talkOf, nameOf, waitingLogs, last, M };
+  return { MIN, facts, dropped, read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, talkOf, nameOf, waitingLogs, last, M };
 })();

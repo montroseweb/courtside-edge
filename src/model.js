@@ -275,7 +275,7 @@ const MODEL = (() => {
   }
   function projectPlayer(logs, ctx) {
     const D = ctx.drift;
-    const rawGames = (logs || []).filter((r) => r.min >= 4); // real box scores (charts, hit rates, head-to-head)
+    const rawGames = (logs || []).filter((r) => r.min > 0); // every game he played, short ones too: real box scores (charts, hit rates, head-to-head)
     if (D) logs = (logs || []).map((r) => (r.season === ctx.season ? r : { ...r, min: r.min * D.min, pts: r.pts * D.pts, reb: r.reb * D.reb, ast: r.ast * D.ast, fg3m: (r.fg3m || 0) * D.fg3m, stl: r.stl * D.stl, blk: r.blk * D.blk }));
     const games = (logs || []).filter((r) => r.min >= 4);
     if (games.length < 3) return null;

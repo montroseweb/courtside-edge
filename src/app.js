@@ -164,7 +164,7 @@ const APP = (() => {
     const res = await Promise.allSettled(keys.map((k) => ESPN.scoreboard(k)));
     let ok = false;
     for (const r of res) if (r.status === 'fulfilled') { mergeEspn(r.value); ok = true; }
-    if (ok) { resort(); STATE.loaded = true; }
+    if (ok) { resort(); STATE.loaded = true; if (STATE.down) { STATE.down = false; if (!NET.isDemo()) UI.banner(''); } }
     return ok;
   }
   async function pollNba() {
@@ -344,7 +344,7 @@ const APP = (() => {
     const espnOk = first[0].status === 'fulfilled' && first[0].value;
     if (!espnOk && !NET.isDemo()) {
       if (inArtifact()) { startDemo(true); return; }
-      UI.banner(`<b>Can't reach the live feeds from this page.</b> ESPN: ${U.esc(NET.health('espn').err || 'blocked')}. Host this app on Vercel or Netlify (the included config proxies ESPN, NBA and Kalshi), add a proxy in Settings, or <button class="gel" id="bDemo">run the demo simulation</button>.`, 'warn');
+      UI.banner(`<b>Can't reach the live feeds from this page.</b> It keeps retrying by itself. Check your connection, or <button class="gel" id="bDemo">run the demo</button>.`, 'warn'); STATE.down = true;
       document.getElementById('bDemo')?.addEventListener('click', () => startDemo());
     }
     resort();
@@ -386,10 +386,29 @@ const APP = (() => {
   async function loadDate(k) { got.add(k); try { mergeEspn(await ESPN.scoreboard(k)); resort(); } catch (e) { got.delete(k); throw e; } }
   function setDate(k) { STATE.dateKey = k; UI.renderDates(); pollScores().then(() => { resort(); UI.renderGames(); }); UI.renderGames(); }
 
+  // newest build straight from the repo: a static host that serves an old copy can no longer pin the app to it
+  const born = Date.now(); let ready = null;
+  async function freshen() {
+    if (location.protocol !== 'https:' || inArtifact() || !window.__CEV || ready || !('caches' in window)) return;
+    const m = location.hostname === 'raw.githack.com' && location.pathname.match(/^(.+\/)index\.html$/), base = m ? 'https://raw.githubusercontent.com' + m[1] : new URL('./', location.href).href;
+    try {
+      const get = async (f) => { const r = await fetch(base + f, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.text(); };
+      const v = ((await get('sw.js')).match(/'ce-([0-9a-f]{10})'/) || [])[1]; if (!v || v === window.__CEV) return;
+      const h = await get('index.html'); if (!h.includes(`__CEV='${v}'`) || !/<\/html>\s*$/.test(h)) return;
+      await (await caches.open('ce-live')).put(new URL('./index.html', location.href).href, new Response(h, { headers: { 'content-type': 'text/html; charset=utf-8' } }));
+      ready = v; let tried = null; try { tried = sessionStorage.getItem('ce-up'); sessionStorage.setItem('ce-up', v); } catch { }
+      const go = () => { if (navigator.serviceWorker?.controller) location.reload(); else location.replace(location.pathname + '?v=' + v + location.hash); };
+      if (tried === v) return; // already tried once in this tab: never loop
+      if (Date.now() - born < 12000 && !VIEWS.touched()) return go();
+      UI.banner('<b>A newer version is ready.</b> <button class="gel" id="bNew">Update now</button>'); document.getElementById('bNew')?.addEventListener('click', go);
+    } catch { }
+  }
+
   function start() {
     if (running) return; running = true;
     // installable app: cache the shell for instant launch from the home screen
-    if ('serviceWorker' in navigator && location.protocol === 'https:' && !inArtifact()) navigator.serviceWorker.register('./sw.js').catch(() => { });
+    if ('serviceWorker' in navigator && location.protocol === 'https:' && !inArtifact()) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => { });
+    setTimeout(freshen, 1500); setInterval(freshen, 20 * 60e3);
     if (/debug/.test(location.hash)) window.__CE = { STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI, VISION, FAVS, RADAR, BUDDY, CLOUD, TV, ROTA, VIEWS, APP };
     VIEWS.init();
     UI.init();

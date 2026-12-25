@@ -164,10 +164,13 @@ const INTEL = (() => {
     return 'LISTED';
   }
   const reportLoaded = (rec) => !!rec?.summary && rec.summary.injuries != null;
+  // how bad each status is; when two sources disagree nothing is assumed in the player's favor
+  const SEV = { ACTIVE: 0, PROBABLE: 1, 'MINUTES RESTRICTION': 2, LISTED: 2, QUESTIONABLE: 3, DOUBTFUL: 4, OUT: 5 };
   function injuriesFor(rec, g, side) {
     const list = rec?.summary?.injuries?.[g[side].id] || [];
-    // ESPN's status field lags ("Out" while the note already says "probable for Friday"): the newest dated note wins
-    return list.map((x) => { const n = CLOUD.injury(x.name), use = n && n.at > g.date - 48 * 3600e3; return { ...x, code: (use && n.code && n.code !== 'ACTIVE' ? n.code : null) || normStatus(x.status, x.detail), note: n?.c || '' }; });
+    // the report says Out or Doubtful but a newer dated note says he may play: unresolved (CONFLICT), his props stay blocked
+    // until the report itself clears him. A note that is worse than the report counts at once.
+    return list.map((x) => { const n = CLOUD.injury(x.name), use = n && n.at > g.date - 48 * 3600e3; const off = normStatus(x.status, x.detail), nc = use && SEV[n.code] != null ? n.code : null; return { ...x, code: !nc ? off : SEV[nc] >= SEV[off] ? nc : SEV[off] >= 4 ? 'CONFLICT' : off, note: n?.c || '' }; });
   }
   function statusFor(rec, g, side, espnId, name) {
     const box = STATE.box.get(g.id);
@@ -175,7 +178,7 @@ const INTEL = (() => {
     if (lb && (lb.min > 0 || lb.oncourt || lb.played)) return { code: 'ACTIVE', ok: true, src: 'in tonight\'s live box score' };
     if (!reportLoaded(rec)) return { code: 'UNVERIFIED', ok: false, src: 'game-day injury report not loaded yet' };
     const r = injuriesFor(rec, g, side).find((x) => x.espnId === espnId || U.nameScore(x.name, name) >= 0.95);
-    if (r) return { code: r.code, ok: !/OUT|DOUBTFUL|LISTED/.test(r.code), src: 'official game-day injury report', raw: r.status, detail: r.detail };
+    if (r) return { code: r.code, ok: !/OUT|DOUBTFUL|LISTED|CONFLICT/.test(r.code), src: 'official game-day injury report', raw: r.status, detail: r.detail };
     const nf = newsFlags(rec, g, side, espnId, name);
     if (nf.out) return { code: 'CONFLICT', ok: false, src: `ESPN news ("${nf.items[0]?.head.slice(0, 70)}") reports him out but the game report does not — props benched` };
     const ro = (rec.rosters[side] || []).find((x) => x.espnId === espnId);

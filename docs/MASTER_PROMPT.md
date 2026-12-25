@@ -48,6 +48,12 @@ This section is the core of the product. Every game, every day, today's card and
 
 No vague words, no filler. A number or nothing.
 
+### 1.3b Facts before picks
+
+- Every leg is re-derived from the raw game log and live report just before it is shown (`VISION.facts`): roster, team, status, last-10 count, real games, and that the Kalshi price is for this player, stat and line. One mismatch drops the leg.
+- **Injuries are never assumed in a player's favor.** The more severe source wins. If the report says Out and a newer note says he may play, the status is CONFLICT and his props are blocked until the report clears him.
+- `tools/audit.py` checks the same claims with separate code against raw ESPN data and the raw Kalshi snapshot. Run it before every release; a skipped check counts as a failure.
+
 ### 1.4 The receipts
 
 Walk-forward test on 453 real 2026-27 games, each projection using earlier games only. "Said" is the average chance given, "hit" is what happened, "kept out" is December, which was not used for tuning.
@@ -84,6 +90,9 @@ These are hit rates of our own number, not profit.
 
 The chances are honest. The profit is **not statistically proven** (t under 2 can be luck). Never describe it as a proven edge.
 
+- **Stricter two-way test** (fit on one half of the season, buy in the other, then swap). Gaps **under 1¢ lost money** (−1.1¢ to +0.2¢ a contract), so they are not edges. 1¢ or more ranged from −0.8¢ to +3.0¢. 2¢ or more was best (+2.0¢ to +8.3¢) on small samples (72–388 buys, t 0.6 to 1.1). The table above is the kinder, one-split view.
+- **The bar:** a single pick needs at least 1¢ after fees. A ticket needs 1¢ after fees and every leg at least 1¢ above its own ask.
+- Price movement, hot form and extra shooting-form terms were tested the same way and added nothing. They are not used.
 - 530 situational filters (streaks, back-to-backs, home, blowouts, absences, bench) were searched for profit. What looked good in October–November did not hold in December. Never sell one as an edge.
 - **Not tested against prices:** live in-game edges, game lines, Kalshi's combo quotes. Our weight there is held at 15–35% and they need +4 points.
 - Before Kalshi posts a line, "pay up to" is the highest ask at which the tested number still wins.
