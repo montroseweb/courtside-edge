@@ -1,0 +1,23 @@
+name: price-history
+# Season-long Kalshi prop prices with results, so the model is graded against real prices. Refreshed every morning.
+on:
+  schedule:
+    - cron: '23 11 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/price-history.yml', 'tools/price-history.js']
+permissions:
+  contents: write
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/price-history.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
