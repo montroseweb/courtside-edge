@@ -121,13 +121,14 @@ Recipe (`VISION.bestOf`): steady starters (7+ of last 10, 65%+ this season), eac
 
 ### 1.7 Fast picks: the only single worth rushing for
 
-A player's lines on one stat must agree with each other. When a middle line costs at least 1¢ (after fees) less than the lines on both sides of it say it should, buy it.
+A player's lines on one stat must agree with each other. When a middle line costs at least 2¢ (after fees) less than the lines on both sides of it say it should, buy it.
 
 | Real asks up to 12 hours before tip, fees paid, 363 games | Picks | Hit | Average ask | Profit |
 |---|---|---|---|---|
-| 1¢+ too cheap | 291 | 45% | 34¢ | **+10¢** (90% range +6 to +14; first half +9.6, second half +11.2) |
-| 2¢+ too cheap ("Strong") | 90 | 53% | 36¢ | **+16¢** |
-| Same price range, lines in step | 10,442 | 31% | 31¢ | −1.8¢ |
+| 2¢+ too cheap: a fast pick | 85 | 48% | 30¢ | **+16¢** (90% range +10 to +23; first half +17.8, second half +14.1) |
+| 1–2¢ too cheap: not a pick | 174 | 36% | 32¢ | +1.9¢ (first half +9.9, second half −7.8) |
+
+Measured at Robinhood's fees. The earlier table used Kalshi's lower fees and called 1¢ enough; at the real cost it is not.
 
 - Worth is read from the two neighbours only (straight line on the square root of the line, in standard-normal units). Points, rebounds, assists and threes. All quotes used must be two-sided and within 10¢.
 - About 1 in 4 cost 2¢+ more within the hour. The test looked once an hour; the watcher looks every minute, so very short-lived gaps are not covered by the test. It waits for two checks in a row before it speaks.
@@ -206,3 +207,19 @@ Midnight navy, real glass, real gloss: bright top half, hard line at the middle,
 - Box order: PTS REB AST 3PT 2PT BLK STL +/−. Green glow = well above the player's own rate for the minutes, or big for anyone. Red = well below.
 - Win chance chart: away team pulls up, home team pulls down, three biggest swings numbered (tap to replay on the court), market price in amber, one line on what the next checkpoint would do. Full game by default, 1 hour and 15 minutes as options.
 - Live win chance uses lead and spread weights by time left (knots in `model.js`), checked on 453 games of 2026-27: log loss 0.4583 → 0.4544. The comeback odds were refitted on it.
+
+## The long game: Robinhood cost, five profit tools (Dec 25, 2026)
+
+**What a bet costs.** The reader bets on Robinhood, so every ask, edge and stake uses Robinhood's ask and fees (`src/rh.js`, `U.fee`: up to 1¢ commission, half with Gold, plus up to 1¢ exchange fee). Kalshi's two-sided middle price stays the forecast. A line Robinhood does not list is never a pick. If Kalshi moved 3¢+ after Robinhood's page was read, the page is out of date, not cheap.
+
+**Never show a negative number as an "edge".** Below the bar, show the price that would make it a buy.
+
+**Next man up** is the only place our model beat the market: points and assists of starters when 25+ regular minutes are newly missing on their own team. +4.2¢ a contract on 828 props (90% range +0.5 to +7.9; halves +4.0/+4.4). A shuffle test matched it 1 time in 1,000. Rebounds, threes, smaller absences and opponents' absences did not work. Steals and blocks are overpriced: their chance is pushed down and they never enter a ticket the app builds.
+
+**Game lines in play:** a wide book is not an edge. No chance may sit more than 1¢ above the market's own middle price.
+
+1. **Report card** (`src/coach.js`): every pick and bet is graded against the last price before tip. The cloud freezes those prices per game (`tools/closes.js`, `closes` branch) and publishes results each morning (`results` branch), so the app can be closed.
+2. **Stake coach:** a quarter of the Kelly size, capped at 2% a single, 1% a parlay, 4% a game, 8% a night. Under 1¢ of edge the stake is $0. No stakes in play.
+3. **Combo check:** the reader types Robinhood's combo price and gets Buy or Skip, the most to pay and the markup. Quotes are remembered to show the average markup.
+4. **Leak blocker:** measured losses by bet type, with a better line to swap to only when one exists.
+5. **Edge hunter** (`tools/lab.js`, `lab` branch): each morning it replays the season with the app's own model and tests every idea. A new idea needs a profit in both halves and a t-score above a bar that rises with the number of ideas tried. An edge in use pauses itself when its record turns negative, or loses more than 3¢ a contract over 60+ buys in the last 30 days.

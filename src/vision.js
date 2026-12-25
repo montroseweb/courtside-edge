@@ -332,7 +332,8 @@ const VISION = (() => {
   // [legs]: [tickets, hit %, average cost ¢, profit ¢ per contract] for the last 90 min, 2-4 h, 5-7 h and 8 h+ windows
   const BEST = { 3: [[361, 58.4, 58.0, 0.4], [363, 64.7, 64.8, 0], [360, 64.4, 63.1, 1.4], [334, 61.1, 59.0, 2.1]], 4: [[355, 48.2, 48.5, -0.3], [359, 58.8, 55.9, 2.8], [356, 57.6, 54.2, 3.4], [330, 54.2, 50.5, 3.7]], 5: [[349, 40.1, 40.8, -0.7], [354, 50.8, 48.1, 2.7], [349, 49.3, 46.5, 2.8], [316, 45.6, 43.2, 2.4]] }; // at Robinhood's fees
   const bestRec = (g, n) => { const h = (g.date - Date.now()) / 36e5; return BEST[n][h >= 7.5 ? 3 : h >= 4.5 ? 2 : h >= 1.5 ? 1 : 0]; };
-  const usable = (l) => !l.line && l.ck[4].ok && l.starter && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '');
+  const LEAKY = /^(stl|blk)$/; // steals and blocks cost 12-13¢ of every dollar in testing: never in a ticket the app builds
+  const usable = (l) => !l.line && !LEAKY.test(l.stat) && l.ck[4].ok && l.starter && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '');
   const worth = (l) => Math.log(l.fair / (l.price + U.fee(l.price)));
   function bestOf(g, want = 4) {
     const r = read(g); if (!r.ready) return null;
@@ -385,7 +386,7 @@ const VISION = (() => {
   const RISK = { safe: { name: 'Safe', lo: 0.5, hi: 0.97 }, balanced: { name: 'Balanced', lo: 0.3, hi: 0.5 }, bold: { name: 'Bold', lo: 0.2, hi: 0.3 }, long: { name: 'Long shot', lo: 0.08, hi: 0.2 } };
   const riskOf = (x) => Object.keys(RISK).find((k) => x >= RISK[k].lo && x < RISK[k].hi) || null;
   // a ticket leg must beat its own price after fees and come from a healthy, steady starter who clears the line more often than not
-  const legOK = (l, floor = 0) => l.ev != null && l.ev > floor && l.fair >= 0.4 && l.fair <= 0.96 && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '') && (l.line || (l.ck[0].ok && l.ck[3].ok && l.ck[4].ok && l.l10 >= 0.5 && l.sea >= 0.45));
+  const legOK = (l, floor = 0) => !LEAKY.test(l.stat || '') && l.ev != null && l.ev > floor && l.fair >= 0.4 && l.fair <= 0.96 && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '') && (l.line || (l.ck[0].ok && l.ck[3].ok && l.ck[4].ok && l.l10 >= 0.5 && l.sea >= 0.45));
   /** walk the price/edge frontier: for every total price keep the leg sets whose joint chance beats it by the most */
   function frontier(pool, perGame, talk, keep) {
     const P0 = pool.map((l) => ({ l, r: Math.log(l.fair / (l.price + U.fee(l.price))), q: Math.log(l.price) })).sort((a, b) => b.r - a.r).slice(0, 34), out = [];

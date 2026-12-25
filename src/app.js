@@ -288,6 +288,7 @@ const APP = (() => {
     UI.updateFinder(false);
     RADAR.tick();
     MYB.tick();
+    COACH.tick();
     if (Date.now() - vAt > 1800) { vAt = Date.now(); VIEWS.render(false); VISION.track(); }
     UI.renderFeeds();
   }
@@ -374,10 +375,11 @@ const APP = (() => {
     // installable app: cache the shell for instant launch from the home screen
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !inArtifact()) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => { });
     setTimeout(freshen, 1500); setInterval(freshen, 20 * 60e3);
-    if (/debug/.test(location.hash)) window.__ESPN = ESPN.parseSummary, window.__CE = { STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI, VISION, FAVS, RADAR, BUDDY, CLOUD, TV, ROTA, VIEWS, APP, LIVE, COURT };
+    if (/debug/.test(location.hash)) window.__ESPN = ESPN.parseSummary, window.__CE = { COACH, STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI, VISION, FAVS, RADAR, BUDDY, CLOUD, TV, ROTA, VIEWS, APP, LIVE, COURT };
     VIEWS.init();
     UI.init();
     MYB.init();
+    COACH.init();
     document.fonts?.ready?.then(() => COURT.invalidate());
     window.addEventListener('hashchange', route);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && STATE.loaded) { pollScores(); pollNba().catch(() => { }); } });

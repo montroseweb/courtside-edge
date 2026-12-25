@@ -997,6 +997,22 @@ body[data-tab="buddy"] .page { padding-bottom: 0; } body[data-tab="buddy"] .page
 .pks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .pkr { position: relative; border-radius: 10px; border: 1px solid #020816; background: linear-gradient(180deg, #38557f, #0d2246 50%, #14305e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 3px rgba(0, 0, 0, 0.6); } .pkr.on { background: linear-gradient(180deg, #4aa9f2, #0b5cb8 50%, #1a7ddb); } .pkr select { appearance: none; -webkit-appearance: none; width: 100%; padding: 11px 22px 11px 10px; border: 0; background: none; color: #fff; font: 600 16px/1 var(--f-body); font-size: clamp(13px, 3.7vw, 16px); text-overflow: ellipsis; } .pkr select option { color: #0b1626; } .pkr::after { content: ""; position: absolute; right: 9px; top: 50%; margin-top: -2px; border: 5px solid transparent; border-top-color: #cfe6ff; pointer-events: none; }
 .vhead .eye { transform: scale(0.72); margin: -8px -6px -8px -4px; }
 .pkr select { font-size: 14px; padding: 12px 20px 12px 9px; } .vpick { position: relative; } .rk.cr { position: absolute; left: 4px; top: 4px; z-index: 2; margin: 0; }
+/* coach: stakes, combo check, leak warnings, report card, edge hunter */
+.stk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; margin: 0; padding: 9px 11px; border-radius: 9px; font: 500 13px/1.35 var(--f-body); color: #d9ffe6; text-align: left; border: 1px solid #03210f; background: linear-gradient(180deg, rgba(120, 240, 165, 0.32), rgba(8, 60, 38, 0.75) 46%, rgba(6, 44, 30, 0.85)); box-shadow: inset 0 1px 0 rgba(220, 255, 232, 0.6); } .stk b { font: 600 19px/1 var(--f-display); color: #fff; letter-spacing: 0.02em; }
+.stk.no { color: var(--ink-2); border-color: #020816; background: rgba(2, 8, 22, 0.55); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.14); } .stk.no b { color: #cfe2ff; } .stk.ask { width: 100%; cursor: pointer; color: #fff; border-color: #04234d; background: var(--gloss), linear-gradient(180deg, #4aa9f2, #0b5cb8 50%, #1a7ddb); }
+.cq { display: grid; gap: 7px; padding: 9px 10px; border-radius: 10px; background: rgba(2, 8, 22, 0.55); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.14); } .cq label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 600 13.5px/1.25 var(--f-body); color: #eaf3ff; } .cq-o { display: grid; gap: 7px; } .cq small { font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+.cq-i { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 8px; background: linear-gradient(180deg, #01050d, #0a1a36); border: 1px solid rgba(160, 205, 255, 0.4); box-shadow: inset 0 2px 5px #000; } .cq-i input { width: 62px; padding: 3px 0; font: 600 24px/1 var(--f-display); text-align: right; color: #ffd27a; background: none; border: 0; outline: none; } .cq-i i { font: 600 18px/1 var(--f-display); font-style: normal; color: var(--ink-2); } .cq-i:focus-within { border-color: #7cc8ff; box-shadow: inset 0 2px 5px #000, 0 0 12px rgba(70, 175, 255, 0.55); } .cq.bk label { flex-wrap: wrap; } .cq.bk input { width: 88px; }
+.vd { display: flex; gap: 10px; align-items: center; } .vd b { flex: none; min-width: 58px; text-align: center; padding: 7px 10px 5px; border-radius: 8px; font: 600 20px/1 var(--f-display); color: #fff; border: 1px solid rgba(0, 0, 0, 0.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65); } .vd.buy b { background: linear-gradient(180deg, #7df0a0, #17934a 50%, #22b35f); text-shadow: 0 1px 1px #04260f; } .vd.skip b { background: linear-gradient(180deg, #ff9d8f, #b02a1c 50%, #d2412f); text-shadow: 0 1px 1px #3a0903; } .vd span { font-size: 13px; line-height: 1.4; color: #eaf3ff; }
+.leak { display: grid; gap: 6px; padding: 10px 11px; border-radius: 9px; font-size: 13px; line-height: 1.4; color: #ffe9d6; border: 1px solid #3a1400; background: linear-gradient(180deg, rgba(255, 176, 92, 0.38), rgba(110, 48, 8, 0.75) 46%, rgba(76, 32, 6, 0.85)); box-shadow: inset 0 1px 0 rgba(255, 232, 205, 0.6); } .leak > b { color: #fff; font-size: 14px; } .leak .gbtn { justify-self: stretch; }
+.p2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 9px; align-items: end; } .p2 > div { display: grid; gap: 6px; min-width: 0; } .p2 label { font-size: 13px; line-height: 1.25; } #popCoach { display: grid; gap: 7px; } #popCoach:empty { display: none; }
+.risk { height: 14px; border-radius: 7px; overflow: hidden; background: #01050d; box-shadow: inset 0 2px 5px #000, 0 1px 0 rgba(255, 255, 255, 0.18); } .risk i { display: block; height: 100%; border-radius: 7px; background: linear-gradient(180deg, #a5f7c0, #1b9b50 50%, #29bd69); } .risk i.over { background: linear-gradient(180deg, #ffb3a7, #b02a1c 50%, #d2412f); }
+.gtab { border-radius: 9px; overflow: hidden; background: rgba(2, 8, 22, 0.55); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.14); } .gt { display: grid; grid-template-columns: minmax(0, 1fr) 58px 62px 62px; gap: 6px; padding: 8px 11px; font-size: 13.5px; line-height: 1.3; font-variant-numeric: tabular-nums; } .gt.two { grid-template-columns: minmax(0, 1fr) 90px; } .gt span:not(:first-child) { text-align: right; } .gt + .gt { border-top: 1px solid rgba(160, 205, 255, 0.14); } .gt.h { font-size: 11.5px; font-weight: 700; color: #cfe2ff; }
+.hr-r { display: grid; gap: 7px; padding: 11px; border-radius: 11px; border: 1px solid #020816; background: linear-gradient(180deg, rgba(120, 180, 255, 0.24), rgba(8, 24, 56, 0.7) 34px, rgba(5, 16, 40, 0.8)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); } .hr-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .hr-h b { font: 600 20px/1.05 var(--f-display); letter-spacing: 0.02em; } .hr-r p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); } .hr-r small { font-size: 12px; line-height: 1.4; color: var(--ink-2); } details.more .hr-r { margin-top: 8px; }
+.tag.ok { color: #04260f; background: linear-gradient(180deg, #b9ffd0, #2fb868); } .tag.bad { color: #fff; background: linear-gradient(180deg, #ff9d8f, #b02a1c); } .tag.mid { color: #3a2500; background: linear-gradient(180deg, #ffe7a8, #e8a52a); }
+.ci { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #3a0f0a 0 49.6%, #dfeaff 49.6% 50.4%, #06301a 50.4%); box-shadow: inset 0 2px 4px #000; } .ci i { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; background: rgba(190, 220, 255, 0.55); } .ci u { position: absolute; top: -1px; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 6px #8fd0ff; }
+.segs.big.four b { font-size: 16px; } #bPane { margin-top: 10px; } #bBody { margin-top: 10px; }
+#betPop .pbody { gap: 8px; padding: 11px 12px 12px; } #betPop .pin { padding: 3px 10px; } #betPop .pin input { font-size: 28px; } #betPop .pbody > .gbtn.green[data-act] { position: sticky; bottom: 6px; z-index: 3; } #betPop .pop-pick { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 9px; padding-bottom: 6px; } #betPop .pop-pick small { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#betPop .leak { gap: 4px; padding: 8px 10px; } #betPop .leak .gbtn { font-size: 14px; padding: 7px 10px; line-height: 1.2; min-height: 0; }
 
 </style>
 </head>
@@ -2986,18 +3002,19 @@ const MODEL = (() => {
 
 const FLASH = (() => {
   // 363 real 2026-27 games, quotes up to 12 hours before tip, Robinhood's fees paid, first look only. One contract each.
-  // hit and ask are averages in %, profit in ¢ a contract with its 90% range; gone = share that cost 2¢+ more within the hour
-  const RECORD = { games: 363, all: { n: 134, hit: 51, ask: 38, profit: 11, lo: 4, hi: 17 }, hot: { n: 49, profit: 20 }, still: { n: 54, profit: -3 } };
-  const MIN = 0.01, HOT = 0.02, HOURS = 12, STATS = { KXNBAPTS: 'pts', KXNBAREB: 'reb', KXNBAAST: 'ast', KXNBA3PT: 'fg3m' };
+  // hit and ask are averages in %, profit in ¢ a contract with its 90% range; still = the ones bought an hour later instead.
+  // Gaps of 1-2¢ were tested too (174 picks): +9.9¢ in the first half of the season, -7.8¢ in the second, so they are not picks.
+  const RECORD = { games: 363, all: { n: 85, hit: 48, ask: 30, profit: 16, lo: 10, hi: 23 }, still: { n: 54, profit: -3 } };
+  const MIN = 0.02, HOT = 0.03, HOURS = 12, STATS = { KXNBAPTS: 'pts', KXNBAREB: 'reb', KXNBAAST: 'ast', KXNBA3PT: 'fg3m' };
   /** what the middle line should cost, read from the lines on both sides */
   const between = (a, b, k) => { const x = Math.sqrt, za = U.normInv(a.mid), zb = U.normInv(b.mid); return zb >= za ? null : U.normCdf(za + (zb - za) * (x(k) - x(a.k)) / (x(b.k) - x(a.k))); };
   /** L: one player's lines for one stat, [{id, k, bid, ask, buy}] → the ones that are too cheap. bid and ask are Kalshi's; buy is what Robinhood asks (null = can't be bought there) */
-  function ladder(L) {
+  function ladder(L, min = MIN) {
     const Q = L.filter((q) => q.bid > 0.02 && q.ask < 0.98 && q.ask > q.bid && q.ask - q.bid <= 0.1 + 1e-9).map((q) => ({ ...q, mid: (q.bid + q.ask) / 2 })).sort((a, b) => a.k - b.k), out = [];
     for (let i = 1; i < Q.length - 1; i++) {
       const a = Q[i - 1], q = Q[i], b = Q[i + 1], f = between(a, b, q.k); if (f == null) continue;
-      const buy = q.buy === undefined ? q.ask : q.buy; if (buy == null) continue; const v = f - buy - U.fee(buy); if (v <= MIN) continue;
-      let max = buy; for (let c = Math.round(buy * 100); c <= 97 && f - c / 100 - U.fee(c / 100) > MIN; c++) max = c / 100;
+      const buy = q.buy === undefined ? q.ask : q.buy; if (buy == null) continue; const v = f - buy - U.fee(buy); if (v <= min) continue;
+      let max = buy; for (let c = Math.round(buy * 100); c <= 97 && f - c / 100 - U.fee(c / 100) > min; c++) max = c / 100;
       out.push({ id: q.id, k: q.k, f, ask: buy, v, max, lo: { k: a.k, p: a.mid }, hi: { k: b.k, p: b.mid }, hot: v > HOT });
     }
     return out;
@@ -3901,8 +3918,10 @@ const PICKS = (() => {
   // missing on the player's own team. The market's middle price sat 0.14 (±0.04) log-odds under the results, 0.18 in the first half
   // of the season and 0.10 in the second; rebounds and threes showed nothing, and neither did smaller absences. Slightly shrunk here.
   const NMU = { min: 25, base: 0.12, w: 0.2, rec: { n: 860, hit: 50, ask: 44, profit: 4.3, lo: 0.8, hi: 7.8, halves: [5.0, 3.7] } };
-  const nextUp = (pl, stat) => (pl?.proj?.usage?.fresh?.min >= NMU.min && (stat === 'pts' || stat === 'ast') ? pl.proj.usage.fresh : null);
-  function tested(q, mid, h, fresh, up) { if (up) { const m = lgt(U.clamp(mid, 0.02, 0.98)); return sig(m + NMU.base + NMU.w * (lgt(U.clamp(q, 0.02, 0.98)) - m)); } const w = pw(h, fresh), m = lgt(U.clamp(mid, 0.02, 0.98)); return sig(m + w[1] * (lgt(U.clamp(q, 0.02, 0.98)) - m) + w[2] * (mid - 0.5) + w[3]); }
+  const nextUp = (pl, stat) => (COACH.on('nmu') && pl?.proj?.usage?.fresh?.min >= NMU.min && (stat === 'pts' || stat === 'ast') ? pl.proj.usage.fresh : null);
+  // steals sat 0.12 log-odds under their price in both halves of the season (blocks a little), whatever our model said
+  const LEAK = { stl: -0.12, blk: -0.05 }, adj = (pl, stat) => (LEAK[stat] ? { leak: LEAK[stat] } : nextUp(pl, stat));
+  function tested(q, mid, h, fresh, up) { if (up?.leak) return sig(lgt(U.clamp(mid, 0.02, 0.98)) + up.leak); if (up) { const m = lgt(U.clamp(mid, 0.02, 0.98)); return sig(m + NMU.base + NMU.w * (lgt(U.clamp(q, 0.02, 0.98)) - m)); } const w = pw(h, fresh), m = lgt(U.clamp(mid, 0.02, 0.98)); return sig(m + w[1] * (lgt(U.clamp(q, 0.02, 0.98)) - m) + w[2] * (mid - 0.5) + w[3]); }
   /** a rotation player newly ruled out tonight on either team: the market reprices that better than we do */
   function freshOut(g) { const rec = INTEL.get(g.id); if (!rec) return false; for (const p of rec.players.values()) if ((p.proj?.usage?.opp?.vm || 0) >= 5) return true; return false; }
   const toTip = (g) => (g.date - Date.now()) / 36e5;
@@ -4011,7 +4030,7 @@ const PICKS = (() => {
       for (const r of F.rows) {
         const L = r.m.th.line, prior = curveAt(F, L);
         const wr = r.quoteStale ? 0.85 : w; // a quote that predates the latest basket carries little information (LAG)
-        r.blend = { p: isProp && !r.data.live ? tested(r.pModel, prior, hrs, fresh, nextUp(r.data.player, r.m.stat)) : wr * r.pModel + (1 - wr) * prior, tested: isProp && !r.data.live, prior, w: wr, gap: r.pModel - prior };
+        r.blend = { p: isProp && !r.data.live ? tested(r.pModel, prior, hrs, fresh, adj(r.data.player, r.m.stat)) : wr * r.pModel + (1 - wr) * prior, tested: isProp && !r.data.live, prior, w: wr, gap: r.pModel - prior };
         if (Math.abs(r.pModel - prior) > 0.25) r.unc += 0.03;
       }
       // final guarantee: the ladder's probabilities never increase with the line
@@ -4333,7 +4352,7 @@ const PICKS = (() => {
       else {
         const mid = MODEL.mid(mk);
         const stale = mk && !mk.snapAt && g.lastScoreAt && mk.quoteAt < g.lastScoreAt;
-        if (mid != null && mk.yesAsk - mk.yesBid <= 0.1) { if (ls.pre && md.kind === 'prop') pY = tested(pY, mid, toTip(g), freshOut(g), nextUp([...(INTEL.get(g.id)?.players.values() || [])].find((x) => x.espnId === md.espnId), md.stat)); else { const w = stale ? 0.85 : ls.pre ? 0.15 : LIVE_W; pY = w * pY + (1 - w) * mid; } }
+        if (mid != null && mk.yesAsk - mk.yesBid <= 0.1) { if (ls.pre && md.kind === 'prop') pY = tested(pY, mid, toTip(g), freshOut(g), adj([...(INTEL.get(g.id)?.players.values() || [])].find((x) => x.espnId === md.espnId), md.stat)); else { const w = stale ? 0.85 : ls.pre ? 0.15 : LIVE_W; pY = w * pY + (1 - w) * mid; } }
       }
     }
     if (dec != null) pY = dec;
@@ -4363,7 +4382,7 @@ const PICKS = (() => {
   function priceSide(d, g) {
     const o = priceRaw(d, g), mk = o && o.price != null && o.kind === 'prop' && o.yes !== false ? KALSHI.market(o.ticker) : null;
     if (!mk || !oneSided(mk) || o.status === 'hit' || o.status === 'lost') return o;
-    const q = o.data?.fp?.pModel ?? o.fair, live = !(g.ls || MODEL.liveState(g)).pre, buyMax = live ? Math.max(0, o.fair - 0.04) : limit(q, g, freshOut(g), nextUp(o.data?.player, o.m?.stat));
+    const q = o.data?.fp?.pModel ?? o.fair, live = !(g.ls || MODEL.liveState(g)).pre, buyMax = live ? Math.max(0, o.fair - 0.04) : limit(q, g, freshOut(g), adj(o.data?.player, o.m?.stat));
     return { ...o, price: null, implied: null, modelOnly: true, thin: { bid: mk.yesBid || 0, ask: mk.yesAsk }, ev: null, edge: null, netEdge: null, kelly: 0, growth: 0, roi: null, buyMax, maxEntry: buyMax, survivor: false };
   }
   /** d: {m:{kind, seg, side, stat, th, range, espnId, player}, yes} → a pick-shaped object for any line */
@@ -4386,7 +4405,7 @@ const PICKS = (() => {
       const F = g.eval?.fams?.get(ladderKey(m));
       if (F?.curve && F.fit?.length) {
         const modelY = d.yes ? fair : 1 - fair, L = m.th.line;
-        let y = m.kind === 'prop' && (g.ls || MODEL.liveState(g)).pre ? tested(modelY, curveAt(F, L, modelY), toTip(g), freshOut(g), nextUp(pl, m.stat)) : F.w * modelY + (1 - F.w) * curveAt(F, L, modelY);
+        let y = m.kind === 'prop' && (g.ls || MODEL.liveState(g)).pre ? tested(modelY, curveAt(F, L, modelY), toTip(g), freshOut(g), adj(pl, m.stat)) : F.w * modelY + (1 - F.w) * curveAt(F, L, modelY);
         const lo = [...F.fit].reverse().find((x) => x.L < L), hi = F.fit.find((x) => x.L > L);
         if (lo) y = Math.min(y, lo.p); if (hi) y = Math.max(y, hi.p);
         fair = d.yes ? y : 1 - y;
@@ -4399,7 +4418,7 @@ const PICKS = (() => {
     if (fair == null) return { ...o, netEdge: null, kelly: 0, buyMax: 0, fairMax: 0, maxEntry: 0, rating: 40 };
     const unc = 0.04, safety = unc * 0.8 + 0.005;
     const isT = m.kind === 'prop' && !o.live && d.yes;
-    const buyMax = isT ? (price == null ? limit(h.p, g, freshOut(g), nextUp(pl, m.stat)) : Math.floor(U.breakEven(Math.max(0, fair - MIN)) * 100) / 100) : Math.min(Math.max(0, fair - 0.04), U.breakEven(Math.max(0, fair - safety)));
+    const buyMax = isT ? (price == null ? limit(h.p, g, freshOut(g), adj(pl, m.stat)) : Math.floor(U.breakEven(Math.max(0, fair - MIN)) * 100) / 100) : Math.min(Math.max(0, fair - 0.04), U.breakEven(Math.max(0, fair - safety)));
     if (price == null) return { ...o, netEdge: null, edge: null, kelly: 0, buyMax, maxEntry: buyMax, fairMax: U.breakEven(fair), rating: Math.round(U.clamp(50 + 40 * (fair - 0.5), 30, 85)) };
     const fee = U.fee(price), cost = price + fee, ev = fair - cost, netEdge = fair - price;
     return { ...o, netEdge, edge: netEdge, fee, cost, ev, roi: ev / cost, buyMax, maxEntry: buyMax, fairMax: U.breakEven(fair), kelly: ev > 0 ? ev / (1 - cost) * 0.25 : 0,
@@ -5044,7 +5063,8 @@ const VISION = (() => {
   // [legs]: [tickets, hit %, average cost ¢, profit ¢ per contract] for the last 90 min, 2-4 h, 5-7 h and 8 h+ windows
   const BEST = { 3: [[361, 58.4, 58.0, 0.4], [363, 64.7, 64.8, 0], [360, 64.4, 63.1, 1.4], [334, 61.1, 59.0, 2.1]], 4: [[355, 48.2, 48.5, -0.3], [359, 58.8, 55.9, 2.8], [356, 57.6, 54.2, 3.4], [330, 54.2, 50.5, 3.7]], 5: [[349, 40.1, 40.8, -0.7], [354, 50.8, 48.1, 2.7], [349, 49.3, 46.5, 2.8], [316, 45.6, 43.2, 2.4]] }; // at Robinhood's fees
   const bestRec = (g, n) => { const h = (g.date - Date.now()) / 36e5; return BEST[n][h >= 7.5 ? 3 : h >= 4.5 ? 2 : h >= 1.5 ? 1 : 0]; };
-  const usable = (l) => !l.line && l.ck[4].ok && l.starter && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '');
+  const LEAKY = /^(stl|blk)$/; // steals and blocks cost 12-13¢ of every dollar in testing: never in a ticket the app builds
+  const usable = (l) => !l.line && !LEAKY.test(l.stat) && l.ck[4].ok && l.starter && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '');
   const worth = (l) => Math.log(l.fair / (l.price + U.fee(l.price)));
   function bestOf(g, want = 4) {
     const r = read(g); if (!r.ready) return null;
@@ -5097,7 +5117,7 @@ const VISION = (() => {
   const RISK = { safe: { name: 'Safe', lo: 0.5, hi: 0.97 }, balanced: { name: 'Balanced', lo: 0.3, hi: 0.5 }, bold: { name: 'Bold', lo: 0.2, hi: 0.3 }, long: { name: 'Long shot', lo: 0.08, hi: 0.2 } };
   const riskOf = (x) => Object.keys(RISK).find((k) => x >= RISK[k].lo && x < RISK[k].hi) || null;
   // a ticket leg must beat its own price after fees and come from a healthy, steady starter who clears the line more often than not
-  const legOK = (l, floor = 0) => l.ev != null && l.ev > floor && l.fair >= 0.4 && l.fair <= 0.96 && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '') && (l.line || (l.ck[0].ok && l.ck[3].ok && l.ck[4].ok && l.l10 >= 0.5 && l.sea >= 0.45));
+  const legOK = (l, floor = 0) => !LEAKY.test(l.stat || '') && l.ev != null && l.ev > floor && l.fair >= 0.4 && l.fair <= 0.96 && (l.p.delayed || 0) <= 25 && !/ILLIQUID|STALE|CONFLICT/.test(l.p.reason || '') && (l.line || (l.ck[0].ok && l.ck[3].ok && l.ck[4].ok && l.l10 >= 0.5 && l.sea >= 0.45));
   /** walk the price/edge frontier: for every total price keep the leg sets whose joint chance beats it by the most */
   function frontier(pool, perGame, talk, keep) {
     const P0 = pool.map((l) => ({ l, r: Math.log(l.fair / (l.price + U.fee(l.price))), q: Math.log(l.price) })).sort((a, b) => b.r - a.r).slice(0, 34), out = [];
@@ -5226,6 +5246,211 @@ const VISION = (() => {
   const waitingLogs = () => book().filter((e) => !e.done && STATE.games.get(e.g)?.state === 'post').map((e) => e.g);
 
   return { MIN, facts, fast, dropped, read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, bestOf, perGame, top, TOPREC, talkOf, nameOf, waitingLogs, last, M };
+})();
+
+/* ---- coach.js ---- */
+/* ============================================================
+   coach.js — the long game. Five jobs, one module:
+   1 report card: grades every pick and bet against the closing price
+   2 stake coach: how many contracts, from your bankroll and the edge
+   3 combo check: is Robinhood's own parlay price worth it?
+   4 leak blocker: warns on bet types that lose, offers a better line
+   5 edge hunter: the ideas the cloud re-tests on real prices daily
+   Money, picks and quotes are kept in this browser only.
+   ============================================================ */
+
+const COACH = (() => {
+  const E = (s) => U.esc(String(s ?? '')), K = (k) => k + (NET.isDemo() ? ':demo' : ''), MIN = 0.01;
+  const C = (x, d) => (x == null || !isFinite(x) ? '—' : (d ?? (Math.abs(x * 100 - Math.round(x * 100)) < 0.05 ? 0 : 1)) === 0 ? Math.round(x * 100) + '¢' : (x * 100).toFixed(1) + '¢'), P = (x) => Math.round(x * 100) + '%';
+  const $$ = (x, d = Math.abs(x) >= 100 ? 0 : 2) => `${x < 0 ? '−' : ''}$${Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
+  const S = { lab: null, labAt: 0, close: new Map(), res: new Map(), q: new Map(), busy: false, at: 0, open: new Set(), tab: 'bets' };
+  const num = (v) => { const s = String(v ?? '').trim().replace(/[¢c$,\s]/gi, ''); if (!s) return null; let x = parseFloat(s); if (!isFinite(x)) return null; if (x > 0 && x < 1 && s.includes('.')) x *= 100; return x > 0 && x < 100 ? Math.round(x * 10) / 1000 : null; };
+  const file = async (branch, name) => { try { return await NET.get('ghraw', `/${KALSHI.REPO}/refs/heads/${branch}/${name}?m=${Math.floor(Date.now() / 6e5)}`, { timeout: 20000 }); } catch { return null; } };
+
+  // ---------- 5 edge hunter: what the cloud's daily replay says ----------
+  async function loadLab() { if (NET.isDemo() || Date.now() - S.labAt < 30 * 60e3) return; S.labAt = Date.now(); const j = await file('lab', 'lab.json'); if (j?.rules) S.lab = j; else S.labAt = Date.now() - 27 * 60e3; }
+  const rule = (id) => S.lab?.rules.find((r) => r.id === id) || null;
+  /** may the app still use this edge? yes until the daily test pauses it */
+  const on = (id) => rule(id)?.status !== 'paused';
+  /** tonight's contracts that fit an idea which passed the full test (price-only ideas can be matched exactly) */
+  function matches(r, G = STATE.list) {
+    const [k, s, x, y, z] = String(r.id).split(':'), out = []; if (k !== 'l' && k !== 'p') return out; const early = (k === 'l' ? z : y) === 'e', lo = +(k === 'l' ? y : x), hi = (k === 'l' ? { 0.05: 0.35, 0.35: 0.65, 0.65: 0.95 } : { 0.05: 0.3, 0.3: 0.6, 0.6: 0.85, 0.85: 0.96 })[lo], yes = k === 'p' || x === 'y', ser = k === 'l' ? 'KXNBA' + s : { pts: 'KXNBAPTS', reb: 'KXNBAREB', ast: 'KXNBAAST', fg3m: 'KXNBA3PT', stl: 'KXNBASTL', blk: 'KXNBABLK' }[s];
+    for (const g of G) { const h = (g.date - Date.now()) / 36e5; if (g.state !== 'pre' || (early ? h < 6 || h > 12 : h > 3.1 || h < 0)) continue;
+      for (const m of KALSHI.marketsFor(g.kkey)) { if (m.ticker.split('-')[0] !== ser || !(m.yesBid > 0) || m.yesAsk - m.yesBid > 0.1 || KALSHI.px(m).state === 'off') continue; const a = KALSHI.ask(m, yes); if (a > lo && a <= hi) out.push({ g, m, yes, a }); } }
+    return out.sort((a, b) => a.a - b.a);
+  }
+  const ST = { on: ['In use', 'ok'], paused: ['Paused', 'bad'], passed: ['Passed', 'ok'], watch: ['Promising', 'mid'], failed: ['Failed', 'bad'] };
+  function ruleHTML(r) {
+    const [t, c] = ST[r.status], M = r.status === 'passed' ? matches(r) : [], Z = Math.max(8, Math.abs(r.lo), Math.abs(r.hi)) * 1.06, w = (x) => U.clamp((x + Z) / (2 * Z), 0, 1) * 100;
+    return `<div class="hr-r"><div class="hr-h"><b>${E(r.name)}</b><em class="tag ${c}">${t}</em></div><p>${E(r.what)}.</p>
+      <div class="tkt-n"><span><label>Hit</label><b>${r.hit}%</b></span><span><label>Avg price</label><b class="hi">${r.ask}¢</b></span><span><label>Per contract</label><b class="${r.profit > 0 ? 'ok' : 'bad'}">${U.signed(r.profit, 1)}¢</b></span></div>
+      <div class="ci" role="img" aria-label="Likely range ${U.signed(r.lo, 1)} to ${U.signed(r.hi, 1)} cents"><i style="left:${w(r.lo)}%;right:${100 - w(r.hi)}%"></i><u style="left:${w(r.profit)}%"></u></div>
+      <small>${r.n.toLocaleString('en-US')} buys · likely range ${U.signed(r.lo, 1)}¢ to ${U.signed(r.hi, 1)}¢ · first half ${U.signed(r.halves[0] ?? 0, 1)}¢, second ${U.signed(r.halves[1] ?? 0, 1)}¢${r.recent?.n >= 15 ? ` · last 30 days ${U.signed(r.recent.profit, 1)}¢` : ''}</small>
+      ${M.length ? `<ul class="bul">${M.slice(0, 5).map((x) => `<li class="g"><b>${E(x.m.title || x.m.sub || x.m.ticker)}</b> ${x.yes ? 'Yes' : 'No'} at ${C(x.a)} · ${E(x.g.away.abbr)}@${E(x.g.home.abbr)}</li>`).join('')}</ul>` : ''}</div>`;
+  }
+  function edgesHTML() {
+    const L = S.lab; if (!L) return `<section class="window vg"><div class="titlebar"><span class="tb-t">Edge hunter</span></div><div class="vbody"><p class="muted">${NET.isDemo() ? 'The edge hunter works on real prices, so it is off in the demo.' : 'Loading this morning’s test results…'}</p></div></section>`;
+    const by = (f) => L.rules.filter((r) => f.includes(r.status)), use = by(['on', 'paused', 'passed']), watch = by(['watch']), bad = by(['failed']);
+    return `<section class="window vg"><div class="titlebar"><span class="tb-t">Edge hunter<small>tested ${U.ago(L.at)}</small></span></div><div class="vbody">
+      <p class="nb">Every morning the cloud replays all <b>${L.games}</b> games this season and re-tests <b>${L.tested.ideas}</b> ideas on <b>${(L.tested.props + L.tested.lines).toLocaleString('en-US')}</b> real contracts, Robinhood’s fees included. A new idea is used only if it made money in both halves of the season and beats a bar that rises with every idea tried. One that stops working is paused on its own.</p>
+      <h4 class="vh"><i></i>In use</h4>${use.map(ruleHTML).join('')}
+      ${watch.length ? `<details class="more"${S.open.has('hw') ? ' open' : ''} data-cop="hw"><summary>Promising, not proven (${watch.length})</summary>${watch.map(ruleHTML).join('')}</details>` : ''}
+      ${bad.length ? `<details class="more"${S.open.has('hf') ? ' open' : ''} data-cop="hf"><summary>Tried and failed</summary>${bad.map(ruleHTML).join('')}</details>` : ''}</div></section>`;
+  }
+
+  // ---------- 4 leak blocker: bet types that lost across the season, cents lost of every dollar at Robinhood's cost ----------
+  const LEAKS = { 'st:stl': -13, 'st:blk': -12, 'ask:0': -32, 'ask:15': -17, 'sp:wide': -10, 'role:bench': -13 };
+  const LT = { 'st:stl': 'Steals', 'st:blk': 'Blocks', 'ask:0': 'Props under 15¢', 'ask:15': 'Props at 15–30¢', 'sp:wide': 'Props with a wide price gap', 'role:bench': 'Bench players' };
+  const per = (k) => S.lab?.leaks?.[k]?.per ?? LEAKS[k];
+  /** warnings for one prop at a price; a price that truly beats its tested chance is no leak, except on steals and blocks */
+  function leaks({ stat, price, ev, spread, starter }) {
+    const out = [], ok = ev != null && ev >= MIN; if (stat === 'stl' || stat === 'blk') out.push('st:' + stat); if (ok || !stat) return out;
+    if (price != null && price < 0.15) out.push('ask:0'); else if (price != null && price < 0.3) out.push('ask:15'); if (starter === false) out.push('role:bench'); if (spread > 0.051) out.push('sp:wide'); return out.filter((k) => per(k) <= -8);
+  }
+  const legLeaks = (l) => { const m = l.p?.m || {}; return l.line || !l.pl ? [] : leaks({ stat: l.stat, price: l.price, ev: l.ev, starter: l.starter, spread: m.yesAsk != null && m.yesBid != null ? m.yesAsk - m.yesBid : null }); };
+  /** the same bet as Visionary knows it */
+  const legOf = (L) => { const g = STATE.games.get(L.gameId); if (!g || L.kind !== 'prop') return null; return VISION.read(g).legs.find((x) => x.p.id === L.id || (x.p.ticker === L.ticker && L.yes)) || null; };
+  /** a line on the same player, else in the same game, that is at least 1¢ a contract better and has no leak */
+  function better(L) {
+    const g = STATE.games.get(L.gameId), l = legOf(L); if (!g || !g.date) return null; const ev = l?.ev ?? null, ok = (x) => x.price != null && x.ev != null && x.p.id !== L.id && !legLeaks(x).length && x.ev > (ev ?? -0.03) + 0.0099, val = (x) => x.ev / (x.price + U.fee(x.price)), top = (A) => A.sort((a, b) => val(b) - val(a))[0] || null, R = VISION.read(g).legs.filter(ok);
+    return top(R.filter((x) => x.pl.espnId === L.m?.espnId)) || top(R.filter((x) => x.starter && x.fair >= 0.4));
+  }
+  function leakHTML(legs) {
+    const out = []; for (const L of legs) { const l = legOf(L); if (!l) continue; const k = legLeaks(l); if (k.length) out.push({ L, l, k }); } if (!out.length) return '';
+    const one = legs.length === 1 && better(legs[0]); if (one) { S.swap = one; }
+    return `<div class="leak"><b>${legs.length > 1 ? `${out.length} leg${out.length > 1 ? 's' : ''} in this ticket leak money` : 'This type of bet leaks money'}</b>${out.slice(0, 3).map((x) => `<span>${legs.length > 1 ? `<b>${E(x.L.who)} ${E(x.L.sel)}:</b> ` : ''}${x.k.slice(0, 2).map((k) => `${LT[k]} lost ${Math.abs(per(k))}¢ of every dollar this season`).join('. ')}.</span>`).join('')}${one ? `<button class="gbtn blue sm" data-swap>${one.ev >= MIN ? `Better: ${E(VISION.nameOf(one))} at ${C(one.price)} (${P(one.fair)} real)` : `Closer to fair: ${E(VISION.nameOf(one))}, worth it at ${C(Math.floor(U.breakEven(Math.max(0, one.fair - MIN)) * 100) / 100)} or less`}</button>` : legs.length === 1 ? '<span>Nothing in this game beats it right now. Passing is fine.</span>' : ''}</div>`;
+  }
+
+  // ---------- 2 stake coach ----------
+  const LIM = { single: 0.02, ticket: 0.01, game: 0.04, night: 0.08 };
+  const bets = () => MYB._state().bets, cost = (p) => p + U.fee(p);
+  function bank() {
+    const b = U.store.get(K('bank'), null); if (!b || !(b.start > 0)) return null; let won = 0, open = 0;
+    for (const x of bets()) { if (!(x.n > 0)) continue; const s = x.done ? (x.legs.some((L) => L.last?.status === 'lost') ? 'lost' : 'hit') : 'open'; if (s === 'open') open += x.n * cost(x.paid); else if (x.at >= b.at) won += x.n * ((s === 'hit' ? 1 : 0) - cost(x.paid)); }
+    return { start: b.start, at: b.at, now: Math.max(0, b.start + won), won, open };
+  }
+  const setBank = (v) => { const x = parseFloat(String(v).replace(/[$,\s]/g, '')); if (!(x > 0) || x > 1e7) return false; U.store.set(K('bank'), { start: x, at: Date.now() }); return true; };
+  /** p: real chance, price: ask, gids: games in it, tix: a parlay. Quarter Kelly, then the caps: one bet, one game, one night. */
+  function stake({ p, price, gids = [], dateKey, tix, proven }) {
+    const B = bank(); if (!B || p == null || !(price > 0)) return null; const c = cost(price), ev = Math.max(p - c, proven ? Math.min(0.02, proven / 200) : -1); // a tested recipe counts at half its record, 2¢ at most
+    if (ev < (proven ? 0.004 : MIN) - 1e-9) return { n: 0, usd: 0, pct: 0, B, why: ev <= 0 ? 'No edge at this price, so the coach’s stake is $0.' : 'The edge is under 1¢. Gaps that small lost money in testing, so the stake is $0.' };
+    const kel = 0.25 * ev / (1 - c), cap = tix ? LIM.ticket : LIM.single; let game = 0, night = 0;
+    for (const x of bets()) { if (x.done || !(x.n > 0)) continue; const v = x.n * cost(x.paid); if (x.legs.some((L) => gids.includes(L.gameId))) game += v; if (!dateKey || x.legs.some((L) => L.dateKey === dateKey)) night += v; }
+    const room = [['bet', Math.min(kel, cap) * B.now, kel > cap ? `capped at ${cap * 100}% a ${tix ? 'parlay' : 'bet'}` : ''], ['game', LIM.game * B.now - game, `you already have ${$$(game)} on this game`], ['night', LIM.night * B.now - night, `you already have ${$$(night)} riding tonight`]].sort((a, b) => a[1] - b[1])[0], n = Math.max(0, Math.floor(room[1] / c + 1e-9));
+    return { n, usd: n * c, pct: n * c / B.now, B, why: n ? room[2] : room[0] === 'bet' ? 'One contract is already more than this edge deserves for your bankroll.' : `Sit this one out: ${room[2]}.` };
+  }
+  const stakeHTML = (o) => { const s = stake(o); if (!s) return '<button class="stk ask" data-ctab="money">Set your bankroll to see how much to bet</button>'; return s.n ? `<p class="stk"><b>Stake ${$$(s.usd)}</b><span>${s.n} contract${s.n > 1 ? 's' : ''} · ${(s.pct * 100).toFixed(1)}% of ${$$(s.B.now, 0)}${s.why ? ` · ${E(s.why)}` : ''}</span></p>` : `<p class="stk no"><b>Stake $0</b><span>${E(s.why)}</span></p>`; };
+  const legStake = (l) => (l.price == null || l.live ? '' : stakeHTML({ p: l.fair, price: l.price, gids: [l.g.id], dateKey: l.g.dateKey }));
+
+  // ---------- 3 combo check ----------
+  const quotes = () => { const L = U.store.get(K('cq'), []); return Array.isArray(L) ? L.filter((x) => x && x.b > 0 && x.q > 0) : []; };
+  const markup = () => { const L = quotes(); return L.length ? { n: L.length, m: U.mean(L.map((x) => x.q / x.b - 1)) } : null; };
+  function check(t, q) {
+    const c = cost(q), ev = t.p - c, okR = !!t.rec && !t.late && t.rec[3] > 0 && t.lim != null && q <= t.lim + 1e-9, lim = Math.max(t.lim && t.rec && !t.late ? t.lim : 0, Math.floor(U.breakEven(Math.max(0, t.p - MIN)) * 100) / 100);
+    return { buy: ev >= MIN - 1e-9 || okR, ev, lim, over: t.ask ? q / t.ask - 1 : null, rec: okR && ev < MIN - 1e-9, q };
+  }
+  function verdictHTML(t, v) {
+    const q = num(v); if (q == null) { const m = markup(); return `<small>${m && m.n >= 3 && t.ask ? `Your last ${m.n} quotes ran ${U.signed(m.m * 100, 0)}% over the legs, so expect about ${C(t.ask * (1 + m.m), 0)}.` : 'Robinhood sets its own combo price. Build it there, type the price here before you buy.'}</small>`; }
+    const r = check(t, q), ov = r.over == null ? '' : Math.abs(r.over) < 0.005 ? 'Same as the legs multiplied. ' : `Robinhood charges ${Math.abs(r.over * 100).toFixed(0)}% ${r.over > 0 ? 'more' : 'less'} than the legs multiplied. `;
+    return `<div class="vd ${r.buy ? 'buy' : 'skip'}"><b>${r.buy ? 'Buy' : 'Skip'}</b><span>${ov}${r.buy ? (r.rec ? 'Inside the price range that finished ahead in testing.' : `${P(t.p)} real against ${C(cost(q))} with fees: ${U.signed(r.ev * 100, 1)}¢ a contract.`) : r.lim >= 0.02 ? `It costs ${C(cost(q))} with fees for a ${P(t.p)} chance. Worth it at ${C(r.lim)} or less.` : 'No price makes this one worth it.'}</span></div>${r.buy ? stakeHTML({ p: t.p, price: q, gids: t.gids, dateKey: t.dk, tix: true, proven: r.rec ? t.rec[3] : 0 }) : ''}`;
+  }
+  const T = new Map(); // tickets on screen, by id
+  function checkHTML(id, t) { T.set(id, t); const v = S.q.get(id) || ''; return `<div class="cq"><label>Robinhood’s combo price<span class="cq-i"><input class="qin" data-cq="${E(id)}" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="${t.ask ? Math.round(t.ask * 100) : ''}" value="${E(v)}" aria-label="Robinhood’s combo price in cents"><i>¢</i></span></label><div class="cq-o">${verdictHTML(t, v)}</div></div>`; }
+  function saveQuote(id) { const t = T.get(id), q = num(S.q.get(id)); if (!t || q == null || !(t.ask > 0)) return; const L = quotes(), o = L.find((x) => x.id === id && Date.now() - x.at < 36e5); if (o) Object.assign(o, { q, b: t.ask, at: Date.now() }); else L.push({ id, at: Date.now(), q, b: t.ask, n: t.n, s: t.gids.length === 1 ? 1 : 0 }); U.store.set(K('cq'), L.slice(-200)); }
+  const quoteFor = (id) => num(S.q.get(id));
+
+  // ---------- 1 report card ----------
+  const code = (tk) => (tk.startsWith('RH-') ? tk.slice(3, 16) : tk.split('-')[1] || '');
+  const logs = () => { const L = U.store.get(K('clog'), []); return Array.isArray(L) ? L.filter((x) => x && Array.isArray(x.l) && x.l.length) : []; };
+  /** write down each pick the first time the app shows it as a buy, with the price at that moment */
+  function note() {
+    if (NET.isDemo()) return; const L = logs(), have = new Set(L.map((x) => x.id)), G = STATE.list.filter((g) => g.state === 'pre' && g.date > Date.now() && g.date - Date.now() < 14 * 36e5); let dirty = false;
+    const add = (id, s, a, p, t, l) => { if (have.has(id) || !(a > 0) || l.some((x) => /^(CUSTOM|BOOK|MODEL)/.test(x[0]))) return; have.add(id); L.push({ id, s, at: Date.now(), a: +a.toFixed(4), p: +p.toFixed(3), t, l }); dirty = true; };
+    const leg = (l) => [l.p.ticker, l.p.yes === false ? 0 : 1, +(+l.price).toFixed(3), l.pl?.espnId || 0, l.stat || '', l.k || 0, l.g.id];
+    if (!G.length) return; for (const l of VISION.singles(G).priced) if (l.ev >= MIN && l.p?.ticker) add('p' + l.p.id, l.fast ? 'fast' : PICKS.nextUp(l.pl, l.stat) ? 'nmu' : 'pick', l.price, l.fair, VISION.nameOf(l), [leg(l)]);
+    for (const g of G) { const c = VISION.bestOf(g); if (c?.rec && c.ask > 0) add('t' + g.id, 'tix', c.ask, c.p, `${g.away.abbr}@${g.home.abbr} ${c.n}-leg`, c.legs.map(leg)); }
+    if (dirty) U.store.set(K('clog'), L.slice(-600));
+  }
+  const betRow = (b) => ({ id: b.id, s: 'bet', bet: b, at: b.at, a: b.paid, t: b.type === 'parlay' ? `${b.legs.length}-leg parlay` : `${b.legs[0].who} ${b.legs[0].sel}`, l: b.legs.map((L) => [L.ticker || '', L.yes ? 1 : 0, L.paid ?? L.ask0, L.m?.espnId || 0, L.m?.stat || '', L.m?.th?.k || 0, L.gameId]) });
+  const swap = (c) => c.slice(0, 7) + c.slice(10, 13) + c.slice(7, 10);
+  /** closing price of one leg: [middle, ask] of the side bought */
+  function closeOf(l) { const x = S.close.get(code(l[0])); if (!x || x === 1) return null; const q = l[0].startsWith('RH-') ? x.r?.[l[0].slice(3)] : x.k?.[l[0]]; if (!q || q[0] == null || q[1] == null) return null; const b = q[0] / 100, a = q[1] / 100, m = (a + b) / 2, ra = l[1] ? q[3] : q[2] != null ? 100 - q[2] : null; return [l[1] ? m : 1 - m, ra > 0 ? ra / 100 : l[1] ? a : 1 - b]; }
+  function wonOf(l) { const r = S.res.get(code(l[0])), w = r && r !== 1 ? r[l[0]] : null; if (w != null) return l[1] ? w : 1 - w; const g = STATE.games.get(l[6]); if (g?.state !== 'post' || !l[3] || !l[5]) return null; const p = STATE.box.get(g.id)?.byEspn?.get(l[3]); return p ? (MODEL.statVal(p, l[4]) >= l[5] ? 1 : 0) : null; }
+  async function settle() {
+    if (S.busy || NET.isDemo()) return; S.busy = true;
+    try {
+      const L = logs(), B = bets().map(betRow), want = new Set(), wr = new Set(); let dirty = false;
+      const tip = (l) => { const c = code(l[0]), m = c.match(/^(\d\d)([A-Z]{3})(\d\d)/); return STATE.games.get(l[6])?.date || (m ? Date.parse(`${m[2]} ${m[3]} 20${m[1]} 12:00 GMT-0500`) : 0); };
+      const store = U.store.get(K('ccl'), {}) || {};
+      for (const x of [...L, ...B]) { const s = x.bet ? store[x.id] : x; if (!s?.c) for (const l of x.l) if (l[0] && !S.close.has(code(l[0])) && Date.now() - tip(l) > 4 * 60e3 && Date.now() - tip(l) < 40 * 864e5) want.add(code(l[0])); if (!x.bet && x.w == null) for (const l of x.l) if (!S.res.has(code(l[0])) && Date.now() - tip(l) > 9 * 36e5 && Date.now() - tip(l) < 20 * 864e5) wr.add(code(l[0])); }
+      const grab = async (branch, set, M) => { for (const c of [...set].slice(0, 6)) { let j = await file(branch, c + '.json'); if (!j) j = await file(branch, swap(c) + '.json'); M.set(c, j || 1); if (!j) setTimeout(() => M.delete(c), 12 * 60e3); } };
+      await Promise.all([grab('closes', want, S.close), grab('results', wr, S.res)]);
+      for (const x of [...L, ...B]) { const o = x.bet ? store[x.id] || {} : x;
+        if (!o.c) { const Q = x.l.map(closeOf); if (Q.every(Boolean)) { o.c = +Q.reduce((a, q) => a * q[0], 1).toFixed(4); o.ca = +Q.reduce((a, q) => a * q[1], 1).toFixed(4); if (x.bet) store[x.id] = o; dirty = true; } }
+        if (!x.bet && x.w == null) { const W = x.l.map(wonOf); if (W.some((w) => w === 0)) x.w = 0; else if (W.every((w) => w === 1)) x.w = 1; if (x.w != null) dirty = true; } }
+      if (dirty) { U.store.set(K('clog'), L); U.store.set(K('ccl'), store); }
+    } finally { S.busy = false; }
+  }
+  /** rows → one grade: bought cheaper than the final price?, and what the final price says each contract was worth */
+  function grade(R) {
+    const X = R.filter((x) => x.c > 0), W = R.filter((x) => x.w != null), n = X.length; if (!n) return { n, all: R.length, w: W.length, won: U.sum(W.map((x) => x.w)), real: W.length ? U.mean(W.map((x) => x.w - cost(x.a))) : null };
+    const v = X.map((x) => x.c - cost(x.a)), m = U.mean(v), sd = Math.sqrt(U.mean(v.map((z) => (z - m) ** 2))) || 0.03, se = Math.max(sd, 0.02) / Math.sqrt(n);
+    return { n, all: R.length, cheaper: X.filter((x) => x.ca > x.a + 0.004).length, same: X.filter((x) => Math.abs(x.ca - x.a) <= 0.004).length, move: U.mean(X.map((x) => x.ca - x.a)), skill: m, lo: m - 1.645 * se, hi: m + 1.645 * se, w: W.length, won: U.sum(W.map((x) => x.w)), exp: U.sum(W.map((x) => x.c || x.p || 0)), real: W.length ? U.mean(W.map((x) => x.w - cost(x.a))) : null };
+  }
+  const say = (g, who) => (!g.n ? 'Grades appear after tip-off, once the final prices are in.' : g.n < 15 ? `Too early to judge: ${g.n} graded so far, 15 needed for a first read.` : g.lo > 0 ? `${who} beat the final price by more than the fees. That is what a real edge looks like, whatever the short-term results say.` : g.hi < 0 ? `${who} cost more than the final price said they were worth. Expect to lose at this rate, even after a lucky week.` : g.move > 0 ? 'Bought a bit cheaper than the final price, but not yet by enough to cover the fees for sure.' : 'About the same as the final price, so the fees are winning for now.');
+  function gradeHTML(title, R, who) {
+    const g = grade(R); return `<h4 class="vh"><i></i>${title}</h4>${g.n ? `<div class="tkt-n"><span><label>Bought cheaper</label><b class="${g.cheaper * 2 > g.n - g.same ? 'ok' : ''}">${g.cheaper} of ${g.n}</b></span><span><label>Price moved</label><b class="${g.move > 0 ? 'ok' : g.move < 0 ? 'bad' : ''}">${U.signed(g.move * 100, 1)}¢</b></span><span><label>Worth after fees</label><b class="${g.skill > 0 ? 'ok' : 'bad'}">${U.signed(g.skill * 100, 1)}¢</b></span></div>` : ''}<p class="stress ${g.n >= 15 && g.lo > 0 ? 'ok' : 'thin'}">${say(g, who)}${g.w ? ` <b>${g.won} of ${g.w}</b> won${g.real != null ? `, ${U.signed(g.real * 100, 1)}¢ a contract so far` : ''}.` : ''}</p>`;
+  }
+  const rows = () => { const st = U.store.get(K('ccl'), {}) || {}, B = bets().map((b) => { const x = betRow(b); return { ...x, ...(st[b.id] || {}), p: b.p0, w: b.done ? (b.legs.some((L) => L.last?.status === 'lost') ? 0 : 1) : null }; }); return { L: logs(), B }; };
+  const TY = { fast: 'Fast picks', nmu: 'Next man up', pick: 'Other single picks', tix: 'Best parlays' };
+  /** the reader's own losing bet types */
+  function mine(B) {
+    const by = new Map(), add = (k, x) => (by.get(k) || by.set(k, []).get(k)).push(x);
+    for (const x of B.filter((x) => x.w != null)) { const b = x.bet; if (b.type === 'parlay') { add(`${Math.min(5, b.legs.length)}${b.legs.length >= 5 ? '+' : ''}-leg parlays`, x); if (b.legs.some((L) => /^(stl|blk)$/.test(L.m?.stat))) add('Parlays with steals or blocks', x); } else { const st = b.legs[0].m?.stat; add(st ? { pts: 'Points', reb: 'Rebounds', ast: 'Assists', fg3m: 'Threes', stl: 'Steals', blk: 'Blocks' }[st] || 'Other props' : 'Game lines', x); if (b.paid < 0.3) add('Singles under 30¢', x); } }
+    return [...by].map(([k, X]) => ({ k, n: X.length, won: U.sum(X.map((x) => x.w)), per: U.sum(X.map((x) => x.w - cost(x.a))) / U.sum(X.map((x) => cost(x.a))) })).sort((a, b) => a.per - b.per);
+  }
+  function reportHTML() {
+    const { L, B } = rows(), M = mine(B), rec = [...L].reverse().filter((x) => x.c).slice(0, 12), q = markup();
+    return `<section class="window vg"><div class="titlebar"><span class="tb-t">Report card</span></div><div class="vbody">
+      <p class="nb">The last price before tip is the best forecast there is. Buying below it, again and again, is skill, and it shows in weeks. Wins and losses alone need about a thousand bets.</p>
+      ${gradeHTML('Your bets', B, 'Your bets')}${gradeHTML('The app’s picks', L, 'The app’s picks')}
+      ${L.length ? `<div class="gtab"><div class="gt h"><span>By type</span><span>Graded</span><span>Cheaper</span><span>Worth</span></div>${Object.keys(TY).map((s) => { const X = L.filter((x) => x.s === s); if (!X.length) return ''; const g = grade(X); return `<div class="gt"><span>${TY[s]}</span><span>${g.n}/${g.all}</span><span>${g.n ? g.cheaper : '—'}</span><span class="${g.skill > 0 ? 'pos' : g.skill < 0 ? 'neg' : ''}">${g.n ? U.signed(g.skill * 100, 1) + '¢' : '—'}</span></div>`; }).join('')}</div>` : '<p class="muted">The app writes down each pick the moment it becomes a buy. Nothing yet.</p>'}
+      ${rec.length ? `<details class="more"${S.open.has('rc') ? ' open' : ''} data-cop="rc"><summary>Latest grades</summary><div class="gtab"><div class="gt h"><span>Pick</span><span>Paid</span><span>Final</span><span>Result</span></div>${rec.map((x) => `<div class="gt"><span>${E(x.t)}</span><span>${C(x.a)}</span><span class="${x.ca > x.a + 0.004 ? 'pos' : x.ca < x.a - 0.004 ? 'neg' : ''}">${C(x.ca)}</span><span>${x.w == null ? '…' : x.w ? '✓' : '✕'}</span></div>`).join('')}</div></details>` : ''}
+      ${M.length ? `<h4 class="vh"><i></i>Your bets by type</h4><div class="gtab"><div class="gt h"><span>Type</span><span>Bets</span><span>Won</span><span>Per $1</span></div>${M.map((x) => `<div class="gt"><span>${E(x.k)}</span><span>${x.n}</span><span>${x.won}</span><span class="${x.per >= 0 ? 'pos' : 'neg'}">${U.signed(x.per * 100, 0)}¢</span></div>`).join('')}</div>${M[0].n >= 5 && M[0].per < -0.1 ? `<p class="stress thin"><b>${E(M[0].k)}</b> is your biggest leak so far${M[0].n < 30 ? ', though luck still plays a big part at this count' : ''}.</p>` : ''}` : ''}
+      <h4 class="vh"><i></i>Where the money leaks, season-wide</h4><div class="gtab"><div class="gt h two"><span>Bet type</span><span>Lost per $1</span></div>${Object.keys(LT).sort((a, b) => per(a) - per(b)).map((k) => `<div class="gt two"><span>${LT[k]}</span><span class="neg">${Math.abs(per(k))}¢</span></div>`).join('')}</div>
+      <p class="muted small">Buying every prop of that type at Robinhood’s cost. The app keeps steals and blocks out of its tickets and warns you before you add a leaky bet.</p>
+      ${q ? `<h4 class="vh"><i></i>Robinhood’s combo markup</h4><p class="stress">Across ${q.n} quote${q.n > 1 ? 's' : ''} you typed in, its combo price ran <b>${U.signed(q.m * 100, 1)}%</b> against the legs multiplied.${q.m > 0.06 ? ' That is enough to wipe out most parlay edges: singles are the better buy.' : ''}</p>` : ''}</div></section>`;
+  }
+
+  // ---------- money page ----------
+  function moneyHTML() {
+    const B = bank(), O = bets().filter((b) => !b.done), noN = O.filter((b) => !(b.n > 0)).length, k = STATE.todayKey, tn = U.sum(O.filter((b) => b.n > 0 && b.legs.some((L) => L.dateKey === k)).map((b) => b.n * cost(b.paid)));
+    const by = new Map(); for (const b of O) if (b.n > 0) for (const g of new Set(b.legs.map((L) => `${L.away}@${L.home}`))) by.set(g, (by.get(g) || 0) + b.n * cost(b.paid));
+    return `<section class="window vg"><div class="titlebar"><span class="tb-t">Bankroll</span></div><div class="vbody">
+      <div class="cq bk"><label>${B ? 'Reset my betting bankroll' : 'Money you can afford to lose, set aside for betting'}<span class="cq-i"><i>$</i><input class="qin" id="bankIn" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="${B ? Math.round(B.now) : 500}" aria-label="Bankroll in dollars"><button class="gel xs" data-bank>Save</button></span></label></div>
+      ${B ? `<div class="tkt-n"><span><label>Now</label><b>${$$(B.now, 0)}</b></span><span><label>Since start</label><b class="${B.won >= 0 ? 'ok' : 'bad'}">${B.won >= 0 ? '+' : ''}${$$(B.won)}</b></span><span><label>Riding</label><b class="hi">${$$(B.open)}</b></span></div>
+        <h4 class="vh"><i></i>Tonight</h4><div class="risk" role="img" aria-label="${$$(tn)} of ${$$(LIM.night * B.now)} at risk"><i class="${tn > LIM.night * B.now ? 'over' : ''}" style="width:${U.clamp(tn / (LIM.night * B.now) * 100, 0, 100)}%"></i></div><p class="stress ${tn > LIM.night * B.now ? 'thin' : ''}">${$$(tn)} of a ${$$(LIM.night * B.now)} nightly limit.${tn > LIM.night * B.now ? ' <b>You are over it. No more bets tonight.</b>' : ''}${[...by].filter(([, v]) => v > LIM.game * B.now).map(([g, v]) => ` <b>${E(g)}</b> alone carries ${$$(v)}, over the ${$$(LIM.game * B.now)} limit for one game.`).join('')}</p>${noN ? `<p class="muted small">${noN} open bet${noN > 1 ? 's have' : ' has'} no contract count, so ${noN > 1 ? 'they are' : 'it is'} not included.</p>` : ''}` : ''}
+      <h4 class="vh"><i></i>The rules it follows</h4><ul class="bul"><li>Bigger edge, bigger stake: a quarter of the size that math calls optimal, because our edges are estimates.</li><li>Never more than <b>2%</b> on a single or <b>1%</b> on a parlay.</li><li>Bets on the same game rise and fall together, so together they stop at <b>4%</b>.</li><li>One night stops at <b>8%</b>.</li><li>No edge, no stake. The app says $0 instead of finding you action.</li></ul>
+      <p class="stress">Why so small? With no edge at all, betting 10% a time cut the bankroll in half in <b>92%</b> of our simulated seasons. At 2% it was <b>34%</b>, and with this quarter-size rule almost never.</p></div></section>`;
+  }
+  const TABS = [['bets', 'Bets'], ['money', 'Money'], ['report', 'Report'], ['edges', 'Edges']];
+  const tabsHTML = () => `<div class="segs big four">${TABS.map(([k, t]) => `<button class="${S.tab === k ? 'on' : ''}" data-ctab="${k}" aria-pressed="${S.tab === k}"><b>${t}</b></button>`).join('')}</div>`;
+  const pane = () => ({ money: moneyHTML, report: reportHTML, edges: edgesHTML }[S.tab]?.() || '');
+
+  const typing = () => !!document.activeElement?.classList?.contains('qin');
+  function tick() { if (Date.now() - S.at < 20e3) return; S.at = Date.now(); loadLab().catch(() => { }); try { note(); } catch { /* next time */ } settle().catch(() => { S.busy = false; }); }
+  function init() {
+    document.addEventListener('input', (e) => { const el = e.target.closest?.('[data-cq]'); if (!el) return; const id = el.dataset.cq; S.q.set(id, el.value); const o = el.closest('.cq').querySelector('.cq-o'), t = T.get(id); if (o && t) o.innerHTML = verdictHTML(t, el.value); });
+    document.addEventListener('change', (e) => { const el = e.target.closest?.('[data-cq]'); if (el) saveQuote(el.dataset.cq); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList?.contains('qin')) { if (e.target.id === 'bankIn') document.querySelector('[data-bank]')?.click(); e.target.blur(); } });
+    document.addEventListener('toggle', (e) => { const k = e.target.dataset?.cop; if (k) S.open[e.target.open ? 'add' : 'delete'](k); }, true);
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest?.('[data-ctab]'); if (t) { S.tab = t.dataset.ctab; VIEWS.show('bets'); MYB.render(true); window.scrollTo(0, 0); return; }
+      if (e.target.closest?.('[data-bank]')) { const i = document.querySelector('#bankIn'); if (setBank(i.value)) { i.blur(); i.value = ''; MYB.toast('Bankroll saved'); MYB.render(true); } else MYB.toast('Type a dollar amount, like 500'); return; }
+      if (e.target.closest?.('[data-swap]') && S.swap) { const l = S.swap, [who, sel] = UI.heading(l.p, l.g); MYB.openAdd({ mode: 'pick', legs: [MYB.legFrom(l.p, l.g)], ask: l.price ?? null, title: who, sub: `${sel} · ${l.g.away.abbr}@${l.g.home.abbr}` }); }
+    });
+  }
+  return { init, tick, on, rule, matches, leaks, legLeaks, leakHTML, better, legOf, per, LT, bank, setBank, stake, stakeHTML, legStake, check, checkHTML, quoteFor, markup, grade, rows, note, settle, tabsHTML, pane, typing, num, S, LIM };
 })();
 
 /* ---- favs.js ---- */
@@ -5642,6 +5867,9 @@ const BUDDY = (() => {
     }
     if (/\bmy bets?\b|my (slip|tickets?|parlays?)/.test(t) && !/build|make/.test(t)) { mem.last = 'bets'; const S = MYB.summary(); return S.length ? [B(`You got ${S.length} open:`), ...S.slice(0, 5).map((b) => B(`<b>${E(b.t)}</b>: ${b.p == null ? 'waiting on the game' : `${P(b.p)} right now, you paid ${C(b.paid)}`}${b.sell ? ` <b class="neg">I’d sell. ${E(b.sell)}</b>` : ''}`))] : [B('No open bets. Hit the green + on any pick and I’ll keep an eye on it for you.')]; }
     if (/favou?rites?|my (saved|usual)/.test(t)) { mem.last = 'favs'; const F = FAVS.list().map(FAVS.analyse); return F.length ? F.map((o) => B(`<b>${E(o.f.n)} ${E(o.label.toLowerCase())}</b>: ${E(o.verdict.toLowerCase())}${o.p != null ? `, ${P(o.p)}` : ''}${o.price != null ? ` at ${C(o.price)}` : ''}. ${E(o.bullets[1]?.t || o.note || '')}`)) : [B('You haven’t saved any. Star a pick and I’ll run it every game.')]; }
+    if (/how much (should|do|to)|bankroll|how many contracts|\bstake\b|bet size|unit size/.test(t) && !pl.length) { const b = COACH.bank(); return b ? [B(`You’re at <b>$${b.now.toFixed(0)}</b> with $${b.open.toFixed(2)} riding. My ceiling is 2% on a single, 1% on a parlay, 4% on one game and 8% a night. Every pick shows its own stake.`)] : [B('Tell me your bankroll first: My Bets, then Money. After that every pick shows a dollar amount. No edge means $0, and I mean it.')]; }
+    if (/what('?s| is) working|which edges?|edge hunter|proven|what works/.test(t) && !pl.length) { const L = COACH.S.lab; return L ? [B(`I re-tested ${L.tested.ideas} ideas on ${L.games} games this morning. Still standing:`), ...L.rules.filter((r) => r.status === 'on' || r.status === 'passed').map((r) => B(`<b>${E(r.name)}</b>: ${U.signed(r.profit, 1)}¢ a contract over ${r.n} buys (likely range ${U.signed(r.lo, 1)}¢ to ${U.signed(r.hi, 1)}¢).`)), B('The full list, failures included, is in My Bets, Edges.')] : [B('This morning’s test results are still loading. Try me again in a minute.')]; }
+    if (/am i (any )?good|report card|closing price|how am i doing|my results/.test(t) && !pl.length) { const g = COACH.grade(COACH.rows().B); return g.n ? [B(`${g.cheaper} of your ${g.n} graded bets were cheaper than the final price, worth ${U.signed(g.skill * 100, 1)}¢ a contract after fees.${g.n < 15 ? ' Too early to call it skill.' : ''}`)] : [B('Nothing graded yet. Once a game you bet on tips off, I compare your price with the final one.')]; }
     if (/how (accurate|good) are you|track record|receipts|your record|win rate|hit rate/.test(t) && !pl.length) { const R = VISION.record(), A = VISION.RECORD.risk.sgp.safe; return [B(`On ${VISION.RECORD.games} real games this season, my safe tickets hit <b>${A[3][1]}%</b> with 3 legs, <b>${A[4][1]}%</b> with 4, <b>${A[5][1]}%</b> with 5. When I say 75% on one leg, it lands about 75%.`), B(R.tickets ? `Live since you’ve had the app: ${R.won} of ${R.tickets} tickets, ${R.legHit} of ${R.legs} legs. I expected ${f1(R.exp)} tickets.` : 'Live record starts with the next game that tips while the app’s open. I log every ticket before tip so I can’t cheat.'), B(`Now the real talk: I checked myself against Kalshi’s actual pre-game prices on ${VISION.RECORD.price.props.toLocaleString('en-US')} props and Kalshi was sharper than me. So I only move off their price a little. Gaps under a penny lost money in testing, so I pass on those now. A penny or more came out a little ahead, 2 or more did best, but that’s a small sample and could still be luck.`)]; }
     if (/parlay|sgp|ticket|\bleg\b|legs/.test(t) && !(L.stat && L.k)) { mem.last = 'parlay'; return aParlay(n ? Math.min(5, Math.max(3, +n)) : null, ctxG, /safe|sure|hit rate|likely/.test(t) ? 'safe' : /long ?shot|lotto|lottery|crazy|moon/.test(t) ? 'long' : /bold|risky|value|pay|big|juicy/.test(t) ? 'bold' : /balanced|medium|middle/.test(t) ? 'balanced' : null); }
     if (pl.length >= 2 && /\bor\b|\bvs\.?\b|versus|better|between|compare/.test(t)) { mem.last = 'player'; return aCompare(pl[0], pl[1], L); }
@@ -8519,8 +8747,10 @@ const VIEWS = (() => {
   function legHTML(l, o = {}) {
     const id = l.g.id + '|' + l.p.id; REG.set(id, l);
     const [who, sel] = l.line ? [l.p.label, ''] : [l.pl.name, l.stat === 'dd' ? 'Double-double' : `${l.k}+ ${MODEL.LABEL[l.stat]}`], st = STATE_T[l.state];
-    return `<div class="leg${o.mini ? ' mini' : ''}">${UI.avatarHTML(l.p, l.g)}<div class="leg-m"><b>${E(who)}</b><span>${E(sel)}${st && !o.mini && !o.edge ? ` <em class="tag ${st[1]}">${st[0]}</em>` : ''}</span><small>${o.gm ? `${E(l.g.away.abbr)}@${E(l.g.home.abbr)} · ` : ''}${l.price != null ? `${o.edge && !o.top ? `Real <b>${P(l.fair)}</b> vs ask <b>${C(l.price)}</b>` : `Ask <b>${C(l.price)}</b>${o.mini || o.top ? '' : ` · max ${C(l.buy)}`}`}${o.form && l.h ? `<br>${o.top ? 'L10' : 'Last 10'} <b>${l.h.l10.h}/${l.h.l10.n}</b> · season <b>${l.h.season.h}/${l.h.season.n}</b>` : ''}` : l.p?.thin ? `No real price yet: ${C(l.p.thin.bid)} bid, ${C(l.p.thin.ask)} ask` : (l.buy >= 0.03 ? `Buy at <b>${C(l.buy)}</b> or less when it posts` : 'Wait for Kalshi’s price')}</small></div><div class="leg-p">${o.top && l.ev != null ? `<b>${P(l.fair)}</b><small><i class="${l.ev >= 0 ? 'pos' : 'neg'}">${U.signed(l.ev * 100, 1)}¢ edge</i></small></div>` : o.edge && l.ev != null ? `<b class="${l.ev >= VISION.MIN ? 'ok' : l.ev > 0 ? '' : 'bad'}">${U.signed(l.ev * 100, 1)}¢</b><small>${l.ev >= VISION.MIN ? 'edge' : 'pass'}</small></div>` : `<b>${P(l.fair)}</b><small>${l.ev == null ? 'true' : o.mini ? `<i class="${l.fair > l.price ? 'pos' : 'neg'}">${U.signed((l.fair - l.price) * 100, 1)}¢ vs ask</i>` : `<i class="${l.ev >= 0 ? 'pos' : 'neg'}">${U.signed(l.ev * 100, 1)}¢ EV</i>`}</small></div>`}${o.noadd ? '' : `<div class="leg-a">${o.mini ? '' : star(l)}<button class="addb${MYB.has(l.p.id) ? ' on' : ''}" data-vadd="${E(id)}" aria-label="Add to My Bets or a parlay"><i class="pl"></i><i class="ck"></i></button></div>`}</div>`;
+    return `<div class="leg${o.mini ? ' mini' : ''}">${UI.avatarHTML(l.p, l.g)}<div class="leg-m"><b>${E(who)}</b><span>${E(sel)}${st && !o.mini && !o.edge ? ` <em class="tag ${st[1]}">${st[0]}</em>` : ''}</span><small>${o.gm ? `${E(l.g.away.abbr)}@${E(l.g.home.abbr)} · ` : ''}${l.price != null ? `${o.edge && !o.top ? `Real <b>${P(l.fair)}</b> vs ask <b>${C(l.price)}</b>` : `Ask <b>${C(l.price)}</b>${o.mini || o.top ? '' : ` · max ${C(l.buy)}`}`}${o.form && l.h ? `<br>${o.top ? 'L10' : 'Last 10'} <b>${l.h.l10.h}/${l.h.l10.n}</b> · season <b>${l.h.season.h}/${l.h.season.n}</b>` : ''}` : l.p?.thin ? `No real price yet: ${C(l.p.thin.bid)} bid, ${C(l.p.thin.ask)} ask` : (l.buy >= 0.03 ? `Buy at <b>${C(l.buy)}</b> or less when it posts` : 'Wait for Kalshi’s price')}</small></div><div class="leg-p">${o.top && l.ev != null ? `<b>${P(l.fair)}</b><small>${l.ev >= VISION.MIN ? `<i class="pos">${U.signed(l.ev * 100, 1)}¢ edge</i>` : `buy at ${C(buyAt(l))}`}</small></div>` : o.edge && l.ev != null ? (l.ev >= VISION.MIN ? `<b class="ok">${U.signed(l.ev * 100, 1)}¢</b><small>edge</small></div>` : `<b class="hi">${C(buyAt(l))}</b><small>buy at</small></div>`) : `<b>${P(l.fair)}</b><small>${l.ev == null ? 'true' : o.mini ? (l.fair > l.price ? `<i class="pos">${U.signed((l.fair - l.price) * 100, 1)}¢ under real</i>` : 'at fair price') : `<i class="${l.ev >= 0 ? 'pos' : 'neg'}">${U.signed(l.ev * 100, 1)}¢ EV</i>`}</small></div>`}${o.noadd ? '' : `<div class="leg-a">${o.mini ? '' : star(l)}<button class="addb${MYB.has(l.p.id) ? ' on' : ''}" data-vadd="${E(id)}" aria-label="Add to My Bets or a parlay"><i class="pl"></i><i class="ck"></i></button></div>`}</div>`;
   }
+  /** the most to pay for this leg and still have a real edge after fees */
+  const buyAt = (l) => Math.max(0.01, Math.floor(U.breakEven(Math.max(0, l.fair - VISION.MIN)) * 100 + 1e-6) / 100);
   const dirTag = (c) => { const G = [...new Set(c.legs.map((l) => l.g))]; return G.length === 1 ? `${E(G[0].away.abbr)} @ ${E(G[0].home.abbr)}` : `${G.length} games`; };
   const kurl = (l) => { const m = KALSHI.marketsFor(l.g.kkey).find((x) => x.ticker === l.p.ticker); return KALSHI.link(m) || l.p.url || 'https://robinhood.com/us/en/prediction-markets/mens-pro-basketball/'; };
   /** one leg's case: separate facts from separate sources, then the best argument against it */
@@ -8540,10 +8770,11 @@ const VIEWS = (() => {
     const live = c.ask != null, edge = live ? c.ev : null, noMax = !live && (c.lim ?? 1) < 0.02, max = noMax ? 'Wait' : C(Math.max(0.01, c.lim ?? Math.floor((c.be - VISION.MIN) * 100) / 100)), op = VS.open.has(id), r = !live && c.p != null && c.n ? VISION.proof({ ...c, games: new Set(c.legs.map((l) => l.g.id)).size }) : null, talk = c.rel ? VISION.talkOf(c) : [];
     const one = new Set(c.legs.map((l) => l.g.id)).size === 1;
     return `<div class="tkt"><div class="tkt-top"><span>${o.rank ? `<b class="rk">${o.rank}</b>` : ''}<b>${c.n} legs</b> ${E(name || '')}</span><span class="tkt-g">${dirTag(c)}</span></div>
-      <div class="duel"><div><label>Real chance</label><b>${P(c.p)}</b></div><div><label>${live ? 'Live price' : 'Pay up to'}</label><b class="lp">${live ? C(c.ask) : max}</b></div><div><label>${live ? 'Edge' : 'Fair payout'}</label><b class="${edge == null ? '' : edge > 0 ? 'ok' : 'bad'}">${live ? U.signed(edge * 100, 1) + '¢' : `${(1 / c.p).toFixed(1)}x`}</b></div></div>
+      <div class="duel"><div><label>Real chance</label><b>${P(c.p)}</b></div><div><label>${live ? 'Live price' : 'Pay up to'}</label><b class="lp">${live ? C(c.ask) : max}</b></div><div><label>${live ? (edge >= VISION.MIN ? 'Edge' : 'Buy at') : 'Fair payout'}</label><b class="${edge == null ? '' : edge >= VISION.MIN ? 'ok' : 'hi'}">${live ? (edge >= VISION.MIN ? U.signed(edge * 100, 1) + '¢' : max) : `${(1 / c.p).toFixed(1)}x`}</b></div></div>
       <div class="gap" role="img" aria-label="Real chance ${P(c.p)}${live ? `, live price ${C(c.ask)}` : ''}"><i style="width:${(c.p * 100).toFixed(1)}%"></i>${live ? `<u style="width:${(c.ask * 100).toFixed(1)}%"></u>` : ''}</div>
       <div class="tkt-legs">${c.legs.map((l) => legHTML(l, { mini: true, noadd: true, gm: !one, form: true })).join('')}</div>
       ${c.best && live ? bestHTML(c, max) : live ? `<p class="stress ${!c.near ? 'ok' : 'thin'}">${c.own != null ? `Our own read is ${P(c.own)}, the legs’ prices say ${P(c.ask)}. ` : ''}${!c.near ? `<b>Worth it at ${max} or less.</b>` : `<b>Too thin at this price.</b> It becomes a buy at ${max}.`} $10 pays $${(10 / c.cost).toFixed(0)}.</p>` : `<p class="stress">${noMax ? 'Kalshi has not posted every leg, and a rotation player was just ruled out. Kalshi reprices that better than we do, so wait for the real price.' : 'Kalshi has not posted every leg yet. Pay no more than the price above: it already allows for Kalshi knowing more than we do.'}</p>`}
+      ${live && !c.live ? COACH.checkHTML(id, { p: c.p, ask: c.ask, n: c.n, rec: c.rec, late: c.late, lim: c.lim, gids: [...new Set(c.legs.map((l) => l.g.id))], dk: c.legs[0].g.dateKey }) : ''}
       ${o.why === false ? '' : `<details class="more"${op ? ' open' : ''} data-tko="${E(id)}"><summary>Why it wins, and what could beat it</summary>${op ? `${c.legs.map(caseHTML).join('')}
         <div class="case"><h5>How the legs work together</h5><ul class="bul">${talk.length ? talk.map((x) => `<li class="${x.up ? 'g' : 'b'}">When <b>${E(x.a)}</b> hits, ${E(x.b)} goes from ${P(x.from)} to <b>${P(x.to)}</b>: ${E(x.why)}.</li>`).join('') : ''}${VISION.whyTicket(c).slice(0, -1).filter((x) => !/^Most likely/.test(x)).map((x) => `<li>${E(x)}</li>`).join('')}<li class="b">${E(VISION.whyTicket(c).find((x) => /^Most likely/.test(x)) || '')}</li></ul></div>
         ${r ? `<p class="receipt"><b>Tested:</b> ${c.n}-leg tickets rated near ${r[0]}% hit ${r[1]}% over ${r[3]} past tickets${r[3] < 200 ? ', a small sample' : ''}.</p>` : ''}` : ''}</details>`}
@@ -8620,18 +8851,18 @@ const VIEWS = (() => {
       ${PROOF}<h4 class="vh"><i></i>Track record</h4><p class="receipt">${rec.tickets ? `<b>On this device:</b> ${rec.won} of ${rec.tickets} tickets hit (expected ${rec.exp.toFixed(1)}), ${rec.legHit} of ${rec.legs} legs.${rec.priced ? ` At the prices shown, ${rec.priced} tickets ${rec.profit >= 0 ? 'made' : 'lost'} ${Math.abs(rec.profit * 100).toFixed(0)}¢ per $1 contract in total.` : ''}` : 'Same-game tickets shown before tip-off are saved here with their price and graded from the final box score.'}</p></div></section>`;
   }
   function pickVision(L) {
-    const G = VS.gid === 'all' ? L : L.filter((g) => g.id === VS.gid), S = VISION.singles(G), K = VISION.RISK[VS.risk], inB = (l) => !K || (l.price >= (VS.risk === 'long' ? 0 : K.lo) && l.price < K.hi), A = S.priced.filter(inB), good = A.filter((l) => l.ev >= VISION.MIN), TP = VISION.top(G, 40).filter(inB), show = VS.all ? A : A.slice(0, 12);
-    const R = VISION.TOPREC, row = (l, i, L, top) => { const id = 's' + l.g.id + l.p.id, op = VS.open.has(id); return `<div class="vpick"><span class="rk cr">${i + 1}</span>${legHTML(l, { edge: true, gm: true, form: true, top: top === true })}<details class="more"${op ? ' open' : ''} data-tko="${E(id)}"><summary>Why</summary>${op ? caseHTML(l) : ''}</details></div>`; };
-    return `<section class="window vg"><div class="titlebar"><span class="tb-t">Top picks<small>${TP.length ? `${TP.length} picks, best value first` : ''}</small></span></div><div class="vbody">
+    const G = VS.gid === 'all' ? L : L.filter((g) => g.id === VS.gid), S = VISION.singles(G), K = VISION.RISK[VS.risk], inB = (l) => !K || (l.price >= (VS.risk === 'long' ? 0 : K.lo) && l.price < K.hi), A = S.priced.filter(inB), good = A.filter((l) => l.ev >= VISION.MIN).sort((a, b) => b.ev / (b.price + U.fee(b.price)) - a.ev / (a.price + U.fee(a.price))), near = A.filter((l) => l.ev < VISION.MIN && l.ev > -0.03 && !COACH.legLeaks(l).length), TP = VISION.top(G, 40).filter(inB).filter((l) => l.ev < VISION.MIN), show = VS.all ? near : near.slice(0, 10);
+    const R = VISION.TOPREC, row = (l, i, L, top) => { const id = 's' + l.g.id + l.p.id, op = VS.open.has(id); return `<div class="vpick"><span class="rk cr">${i + 1}</span>${legHTML(l, { edge: true, gm: true, form: true, top: top === true })}${l.ev >= VISION.MIN ? COACH.legStake(l) : ''}<details class="more"${op ? ' open' : ''} data-tko="${E(id)}"><summary>Why</summary>${op ? caseHTML(l) : ''}</details></div>`; };
+    return `<section class="window vg"><div class="titlebar"><span class="tb-t">Single picks<small>${good.length ? `${good.length} real edge${good.length > 1 ? 's' : ''} right now` : ''}</small></span></div><div class="vbody">
       ${fchips('risk', RISKS)}${loading(G)}
-      ${TP.length ? `<p class="stress ok"><b>Tested:</b> each night’s top ${R.n} picks chosen this way hit <b>${Math.round(R.hit[0])}–${Math.round(R.hit[1])}%</b> and finished ${U.signed(R.profit[0], 1)}¢ to ${U.signed(R.profit[1], 1)}¢ a contract after Robinhood’s fees. That is about break-even: likely, but not cheap. Use them as parlay legs, not as single bets.</p>${TP.map((l, i) => row(l, i, TP, true)).join('')}` : ''}
-      <h4 class="vh"><i></i>Every line by edge</h4><p class="nb">Edge is the real chance minus Robinhood’s ask and its fees. Under 1¢ is treated as a pass: on its own, gaps that small lost money in testing.</p>
-      ${show.map(row).join('') || `<p class="muted">${S.open.length ? 'Robinhood has not opened these props yet.' : 'No priced picks here yet.'}</p>`}
-      ${A.length > show.length ? `<button class="gbtn sm" data-vall="1">Show all ${A.length}</button>` : ''}
+      <h4 class="vh"><i></i>Buy now</h4>${good.map((l, i) => row(l, i)).join('') || `<p class="muted">${S.open.length && !S.priced.length ? 'Robinhood has not opened these props yet.' : 'No price beats its real chance after fees right now. The app checks every minute; edges show up most when a starter is ruled out.'}</p>`}
+      ${TP.length ? `<h4 class="vh"><i></i>Most likely to hit</h4><p class="stress"><b>For parlays:</b> each night’s top ${R.n} picks chosen this way hit <b>${Math.round(R.hit[0])}–${Math.round(R.hit[1])}%</b> and finished ${U.signed(R.profit[0], 1)}¢ to ${U.signed(R.profit[1], 1)}¢ a contract after Robinhood’s fees. That is about break-even: likely, but not cheap. Use them as parlay legs, not as single bets.</p>${TP.map((l, i) => row(l, i, TP, true)).join('')}` : ''}
+      ${show.length ? `<h4 class="vh"><i></i>Close, at the right price</h4><p class="nb">These are not buys at today’s ask. Each shows the price that would make it one.</p>${show.map((l, i) => row(l, i)).join('')}` : ''}
+      ${near.length > show.length ? `<button class="gbtn sm" data-vall="1">Show all ${near.length}</button>` : ''}
       ${S.open.length && VS.risk === 'all' ? `<h4 class="vh"><i></i>Waiting on a price</h4>${S.open.slice(0, VS.all ? 60 : TP.length ? 12 : 30).map((l, i) => row(l, i)).join('')}` : ''}</div></section>`;
   }
   function renderVision(force) {
-    if (!force && touching()) return; const L = slate(), box = $('#visionView'), up = L.filter((g) => g.state !== 'post');
+    if ((!force && touching()) || (COACH.typing() && $('#visionView').contains(document.activeElement))) return; const L = slate(), box = $('#visionView'), up = L.filter((g) => g.state !== 'post');
     if (VS.gid !== 'all' && !L.some((g) => g.id === VS.gid)) VS.gid = 'all';
     if (!$('#vGames')) box.innerHTML = '<div class="vhead"><div class="eye"><i></i></div><div><h2>Visionary</h2></div></div><div id="vTabs"></div><div class="gsw" id="vGames"></div><div id="vBody"></div>';
     set($('#vTabs'), `<div class="segs big">${[['tix', 'Parlays'], ['picks', 'Single picks'], ['read', 'Game reads']].map(([k, t]) => `<button class="${VS.tab === k ? 'on' : ''}" data-vf="tab|${k}" aria-pressed="${VS.tab === k}"><b>${t}</b></button>`).join('')}</div>`);
@@ -9047,21 +9278,32 @@ const MYB = (() => {
     load();
     pop = o;
     const el = $('#betPop');
-    const def = o.ask != null ? (Math.abs(o.ask * 100 - Math.round(o.ask * 100)) < 0.05 ? String(Math.round(o.ask * 100)) : (o.ask * 100).toFixed(1)) : '';
+    const def = o.quote != null ? String(Math.round(o.quote * 1000) / 10) : o.ask != null ? (Math.abs(o.ask * 100 - Math.round(o.ask * 100)) < 0.05 ? String(Math.round(o.ask * 100)) : (o.ask * 100).toFixed(1)) : '';
     el.innerHTML = `<div class="pop window" role="dialog" aria-label="Add to My Bets">
       <div class="titlebar"><span class="tb-t">${o.mode === 'complete' ? 'Complete parlay' : 'Add to My Bets'}</span><button class="wb cl" data-x aria-label="Close">✕</button></div>
       <div class="pbody">
         <div class="pop-pick"><b>${U.esc(o.title)}</b><small>${U.esc(o.sub || '')}</small></div>
-        <label for="popPrice">What price did you enter at?</label>
-        <div class="pin"><input id="popPrice" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${def}" aria-describedby="popHint"><span>¢</span></div>
+        <div class="p2"><div><label for="popPrice">What price did you enter at?</label>
+        <div class="pin"><input id="popPrice" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${def}" aria-describedby="popHint"><span>¢</span></div></div>
+        <div><label for="popN">How many contracts?</label><div class="pin"><input id="popN" class="qin" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"></div></div></div>
         <small class="muted" id="popHint">${o.ask != null ? `Ask now ${cc(o.ask)} a contract` : 'No live quote. Type what you paid'}${o.mode === 'complete' ? ' (combined leg asks)' : ''}</small>
+        ${COACH.leakHTML(o.legs)}
+        <div id="popCoach"></div>
         <button class="gbtn green" data-act="add">${o.mode === 'complete' ? 'Add parlay to my bets' : 'Add to my bets'}</button>
         ${o.mode === 'complete' ? '' : parlayBtn(o)}
       </div></div>`;
+    calc();
     el.hidden = false;
     const inp = $('#popPrice');
     setTimeout(() => { try { inp.focus({ preventScroll: true }); inp.select(); } catch { } }, 60);
   }
+  /** stake and combo verdict for the price typed so far */
+  function calc() {
+    const o = pop, el = $('#popCoach'); if (!o || !el) return; const q = parsePrice($('#popPrice').value), tix = o.legs.length > 1, t = tix ? evalTicket(o.legs) : null, l = tix ? null : COACH.legOf(o.legs[0]), p = tix ? t.p : l ? l.fair : evalLeg(o.legs[0]).p ?? o.legs[0].fair0, gids = [...new Set(o.legs.map((L) => L.gameId))];
+    const live = gids.some((id) => STATE.games.get(id)?.state === 'in'), s = q == null || live ? null : COACH.stake({ p, price: q, gids, dateKey: o.legs[0].dateKey, tix }), h = q == null || p == null ? '' : live ? '<p class="stk no"><b>No stake advice in play</b><span>In testing, live prices were fair, so there was no edge to size.</span></p>' : `${s && !s.n && $('#betPop .leak') ? '' : COACH.stakeHTML({ p, price: q, gids, dateKey: o.legs[0].dateKey, tix })}`;
+    if (el._h !== h) { el.innerHTML = h; el._h = h; } const hn = $('#popHint'); if (hn && tix && o.ask && q) { const v = Math.round((q / o.ask - 1) * 100); hn.textContent = v ? `${Math.abs(v)}% ${v > 0 ? 'above' : 'below'} the legs multiplied (${cc(o.ask)})` : `Same as the legs multiplied (${cc(o.ask)})`; } const n = $('#popN'); if (n && !o.nTyped) n.placeholder = s?.n ? String(s.n) : '';
+  }
+  const popN = () => { const v = $('#popN'); const n = parseInt(String(v?.value || '').replace(/[^0-9]/g, ''), 10); return n > 0 && n < 1e6 ? n : null; };
   function parlayBtn(o) {
     const inSlip = o.legs.every((L) => slip.some((x) => x.id === L.id));
     if (inSlip) return '<button class="gbtn blue" disabled>Already in your parlay ✓</button>';
@@ -9083,14 +9325,14 @@ const MYB = (() => {
     if (kind === 'add') {
       if (price == null) { wrap.classList.remove('err'); void wrap.offsetWidth; wrap.classList.add('err'); $('#popHint').textContent = 'Type the price per contract in cents, e.g. 42 or 14.2'; return; }
       if (o.mode === 'complete') {
-        bets.unshift({ id: uid(), type: 'parlay', at: Date.now(), paid: price, p0: slipNow(true)?.p ?? null, legs: slip.map((L) => ({ ...L, last: null })) });
+        bets.unshift({ id: uid(), type: 'parlay', at: Date.now(), paid: price, n: popN(), p0: slipNow(true)?.p ?? null, legs: slip.map((L) => ({ ...L, last: null })) });
         slip = []; saveSlip(); closeSheet();
         toast('Parlay added to My Bets');
       } else if (o.legs.length > 1) {
-        bets.unshift({ id: uid(), type: 'parlay', at: Date.now(), paid: price, pxId: o.pxId || null, p0: evalTicket(o.legs).p ?? null, legs: o.legs.map((L) => ({ ...L, paid: L.ask0 })) });
+        bets.unshift({ id: uid(), type: 'parlay', at: Date.now(), paid: price, n: popN(), pxId: o.pxId || null, p0: evalTicket(o.legs).p ?? null, legs: o.legs.map((L) => ({ ...L, paid: L.ask0 })) });
         toast('Parlay added to My Bets');
       } else {
-        bets.unshift({ id: uid(), type: 'single', at: Date.now(), paid: price, p0: evalLeg(o.legs[0]).p ?? o.legs[0].fair0 ?? null, legs: [{ ...o.legs[0], paid: price }] });
+        bets.unshift({ id: uid(), type: 'single', at: Date.now(), paid: price, n: popN(), p0: evalLeg(o.legs[0]).p ?? o.legs[0].fair0 ?? null, legs: [{ ...o.legs[0], paid: price }] });
         toast('Added to My Bets');
       }
       save();
@@ -9350,7 +9592,8 @@ const MYB = (() => {
     for (const x of rel.filter((x) => x.flag === 'ok' && x.r >= 0.1).slice(0, 2)) B.push({ c: 'good', t: `Legs ${x.i + 1} & ${x.j + 1} help each other: ${x.why}.` });
     if (cur && cur.p < 0.1 && n >= 2) B.push({ c: 'warn', t: `Long shot: it cashes about 1 in ${Math.max(2, Math.round(1 / Math.max(cur.p, 0.001)))} tries. Even with an edge, expect long losing streaks — keep the stake small.` });
     if (n >= 5) B.push({ c: 'warn', t: `${n} legs: every extra leg multiplies the risk — one bad bounce sinks the whole ticket.` });
-    if (cur && cur.kelly > 0) B.push({ c: 'tip', t: `Bet size: about ${(cur.kelly * 100).toFixed(2)}% of your bankroll (¼-Kelly with a ${n}-leg haircut).` });
+    if (cur && cur.kelly > 0) B.push({ c: 'tip', t: 'Robinhood sets the combo price itself. Type it below and the check tells you to buy or skip, and how many contracts.' });
+    for (const i of liveIdx) { const l = COACH.legOf(slip[i]), k = l ? COACH.legLeaks(l) : []; if (k.length) { const b = COACH.better(slip[i]); B.unshift({ c: 'warn', t: `${nm(i)} is a leak: ${COACH.LT[k[0]].toLowerCase()} lost ${Math.abs(COACH.per(k[0]))}¢ of every dollar this season.${b ? ` ${b.ev >= 0.01 ? 'Better' : 'Closer to fair'}: ${VISION.nameOf(b)} at ${cc(b.price)}.` : ''}` }); } }
     if (cur && n >= 2 && Math.pow(1 - cur.p, 5) >= 0.05) B.push({ c: 'tip', t: `Expect cold runs: at ${P2(cur.p)} this ticket loses 5 in a row about ${Math.round(Math.pow(1 - cur.p, 5) * 100)}% of the time even when the edge is real — keep each stake small enough that a streak doesn't hurt.` });
     if (cur && cur.ask != null && !adds.length && liveIdx.length >= 2 && cur.edge > 0) B.push({ c: 'good', t: 'No single add makes this stronger — it’s at its best size.' });
     return (anCache = { t, cur, B, adds: adds.slice(0, 3) });
@@ -9378,8 +9621,8 @@ const MYB = (() => {
       <h4 class="subh">Strength analysis</h4><ul class="sa">${sa}</ul>
       ${adds ? `<h4 class="subh">Best adds</h4><ul class="adds">${adds}</ul>` : ''}`;
     if (box._h !== h) { box.innerHTML = h; box._h = h; }
-    const foot = `${vals}${be != null ? `<p class="be">Profitable at or below <b>${cc(be)}</b>/contract · Robinhood quotes combos itself, usually above the legs multiplied.</p>` : ''}<button class="gbtn green" id="slipDone">Complete parlay · ${slip.length} leg${slip.length > 1 ? 's' : ''}</button>`;
-    const fe = $('#slipFoot'); if (fe._h !== foot) { fe.innerHTML = foot; fe._h = foot; }
+    const foot = `${vals}${be != null ? `<p class="be">Profitable at or below <b>${cc(be)}</b>/contract · Robinhood quotes combos itself, usually above the legs multiplied.</p>` : ''}${p > 0 && ask > 0 && slip.length > 1 && !ev.some((e) => e.g?.state === 'in') ? COACH.checkHTML('slip:' + slip.map((L) => L.id).sort().join('+'), { p, ask, n: slip.length, gids: [...new Set(slip.map((L) => L.gameId))], dk: slip[0].dateKey }) : ''}<button class="gbtn green" id="slipDone">Complete parlay · ${slip.length} leg${slip.length > 1 ? 's' : ''}</button>`;
+    const fe = $('#slipFoot'); if (fe._h !== foot && !(COACH.typing() && fe.contains(document.activeElement))) { fe.innerHTML = foot; fe._h = foot; }
     renderCustom($('#slipCustom'), 'slip');
     $('#slipTitle').textContent = `Parlay Builder · ${slip.length} leg${slip.length > 1 ? 's' : ''}`;
   }
@@ -9418,7 +9661,7 @@ const MYB = (() => {
     const pill = st === 'hit' ? '<span class="bst hit">HIT ✓</span>' : st === 'lost' ? '<span class="bst lost">LOST</span>' : R.sell ? '<span class="bst sell">SELL</span>' : (R.ev[0]?.g?.state === 'in' || R.ev.some((e) => e.g?.state === 'in')) ? '<span class="bst live">LIVE</span>' : '<span class="bst pre">OPEN</span>';
     const row = UI.statRow([['Paid price', cc(b.paid)], ['Live ask', cc(ask)], ['Change', chg == null ? '—' : U.signed(chg * 100, 1) + '%', chg == null ? '' : chg >= 0 ? 'pos' : 'neg'], ['Hold confidence', hold === '—' ? '—' : hold + '%', holdCls(R.p, st)]]);
     const sell = R.sell ? `<div class="sellnow" role="alert"><b>SELL NOW</b><span>${U.esc(R.sell.why)}</span></div>` : '';
-    const foot = `<div class="bfoot"><span>Added ${new Date(b.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><button class="bx" data-rm="${b.id}">Remove</button></div>`;
+    const foot = `<div class="bfoot"><span>${b.n ? `${b.n} contracts · $${(b.n * (b.paid + U.fee(b.paid))).toFixed(2)} · ` : ''}Added ${new Date(b.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><button class="bx" data-rm="${b.id}">Remove</button></div>`;
     if (b.type === 'parlay') {
       const hits = R.ev.filter((e) => e.status === 'hit').length;
       return `<div class="pk-h"><span class="badge plx">${b.legs.length}-LEG<b>${hits}/${b.legs.length}</b></span><span class="pk-t"><b>${b.legs.length}-Leg Parlay</b><small>${hits} of ${b.legs.length} legs hit${R.ev.some((e) => e.status === 'lost') ? ' · a leg lost' : ''}</small></span>${pill}</div>${row}${sell}<ol class="blegs">${b.legs.map((L, i) => legRow(L, R.ev[i], i)).join('')}</ol>${foot}`;
@@ -9439,17 +9682,20 @@ const MYB = (() => {
     // distribution of wins
     let dist = [1]; for (const x of done) { const nd = new Array(dist.length + 1).fill(0); dist.forEach((v, k) => { nd[k] += v * (1 - x.p); nd[k + 1] += v * x.p; }); dist = nd; }
     const tail = dist.slice(0, wins + 1).reduce((a, v) => a + v, 0);
-    const pnl = done.reduce((a, x) => a + (x.win ? 1 - x.paid : -x.paid), 0), spent = done.reduce((a, x) => a + x.paid, 0);
+    const pnl = done.reduce((a, x) => a + (x.win ? 1 : 0) - x.paid - U.fee(x.paid), 0), spent = done.reduce((a, x) => a + x.paid + U.fee(x.paid), 0);
     const verdict = tail >= 0.1 ? 'ordinary variance' : tail >= 0.02 ? 'a cold run — keep stakes small and watch the next 10' : 'worse than the model can explain — treat its numbers with caution';
     return `<div class="track"><b>Track record</b> ${done.length} settled · ${wins} won vs ${exp.toFixed(1)} expected · ${pnl >= 0 ? '+' : '−'}$${Math.abs(pnl).toFixed(2)} per contract set (${U.signed(spent ? pnl / spent * 100 : 0, 0)}%)<span>Chance of ${wins} or fewer wins with these probabilities: <b>${(tail * 100).toFixed(0)}%</b> — ${verdict}.</span></div>`;
   }
   let lastRender = 0;
   function render(force) {
     if (view !== 'bets') return;
-    const box = $('#betsView');
-    if (!force && (Date.now() - lastRender < 450 || touching())) return;
+    const root = $('#betsView');
+    if (!force && (Date.now() - lastRender < 450 || touching() || COACH.typing())) return;
     lastRender = Date.now();
     load();
+    if (!$('#bTabs')) root.innerHTML = '<div id="bTabs"></div><div id="bBody"></div><div id="bPane" class="vw"></div>';
+    const tabs = $('#bTabs'), pane = $('#bPane'), box = $('#bBody'), th = COACH.tabsHTML(), ph = COACH.pane(), other = COACH.S.tab !== 'bets';
+    if (tabs._h !== th) { tabs.innerHTML = th; tabs._h = th; } if (pane._h !== ph) { pane.innerHTML = ph; pane._h = ph; } box.hidden = other; pane.hidden = !other;
     if (!bets.length) {
       const h = `<div class="empty window"><div class="titlebar"><span class="tb-t">My Bets</span></div><p>No bets yet. Open any game, tap the green <b class="pos">+</b> on a pick or an optimal parlay, and enter the price you paid. Each bet then tracks its live Kalshi price, how likely it is to still hit, and when to sell.</p></div>`;
       if (box._h !== h) { box.innerHTML = h; box._h = h; box._rows = null; }
@@ -9529,7 +9775,8 @@ const MYB = (() => {
       if (e.target.id === 'betPop' || e.target.closest('[data-x]')) return closePop(false);
       const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act);
     });
-    $('#betPop').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'popPrice') { e.preventDefault(); act('add'); } if (e.key === 'Escape') closePop(false); });
+    $('#betPop').addEventListener('keydown', (e) => { if (e.key === 'Enter' && /^pop(Price|N)$/.test(e.target.id)) { e.preventDefault(); act('add'); } if (e.key === 'Escape') closePop(false); });
+    $('#betPop').addEventListener('input', () => calc());
     $('#slipFab').onclick = openSheet;
     $('#slipClose').onclick = closeSheet;
     $('#slipWrap').addEventListener('click', (e) => {
@@ -9540,7 +9787,7 @@ const MYB = (() => {
       if (x) { load(); slip = slip.filter((L) => L.id !== x.dataset.rmleg); saveSlip(); anCache = null; slipEval = null; if (!slip.length) { pxAdded.clear(); closeSheet(); toast('Parlay cleared'); } else renderSheet(true); renderFab(); UI.updateFinder(true); return; }
       const a = e.target.closest('[data-addc]');
       if (a) { const g = STATE.games.get(a.dataset.g), p = g?.eval?.picks.concat(g.eval.all || []).find((q) => q.id === a.dataset.addc); if (p) { slip.push({ ...legFrom(p, g), paid: p.price }); saveSlip(); anCache = null; slipEval = null; renderSheet(true); renderFab(); toast('Added to parlay'); } return; }
-      if (e.target.closest('#slipDone')) { const t = slipNow(true); openAdd({ mode: 'complete', legs: slip, ask: t.ask, title: `${slip.length}-leg parlay`, sub: slip.map((L) => L.who).join(' · ') }); }
+      if (e.target.closest('#slipDone')) { const t = slipNow(true), q = COACH.quoteFor('slip:' + slip.map((L) => L.id).sort().join('+')); openAdd({ mode: 'complete', legs: slip, ask: t.ask, quote: q, title: `${slip.length}-leg parlay`, sub: slip.map((L) => L.who).join(' · ') }); }
     });
     $('#betsView').addEventListener('click', (e) => {
       const hd = e.target.closest('.bet > .pk-h, .bl-h');
@@ -9854,6 +10101,7 @@ const APP = (() => {
     UI.updateFinder(false);
     RADAR.tick();
     MYB.tick();
+    COACH.tick();
     if (Date.now() - vAt > 1800) { vAt = Date.now(); VIEWS.render(false); VISION.track(); }
     UI.renderFeeds();
   }
@@ -9940,10 +10188,11 @@ const APP = (() => {
     // installable app: cache the shell for instant launch from the home screen
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !inArtifact()) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => { });
     setTimeout(freshen, 1500); setInterval(freshen, 20 * 60e3);
-    if (/debug/.test(location.hash)) window.__ESPN = ESPN.parseSummary, window.__CE = { STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI, VISION, FAVS, RADAR, BUDDY, CLOUD, TV, ROTA, VIEWS, APP, LIVE, COURT };
+    if (/debug/.test(location.hash)) window.__ESPN = ESPN.parseSummary, window.__CE = { COACH, STATE, KALSHI, PICKS, MODEL, INTEL, NET, U, DEMO, PARLAY, SCOUT, MYB, UIX: UI, VISION, FAVS, RADAR, BUDDY, CLOUD, TV, ROTA, VIEWS, APP, LIVE, COURT };
     VIEWS.init();
     UI.init();
     MYB.init();
+    COACH.init();
     document.fonts?.ready?.then(() => COURT.invalidate());
     window.addEventListener('hashchange', route);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && STATE.loaded) { pollScores(); pollNba().catch(() => { }); } });

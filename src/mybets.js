@@ -106,21 +106,32 @@ const MYB = (() => {
     load();
     pop = o;
     const el = $('#betPop');
-    const def = o.ask != null ? (Math.abs(o.ask * 100 - Math.round(o.ask * 100)) < 0.05 ? String(Math.round(o.ask * 100)) : (o.ask * 100).toFixed(1)) : '';
+    const def = o.quote != null ? String(Math.round(o.quote * 1000) / 10) : o.ask != null ? (Math.abs(o.ask * 100 - Math.round(o.ask * 100)) < 0.05 ? String(Math.round(o.ask * 100)) : (o.ask * 100).toFixed(1)) : '';
     el.innerHTML = `<div class="pop window" role="dialog" aria-label="Add to My Bets">
       <div class="titlebar"><span class="tb-t">${o.mode === 'complete' ? 'Complete parlay' : 'Add to My Bets'}</span><button class="wb cl" data-x aria-label="Close">✕</button></div>
       <div class="pbody">
         <div class="pop-pick"><b>${U.esc(o.title)}</b><small>${U.esc(o.sub || '')}</small></div>
-        <label for="popPrice">What price did you enter at?</label>
-        <div class="pin"><input id="popPrice" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${def}" aria-describedby="popHint"><span>¢</span></div>
+        <div class="p2"><div><label for="popPrice">What price did you enter at?</label>
+        <div class="pin"><input id="popPrice" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${def}" aria-describedby="popHint"><span>¢</span></div></div>
+        <div><label for="popN">How many contracts?</label><div class="pin"><input id="popN" class="qin" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"></div></div></div>
         <small class="muted" id="popHint">${o.ask != null ? `Ask now ${cc(o.ask)} a contract` : 'No live quote. Type what you paid'}${o.mode === 'complete' ? ' (combined leg asks)' : ''}</small>
+        ${COACH.leakHTML(o.legs)}
+        <div id="popCoach"></div>
         <button class="gbtn green" data-act="add">${o.mode === 'complete' ? 'Add parlay to my bets' : 'Add to my bets'}</button>
         ${o.mode === 'complete' ? '' : parlayBtn(o)}
       </div></div>`;
+    calc();
     el.hidden = false;
     const inp = $('#popPrice');
     setTimeout(() => { try { inp.focus({ preventScroll: true }); inp.select(); } catch { } }, 60);
   }
+  /** stake and combo verdict for the price typed so far */
+  function calc() {
+    const o = pop, el = $('#popCoach'); if (!o || !el) return; const q = parsePrice($('#popPrice').value), tix = o.legs.length > 1, t = tix ? evalTicket(o.legs) : null, l = tix ? null : COACH.legOf(o.legs[0]), p = tix ? t.p : l ? l.fair : evalLeg(o.legs[0]).p ?? o.legs[0].fair0, gids = [...new Set(o.legs.map((L) => L.gameId))];
+    const live = gids.some((id) => STATE.games.get(id)?.state === 'in'), s = q == null || live ? null : COACH.stake({ p, price: q, gids, dateKey: o.legs[0].dateKey, tix }), h = q == null || p == null ? '' : live ? '<p class="stk no"><b>No stake advice in play</b><span>In testing, live prices were fair, so there was no edge to size.</span></p>' : `${s && !s.n && $('#betPop .leak') ? '' : COACH.stakeHTML({ p, price: q, gids, dateKey: o.legs[0].dateKey, tix })}`;
+    if (el._h !== h) { el.innerHTML = h; el._h = h; } const hn = $('#popHint'); if (hn && tix && o.ask && q) { const v = Math.round((q / o.ask - 1) * 100); hn.textContent = v ? `${Math.abs(v)}% ${v > 0 ? 'above' : 'below'} the legs multiplied (${cc(o.ask)})` : `Same as the legs multiplied (${cc(o.ask)})`; } const n = $('#popN'); if (n && !o.nTyped) n.placeholder = s?.n ? String(s.n) : '';
+  }
+  const popN = () => { const v = $('#popN'); const n = parseInt(String(v?.value || '').replace(/[^0-9]/g, ''), 10); return n > 0 && n < 1e6 ? n : null; };
   function parlayBtn(o) {
     const inSlip = o.legs.every((L) => slip.some((x) => x.id === L.id));
     if (inSlip) return '<button class="gbtn blue" disabled>Already in your parlay ✓</button>';
@@ -142,14 +153,14 @@ const MYB = (() => {
     if (kind === 'add') {
       if (price == null) { wrap.classList.remove('err'); void wrap.offsetWidth; wrap.classList.add('err'); $('#popHint').textContent = 'Type the price per contract in cents, e.g. 42 or 14.2'; return; }
       if (o.mode === 'complete') {
-        bets.unshift({ id: uid(), type: 'parlay', at: Date.now(), paid: price, p0: slipNow(true)?.p ?? null, legs: slip.map((L) => ({ ...L, last: null })) });
+        bets.unshift({ id: uid(), type: 'parlay', at: Date.now(), paid: price, n: popN(), p0: slipNow(true)?.p ?? null, legs: slip.map((L) => ({ ...L, last: null })) });
         slip = []; saveSlip(); closeSheet();
         toast('Parlay added to My Bets');
       } else if (o.legs.length > 1) {
-        bets.unshift({ id: uid(), type: 'parlay', at: Date.now(), paid: price, pxId: o.pxId || null, p0: evalTicket(o.legs).p ?? null, legs: o.legs.map((L) => ({ ...L, paid: L.ask0 })) });
+        bets.unshift({ id: uid(), type: 'parlay', at: Date.now(), paid: price, n: popN(), pxId: o.pxId || null, p0: evalTicket(o.legs).p ?? null, legs: o.legs.map((L) => ({ ...L, paid: L.ask0 })) });
         toast('Parlay added to My Bets');
       } else {
-        bets.unshift({ id: uid(), type: 'single', at: Date.now(), paid: price, p0: evalLeg(o.legs[0]).p ?? o.legs[0].fair0 ?? null, legs: [{ ...o.legs[0], paid: price }] });
+        bets.unshift({ id: uid(), type: 'single', at: Date.now(), paid: price, n: popN(), p0: evalLeg(o.legs[0]).p ?? o.legs[0].fair0 ?? null, legs: [{ ...o.legs[0], paid: price }] });
         toast('Added to My Bets');
       }
       save();
@@ -409,7 +420,8 @@ const MYB = (() => {
     for (const x of rel.filter((x) => x.flag === 'ok' && x.r >= 0.1).slice(0, 2)) B.push({ c: 'good', t: `Legs ${x.i + 1} & ${x.j + 1} help each other: ${x.why}.` });
     if (cur && cur.p < 0.1 && n >= 2) B.push({ c: 'warn', t: `Long shot: it cashes about 1 in ${Math.max(2, Math.round(1 / Math.max(cur.p, 0.001)))} tries. Even with an edge, expect long losing streaks — keep the stake small.` });
     if (n >= 5) B.push({ c: 'warn', t: `${n} legs: every extra leg multiplies the risk — one bad bounce sinks the whole ticket.` });
-    if (cur && cur.kelly > 0) B.push({ c: 'tip', t: `Bet size: about ${(cur.kelly * 100).toFixed(2)}% of your bankroll (¼-Kelly with a ${n}-leg haircut).` });
+    if (cur && cur.kelly > 0) B.push({ c: 'tip', t: 'Robinhood sets the combo price itself. Type it below and the check tells you to buy or skip, and how many contracts.' });
+    for (const i of liveIdx) { const l = COACH.legOf(slip[i]), k = l ? COACH.legLeaks(l) : []; if (k.length) { const b = COACH.better(slip[i]); B.unshift({ c: 'warn', t: `${nm(i)} is a leak: ${COACH.LT[k[0]].toLowerCase()} lost ${Math.abs(COACH.per(k[0]))}¢ of every dollar this season.${b ? ` ${b.ev >= 0.01 ? 'Better' : 'Closer to fair'}: ${VISION.nameOf(b)} at ${cc(b.price)}.` : ''}` }); } }
     if (cur && n >= 2 && Math.pow(1 - cur.p, 5) >= 0.05) B.push({ c: 'tip', t: `Expect cold runs: at ${P2(cur.p)} this ticket loses 5 in a row about ${Math.round(Math.pow(1 - cur.p, 5) * 100)}% of the time even when the edge is real — keep each stake small enough that a streak doesn't hurt.` });
     if (cur && cur.ask != null && !adds.length && liveIdx.length >= 2 && cur.edge > 0) B.push({ c: 'good', t: 'No single add makes this stronger — it’s at its best size.' });
     return (anCache = { t, cur, B, adds: adds.slice(0, 3) });
@@ -437,8 +449,8 @@ const MYB = (() => {
       <h4 class="subh">Strength analysis</h4><ul class="sa">${sa}</ul>
       ${adds ? `<h4 class="subh">Best adds</h4><ul class="adds">${adds}</ul>` : ''}`;
     if (box._h !== h) { box.innerHTML = h; box._h = h; }
-    const foot = `${vals}${be != null ? `<p class="be">Profitable at or below <b>${cc(be)}</b>/contract · Robinhood quotes combos itself, usually above the legs multiplied.</p>` : ''}<button class="gbtn green" id="slipDone">Complete parlay · ${slip.length} leg${slip.length > 1 ? 's' : ''}</button>`;
-    const fe = $('#slipFoot'); if (fe._h !== foot) { fe.innerHTML = foot; fe._h = foot; }
+    const foot = `${vals}${be != null ? `<p class="be">Profitable at or below <b>${cc(be)}</b>/contract · Robinhood quotes combos itself, usually above the legs multiplied.</p>` : ''}${p > 0 && ask > 0 && slip.length > 1 && !ev.some((e) => e.g?.state === 'in') ? COACH.checkHTML('slip:' + slip.map((L) => L.id).sort().join('+'), { p, ask, n: slip.length, gids: [...new Set(slip.map((L) => L.gameId))], dk: slip[0].dateKey }) : ''}<button class="gbtn green" id="slipDone">Complete parlay · ${slip.length} leg${slip.length > 1 ? 's' : ''}</button>`;
+    const fe = $('#slipFoot'); if (fe._h !== foot && !(COACH.typing() && fe.contains(document.activeElement))) { fe.innerHTML = foot; fe._h = foot; }
     renderCustom($('#slipCustom'), 'slip');
     $('#slipTitle').textContent = `Parlay Builder · ${slip.length} leg${slip.length > 1 ? 's' : ''}`;
   }
@@ -477,7 +489,7 @@ const MYB = (() => {
     const pill = st === 'hit' ? '<span class="bst hit">HIT ✓</span>' : st === 'lost' ? '<span class="bst lost">LOST</span>' : R.sell ? '<span class="bst sell">SELL</span>' : (R.ev[0]?.g?.state === 'in' || R.ev.some((e) => e.g?.state === 'in')) ? '<span class="bst live">LIVE</span>' : '<span class="bst pre">OPEN</span>';
     const row = UI.statRow([['Paid price', cc(b.paid)], ['Live ask', cc(ask)], ['Change', chg == null ? '—' : U.signed(chg * 100, 1) + '%', chg == null ? '' : chg >= 0 ? 'pos' : 'neg'], ['Hold confidence', hold === '—' ? '—' : hold + '%', holdCls(R.p, st)]]);
     const sell = R.sell ? `<div class="sellnow" role="alert"><b>SELL NOW</b><span>${U.esc(R.sell.why)}</span></div>` : '';
-    const foot = `<div class="bfoot"><span>Added ${new Date(b.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><button class="bx" data-rm="${b.id}">Remove</button></div>`;
+    const foot = `<div class="bfoot"><span>${b.n ? `${b.n} contracts · $${(b.n * (b.paid + U.fee(b.paid))).toFixed(2)} · ` : ''}Added ${new Date(b.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><button class="bx" data-rm="${b.id}">Remove</button></div>`;
     if (b.type === 'parlay') {
       const hits = R.ev.filter((e) => e.status === 'hit').length;
       return `<div class="pk-h"><span class="badge plx">${b.legs.length}-LEG<b>${hits}/${b.legs.length}</b></span><span class="pk-t"><b>${b.legs.length}-Leg Parlay</b><small>${hits} of ${b.legs.length} legs hit${R.ev.some((e) => e.status === 'lost') ? ' · a leg lost' : ''}</small></span>${pill}</div>${row}${sell}<ol class="blegs">${b.legs.map((L, i) => legRow(L, R.ev[i], i)).join('')}</ol>${foot}`;
@@ -498,17 +510,20 @@ const MYB = (() => {
     // distribution of wins
     let dist = [1]; for (const x of done) { const nd = new Array(dist.length + 1).fill(0); dist.forEach((v, k) => { nd[k] += v * (1 - x.p); nd[k + 1] += v * x.p; }); dist = nd; }
     const tail = dist.slice(0, wins + 1).reduce((a, v) => a + v, 0);
-    const pnl = done.reduce((a, x) => a + (x.win ? 1 - x.paid : -x.paid), 0), spent = done.reduce((a, x) => a + x.paid, 0);
+    const pnl = done.reduce((a, x) => a + (x.win ? 1 : 0) - x.paid - U.fee(x.paid), 0), spent = done.reduce((a, x) => a + x.paid + U.fee(x.paid), 0);
     const verdict = tail >= 0.1 ? 'ordinary variance' : tail >= 0.02 ? 'a cold run — keep stakes small and watch the next 10' : 'worse than the model can explain — treat its numbers with caution';
     return `<div class="track"><b>Track record</b> ${done.length} settled · ${wins} won vs ${exp.toFixed(1)} expected · ${pnl >= 0 ? '+' : '−'}$${Math.abs(pnl).toFixed(2)} per contract set (${U.signed(spent ? pnl / spent * 100 : 0, 0)}%)<span>Chance of ${wins} or fewer wins with these probabilities: <b>${(tail * 100).toFixed(0)}%</b> — ${verdict}.</span></div>`;
   }
   let lastRender = 0;
   function render(force) {
     if (view !== 'bets') return;
-    const box = $('#betsView');
-    if (!force && (Date.now() - lastRender < 450 || touching())) return;
+    const root = $('#betsView');
+    if (!force && (Date.now() - lastRender < 450 || touching() || COACH.typing())) return;
     lastRender = Date.now();
     load();
+    if (!$('#bTabs')) root.innerHTML = '<div id="bTabs"></div><div id="bBody"></div><div id="bPane" class="vw"></div>';
+    const tabs = $('#bTabs'), pane = $('#bPane'), box = $('#bBody'), th = COACH.tabsHTML(), ph = COACH.pane(), other = COACH.S.tab !== 'bets';
+    if (tabs._h !== th) { tabs.innerHTML = th; tabs._h = th; } if (pane._h !== ph) { pane.innerHTML = ph; pane._h = ph; } box.hidden = other; pane.hidden = !other;
     if (!bets.length) {
       const h = `<div class="empty window"><div class="titlebar"><span class="tb-t">My Bets</span></div><p>No bets yet. Open any game, tap the green <b class="pos">+</b> on a pick or an optimal parlay, and enter the price you paid. Each bet then tracks its live Kalshi price, how likely it is to still hit, and when to sell.</p></div>`;
       if (box._h !== h) { box.innerHTML = h; box._h = h; box._rows = null; }
@@ -588,7 +603,8 @@ const MYB = (() => {
       if (e.target.id === 'betPop' || e.target.closest('[data-x]')) return closePop(false);
       const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act);
     });
-    $('#betPop').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'popPrice') { e.preventDefault(); act('add'); } if (e.key === 'Escape') closePop(false); });
+    $('#betPop').addEventListener('keydown', (e) => { if (e.key === 'Enter' && /^pop(Price|N)$/.test(e.target.id)) { e.preventDefault(); act('add'); } if (e.key === 'Escape') closePop(false); });
+    $('#betPop').addEventListener('input', () => calc());
     $('#slipFab').onclick = openSheet;
     $('#slipClose').onclick = closeSheet;
     $('#slipWrap').addEventListener('click', (e) => {
@@ -599,7 +615,7 @@ const MYB = (() => {
       if (x) { load(); slip = slip.filter((L) => L.id !== x.dataset.rmleg); saveSlip(); anCache = null; slipEval = null; if (!slip.length) { pxAdded.clear(); closeSheet(); toast('Parlay cleared'); } else renderSheet(true); renderFab(); UI.updateFinder(true); return; }
       const a = e.target.closest('[data-addc]');
       if (a) { const g = STATE.games.get(a.dataset.g), p = g?.eval?.picks.concat(g.eval.all || []).find((q) => q.id === a.dataset.addc); if (p) { slip.push({ ...legFrom(p, g), paid: p.price }); saveSlip(); anCache = null; slipEval = null; renderSheet(true); renderFab(); toast('Added to parlay'); } return; }
-      if (e.target.closest('#slipDone')) { const t = slipNow(true); openAdd({ mode: 'complete', legs: slip, ask: t.ask, title: `${slip.length}-leg parlay`, sub: slip.map((L) => L.who).join(' · ') }); }
+      if (e.target.closest('#slipDone')) { const t = slipNow(true), q = COACH.quoteFor('slip:' + slip.map((L) => L.id).sort().join('+')); openAdd({ mode: 'complete', legs: slip, ask: t.ask, quote: q, title: `${slip.length}-leg parlay`, sub: slip.map((L) => L.who).join(' · ') }); }
     });
     $('#betsView').addEventListener('click', (e) => {
       const hd = e.target.closest('.bet > .pk-h, .bl-h');

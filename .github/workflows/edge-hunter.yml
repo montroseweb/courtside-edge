@@ -1,0 +1,34 @@
+name: edge-hunter
+# Replays the season with the app's own model and re-tests every betting idea on real prices, right after the morning price archive.
+# Publishes lab.json (`lab` branch, read by the app) and each finished game's results (`results` branch, grades the report card).
+on:
+  workflow_run:
+    workflows: [price-history]
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/edge-hunter.yml', 'tools/lab.js']
+permissions:
+  contents: write
+concurrency:
+  group: edge-hunter
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: git clone -q --depth 1 --branch history "https://github.com/${{ github.repository }}.git" /tmp/hist-history
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/lab-cache
+          key: season-${{ github.run_id }}
+          restore-keys: season-
+      - run: node tools/lab.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

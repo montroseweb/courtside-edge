@@ -77,11 +77,12 @@ function sh(cmd) { return execSync(cmd, { cwd: DIR, stdio: ['ignore', 'pipe', 'p
   const t0 = Date.now(); let series = await seriesList(), n = 0, before = null;
   // the watcher finds fast picks in each snapshot and sends the phone alerts; if it fails, prices still flow
   if (repo) { try { before = await (await fetch(`https://raw.githubusercontent.com/${repo}/refs/heads/data/kalshi.json?r=${t0}`)).json(); } catch { before = null; } }
-  let W = null; try { W = require('./watch.js').create(process.env.PUSH_KEY, before); var rhBefore = before && { rhe: before.rhe, rh: before.rh }; before = null; W.hello().catch(() => { }); } catch (e) { console.log('watcher off:', e.message); }
+  let W = null; try { W = require('./watch.js').create(process.env.PUSH_KEY, before); var rhBefore = before && { rhe: before.rhe, rh: before.rh }; var seed = before?.markets?.length && Date.now() - before.at < 40 * 60e3 ? { markets: before.markets, at: before.at, rh: before.rh } : null; before = null; W.hello().catch(() => { }); } catch (e) { console.log('watcher off:', e.message); }
   if (repo && W) (async () => { while (Date.now() - t0 < RUN_MS) { let on = false; try { on = await W.live(); } catch (e) { console.log('live:', e.message); } await sleep(on ? 20e3 : 90e3); } })();
   // Robinhood's prices, read alongside (that is where the bets are placed); if this fails, Kalshi's prices still flow
   let RH = null; try { RH = require('./robinhood.js').create(W.E.TEAMS, rhBefore); } catch (e) { console.log('robinhood off:', e.message); }
   if (RH) (async () => { while (Date.now() - t0 < RUN_MS) { try { await RH.run(repo ? 60e3 : 25e3); } catch (e) { console.log('robinhood:', e.message); await sleep(5000); } if (!repo) break; } })();
+  let CL = null; try { CL = require('./closes.js').create(repo, token); } catch (e) { console.log('closes off:', e.message); }
   if (!repo) await sleep(26e3);
   while (Date.now() - t0 < RUN_MS) {
     const c0 = Date.now();
@@ -90,6 +91,12 @@ function sh(cmd) { return execSync(cmd, { cwd: DIR, stdio: ['ignore', 'pipe', 'p
       const snap = await snapshot(series);
       if (RH) { snap.rh = RH.out(); snap.rhe = RH.memo(); }
       if (W) { try { snap.flash = await W.flash(snap.markets, snap.at, snap.rh); Object.assign(snap, W.extra()); } catch (e) { console.log('watch:', e.message); } }
+      if (W && CL) try {
+        const X = W.E.RH, ix = X.index(snap.rh || null), P = W.E.FLASH, own = [...ix.by].map(([id, q]) => [id, String(id).split('|')[0], q.bid, q.ask]);
+        const quote = (m) => { const p = P.parse(m[0]); const x = p ? X.find(ix, { ticker: m[0], g: p.game, kind: 'prop', stat: p.stat, player: String(m[1]).split(':')[0].trim(), k: p.k }) : X.find(ix, { ticker: m[0], g: String(m[0]).split('-')[1], kind: '-' }); return x?.state === 'on' && X.ok(x.q, false) ? x.q : null; };
+        if (seed) { const s0 = seed; seed = null; CL.step(s0.markets, s0.at, [...W.S.games.values()].map((g) => ({ code: g.code, date: g.date, state: s0.at < g.date + 8 * 60e3 ? 'pre' : g.state })), () => null, []); } // a restart around tip-off must not lose the close
+        const f = CL.step(snap.markets, snap.at, [...W.S.games.values()], quote, own); if (f.length) console.log('closing prices saved', f.join(' '));
+      } catch (e) { console.log('closes:', e.message); }
       fs.writeFileSync(DIR + '/kalshi.json', JSON.stringify(snap));
       console.log(new Date().toISOString(), 'markets', snap.markets.length, 'series ok', snap.okSeries, '/', series.length, 'fast picks', snap.flash?.length ?? '-', 'robinhood', RH ? JSON.stringify(RH.status()) : '-');
       if (repo && token && snap.okSeries) {
