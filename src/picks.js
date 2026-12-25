@@ -339,6 +339,7 @@ const PICKS = (() => {
         let fair = yes ? fp.p : 1 - fp.p;                   // true winning probability
         // in play, two sites read seconds apart are not an edge: the chance may not sit above Robinhood's own middle price
         if (!ls.pre && X?.on && X.q.bid != null && X.q.ask != null) { const c = (X.q.bid + X.q.ask) / 2; fair = Math.min(fair, (yes ? c : 1 - c) + 0.01); }
+        else if (!ls.pre && !m.book && mmid != null) fair = Math.min(fair, (yes ? mmid : 1 - mmid) + 0.01);
         const implied = price;                               // market implied winning probability (ask / book price)
         const netEdge = fair - implied;
         const fee = m.book ? 0 : U.fee(price);               // sportsbook prices already include the vig
@@ -362,7 +363,7 @@ const PICKS = (() => {
           // a thin rung is tradable at its ask; keep it only when the liquid rungs of the same ladder price it higher
           // than the ask (the market contradicts itself) and the edge is at least +6.00%
           const prior = fp.prior != null ? (yes ? fp.prior : 1 - fp.prior) : null;
-          if (!isT && F?.liquid && prior != null && price <= prior - 0.02 && netEdge >= 0.06) thin = { prior };
+          if (ls.pre && !isT && F?.liquid && prior != null && price <= prior - 0.02 && netEdge >= 0.06) thin = { prior };
           else reason = `ILLIQUID: ${!(bidSide > 0.005) ? 'no resting bid' : `bid-ask spread ${Math.round(spreadQ * 100)}¢`}${prior != null ? ` (ladder values it at ${Math.round(prior * 100)}¢)` : ''}`;
         }
         else if (delayed > 10) reason = `PRICE STALE: Kalshi feed ${Math.round(delayed)} min old (> 10 min)`;
