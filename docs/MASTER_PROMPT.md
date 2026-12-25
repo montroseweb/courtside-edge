@@ -214,7 +214,7 @@ Midnight navy, real glass, real gloss: bright top half, hard line at the middle,
 
 **Never show a negative number as an "edge".** Below the bar, show the price that would make it a buy.
 
-**Next man up** is the only place our model beat the market: points and assists of starters when 25+ regular minutes are newly missing on their own team. +4.2¢ a contract on 828 props (90% range +0.5 to +7.9; halves +4.0/+4.4). A shuffle test matched it 1 time in 1,000. Rebounds, threes, smaller absences and opponents' absences did not work. Steals and blocks are overpriced: their chance is pushed down and they never enter a ticket the app builds.
+**Next man up** is the only place our model beat the market: points and assists of players projected for 24+ minutes when 25+ regular minutes are newly missing on their own team. The app's exact rule, bought the first time it shows 1¢+ after fees at any hour before tip: +5.3¢ a contract on 961 props (90% range +2.2 to +8.3; halves +5.1/+5.3). The replay assumes the absence was already public; the app only acts once it is official. A shuffle test on the earlier version matched it 1 time in 1,000. Rebounds, threes, smaller absences and opponents' absences did not work. Steals and blocks are overpriced: their chance is pushed down and they never enter a ticket the app builds.
 
 **Game lines in play:** a wide book is not an edge. No chance may sit more than 1¢ above the market's own middle price.
 
@@ -223,3 +223,13 @@ Midnight navy, real glass, real gloss: bright top half, hard line at the middle,
 3. **Combo check:** the reader types Robinhood's combo price and gets Buy or Skip, the most to pay and the markup. Quotes are remembered to show the average markup.
 4. **Leak blocker:** measured losses by bet type, with a better line to swap to only when one exists.
 5. **Edge hunter** (`tools/lab.js`, `lab` branch): each morning it replays the season with the app's own model and tests every idea. A new idea needs a profit in both halves and a t-score above a bar that rises with the number of ideas tried. An edge in use pauses itself when its record turns negative, or loses more than 3¢ a contract over 60+ buys in the last 30 days.
+
+## The opened game: picks never vanish (Dec 25, 2026)
+
+- **How much edge a single needs** (`PICKS.need`): next man up 1¢; any other prop 2¢ when bought more than three hours early (229 buys, +3.6¢, a lean and not proof); 4¢ inside three hours, where ordinary 2¢ gaps lost 5.6¢. Ordinary gaps of 1–2¢ made nothing (335 early buys, −0.3¢).
+- **Every buy says where its edge comes from** (`VISION.source`): out of step, next man up, cheaper on Robinhood, or our number is higher, each with its own past record. No record means the card says so.
+- **A 1¢ move never deletes a pick.** It moves to "Close: the price to wait for" with the exact price that makes it a buy. These are not edges and are never called one.
+- **A filter may never hide a buy silently.** The page says how many are hidden and offers one tap to show them. The minimum hit rate starts at Any, because the best edges sit just under 50%.
+- **The game card and the opened game always show the same count.**
+- During a game, the picks from before tip stay on the page with live progress.
+- **Searched and empty** (120 reasoned ideas on 137,000 more contracts, none near the bar): PRA against points + rebounds + assists, team totals against total and spread, halves and quarters against the full game, out-of-step game lines, next man up on PRA and double-doubles, short-handed teams' spreads and totals.

@@ -179,16 +179,21 @@ const PICKS = (() => {
   // NEXT MAN UP. On 63,000 settled props, one group was priced too low: points and assists when 25+ regular minutes are newly
   // missing on the player's own team. The market's middle price sat 0.14 (±0.04) log-odds under the results, 0.18 in the first half
   // of the season and 0.10 in the second; rebounds and threes showed nothing, and neither did smaller absences. Slightly shrunk here.
-  const NMU = { min: 25, base: 0.12, w: 0.2, rec: { n: 860, hit: 50, ask: 44, profit: 4.3, lo: 0.8, hi: 7.8, halves: [5.0, 3.7] } };
-  const nextUp = (pl, stat) => (COACH.on('nmu') && pl?.proj?.usage?.fresh?.min >= NMU.min && (stat === 'pts' || stat === 'ast') ? pl.proj.usage.fresh : null);
+  // rec = this exact rule, bought the first time it showed 1¢+ after Robinhood's fees, any hour before tip.
+  const NMU = { min: 25, proj: 24, base: 0.12, w: 0.2, rec: { n: 961, hit: 55, ask: 47, profit: 5.3, lo: 2.2, hi: 8.3, halves: [5.1, 5.3] } };
+  const nextUp = (pl, stat) => (COACH.on('nmu') && pl?.proj?.usage?.fresh?.min >= NMU.min && pl.proj.minProj >= NMU.proj && (stat === 'pts' || stat === 'ast') ? pl.proj.usage.fresh : null);
   // steals sat 0.12 log-odds under their price in both halves of the season (blocks a little), whatever our model said
   const LEAK = { stl: -0.12, blk: -0.05 }, adj = (pl, stat) => (LEAK[stat] ? { leak: LEAK[stat] } : nextUp(pl, stat));
   function tested(q, mid, h, fresh, up) { if (up?.leak) return sig(lgt(U.clamp(mid, 0.02, 0.98)) + up.leak); if (up) { const m = lgt(U.clamp(mid, 0.02, 0.98)); return sig(m + NMU.base + NMU.w * (lgt(U.clamp(q, 0.02, 0.98)) - m)); } const w = pw(h, fresh), m = lgt(U.clamp(mid, 0.02, 0.98)); return sig(m + w[1] * (lgt(U.clamp(q, 0.02, 0.98)) - m) + w[2] * (mid - 0.5) + w[3]); }
   /** a rotation player newly ruled out tonight on either team: the market reprices that better than we do */
   function freshOut(g) { const rec = INTEL.get(g.id); if (!rec) return false; for (const p of rec.players.values()) if ((p.proj?.usage?.opp?.vm || 0) >= 5) return true; return false; }
   const toTip = (g) => (g.date - Date.now()) / 36e5;
+  // How much edge a single needs before it is a buy. Next man up earned from 1¢ on. Everything else: 1-2¢ made nothing (335 buys, -0.3¢),
+  // 2¢+ came out ahead when bought more than three hours early (229 buys, +3.6¢, both halves), and lost inside three hours (-5.6¢).
+  const CALM = { n: 229, profit: 3.6, lo: -2.7, hi: 9.9 };
+  const bar = (up, h) => (up && !up.leak ? MIN : h > 3.1 ? 0.02 : 0.04), need = (pl, stat, g) => bar(nextUp(pl, stat), toTip(g));
   /** the most a prop is worth paying before tip: the highest ask at which the tested number still beats ask + fee */
-  function limit(q, g, fresh = freshOut(g), up = null) { const h = toTip(g); let best = 0; for (let c = 3; c <= 95; c++) { const a = c / 100; if (tested(q, a - 0.01, h, fresh, up) >= a + U.fee(a) + MIN) best = a; } return best; }
+  function limit(q, g, fresh = freshOut(g), up = null) { const h = toTip(g), mn = bar(up, h); let best = 0; for (let c = 3; c <= 95; c++) { const a = c / 100; if (tested(q, a - 0.01, h, fresh, up) >= a + U.fee(a) + mn) best = a; } return best; }
 
   function curveAt(F, L, modelAtL) {
     const xs = [...F.curve.keys()].sort((a, b) => a - b);
@@ -350,7 +355,7 @@ const PICKS = (() => {
         const BE = m.book ? (x) => U.clamp(x, 0, 1) : U.breakEven;
         const fairMax = BE(fair);                            // above this: negative EV after fees
         const isT = !!r.blend?.tested && yes;               // number already shrunk to what real prices support: any edge after fees counts
-        const buyMax = isT ? Math.floor(BE(Math.max(0, fair - MIN)) * 100) / 100 : Math.min(Math.max(0, fair - 0.04), BE(Math.max(0, fair - safety)));
+        const mn = isT ? (r.blend.fast ? MIN : need(data.player, m.stat, g)) : MIN, buyMax = isT ? Math.floor(BE(Math.max(0, fair - mn)) * 100 + 1e-6) / 100 : Math.min(Math.max(0, fair - 0.04), BE(Math.max(0, fair - safety)));
         const kellyFull = ev > 0 ? ev / (1 - cost) : 0;
         const scale = Math.round(U.clamp((kellyFull * 0.25) / 0.03 * 10 * (1 - Math.min(0.5, unc * 3)), 0, 10) * 10) / 10;
         // ---- Phase 2 gates ----
@@ -370,7 +375,7 @@ const PICKS = (() => {
         }
         else if (delayed > 10) reason = `PRICE STALE: Kalshi feed ${Math.round(delayed)} min old (> 10 min)`;
         else if (r.blend && F?.liquid && F.gap > 0.22 && !r.quoteStale) reason = `MARKET CONFLICT: model ${(pModel * 100).toFixed(0)}% vs Kalshi's liquid ladder ${(fp.prior * 100).toFixed(0)}% — a gap this large usually means the model is missing news (minutes, role, injury)`;
-        else if (isT && ev < MIN) reason = `EDGE ${U.signed(ev * 100, 2)}¢ after the fee < 1¢ minimum`;
+        else if (isT && ev < mn) reason = `EDGE ${U.signed(ev * 100, 2)}¢ after the fee < ${mn * 100}¢ minimum`;
         else if (!isT && (netEdge < 0.04 || ev <= 0)) reason = `EDGE ${U.signed(netEdge * 100, 2)}% < +4.00% minimum`;
         else if (!isT && fair < 0.30 && !(netEdge >= 0.10 && roi >= 0.6)) reason = `TRUE PROBABILITY ${(fair * 100).toFixed(2)}% < 30.00% floor`;
         else if (trend && trend.l10 >= 0.7 && trend.regress) reason = `TREND SANITIZED: L10 ${trend.hh.l10.h}/${trend.hh.l10.n} but projection ${trend.muAdj.toFixed(1)} < 95% of L10 avg ${trend.hh.avg10.toFixed(1)}`;
@@ -398,8 +403,8 @@ const PICKS = (() => {
     for (const p of out) { const b = best.get(p.ticker); if (!b || p.edge > b.edge) best.set(p.ticker, p); }
     const picks = [...best.values()].sort((a, b) => (b.survivor - a.survivor) || b.netEdge - a.netEdge);
     const survivors = picks.filter((p) => p.survivor);
-    const audit = { priced: picks.length, survived: survivors.length, edge: 0, floor: 0, trend: 0, illiquid: 0, stale: 0, conflict: 0, roster: rejected.length };
-    for (const p of picks) if (p.reason) { if (/^EDGE/.test(p.reason)) audit.edge++; else if (/FLOOR|floor/.test(p.reason)) audit.floor++; else if (/TREND/.test(p.reason)) audit.trend++; else if (/ILLIQUID/.test(p.reason)) audit.illiquid++; else if (/STALE/.test(p.reason)) audit.stale++; else if (/CONFLICT/.test(p.reason)) audit.conflict++; }
+    const audit = { priced: picks.length, survived: survivors.length, edge: 0, floor: 0, trend: 0, illiquid: 0, off: 0, stale: 0, conflict: 0, roster: rejected.length };
+    for (const p of picks) if (p.reason) { if (/^EDGE/.test(p.reason)) audit.edge++; else if (/^NOT ON/.test(p.reason)) audit.off++; else if (/FLOOR|floor/.test(p.reason)) audit.floor++; else if (/TREND/.test(p.reason)) audit.trend++; else if (/ILLIQUID/.test(p.reason)) audit.illiquid++; else if (/STALE/.test(p.reason)) audit.stale++; else if (/CONFLICT/.test(p.reason)) audit.conflict++; }
     const pricedKeys = new Set(picks.filter((p) => p.kind === 'prop').map((p) => `${p.data.player.espnId}:${p.stat}`));
     const models = modelPicks(g, rec, ls, pricedKeys);
     updateFeed(g, picks);
@@ -679,13 +684,13 @@ const PICKS = (() => {
       data: { player: pl || (m.kind === 'prop' ? { name: m.player, espnId: m.espnId, side: d.pside || 'home' } : null), fp: { p: fair } } };
     if (fair == null) return { ...o, netEdge: null, kelly: 0, buyMax: 0, fairMax: 0, maxEntry: 0, rating: 40 };
     const unc = 0.04, safety = unc * 0.8 + 0.005;
-    const isT = m.kind === 'prop' && !o.live && d.yes;
-    const buyMax = isT ? (price == null ? limit(h.p, g, freshOut(g), adj(pl, m.stat)) : Math.floor(U.breakEven(Math.max(0, fair - MIN)) * 100) / 100) : Math.min(Math.max(0, fair - 0.04), U.breakEven(Math.max(0, fair - safety)));
+    const isT = m.kind === 'prop' && !o.live && d.yes, mn = isT ? need(pl, m.stat, g) : MIN;
+    const buyMax = isT ? (price == null ? limit(h.p, g, freshOut(g), adj(pl, m.stat)) : Math.floor(U.breakEven(Math.max(0, fair - mn)) * 100 + 1e-6) / 100) : Math.min(Math.max(0, fair - 0.04), U.breakEven(Math.max(0, fair - safety)));
     if (price == null) return { ...o, netEdge: null, edge: null, kelly: 0, buyMax, maxEntry: buyMax, fairMax: U.breakEven(fair), rating: Math.round(U.clamp(50 + 40 * (fair - 0.5), 30, 85)) };
     const fee = U.fee(price), cost = price + fee, ev = fair - cost, netEdge = fair - price;
     return { ...o, netEdge, edge: netEdge, fee, cost, ev, roi: ev / cost, buyMax, maxEntry: buyMax, fairMax: U.breakEven(fair), kelly: ev > 0 ? ev / (1 - cost) * 0.25 : 0,
       growth: ev > 0 ? fair * Math.log(fair / cost) + (1 - fair) * Math.log((1 - fair) / Math.max(1e-6, 1 - cost)) : 0,
-      rating: Math.round(U.clamp(40 + 59 * (1 - Math.exp(-Math.max(0, 62 + 14 * ((netEdge - 0.04) / 0.05) + 10 * (fair - 0.5) - 40) / 30)), 30, 99)), playable: (isT ? ev >= MIN : netEdge >= 0.04) && price <= buyMax + 1e-9 && X?.state !== 'off' };
+      rating: Math.round(U.clamp(40 + 59 * (1 - Math.exp(-Math.max(0, 62 + 14 * ((netEdge - 0.04) / 0.05) + 10 * (fair - 0.5) - 40) / 30)), 30, 99)), playable: (isT ? ev >= mn : netEdge >= 0.04) && price <= buyMax + 1e-9 && X?.state !== 'off' };
   }
   /** the same bet as p, moved to another line (props: over that line; lines: same team/side) */
   function variant(p, g, line) {
@@ -698,5 +703,5 @@ const PICKS = (() => {
   function feed(gameId) { return [...(FEED.get(gameId)?.values() || [])].sort((a, b) => b.firstSeen - a.firstSeen); }
   function allFeed() { const o = []; for (const f of FEED.values()) o.push(...f.values()); return o.sort((a, b) => b.firstSeen - a.firstSeen); }
 
-  return { NMU, nextUp, ladderKey, MIN, tested, limit, freshOut, toTip, evaluate, evidence, statusLine, feed, allFeed, labels, fmtAm, holdProb, priceSide, variant, ladder, lineOf, thAt, findMarket, ADJ };
+  return { NMU, CALM, need, nextUp, ladderKey, MIN, tested, limit, freshOut, toTip, evaluate, evidence, statusLine, feed, allFeed, labels, fmtAm, holdProb, priceSide, variant, ladder, lineOf, thAt, findMarket, ADJ };
 })();

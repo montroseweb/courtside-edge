@@ -183,10 +183,10 @@ const VISION = (() => {
       { ok: p.st?.code === 'ACTIVE', t: p.st?.code === 'ACTIVE' ? 'Clear on the injury report' : cap(String(p.st?.code || 'unverified').toLowerCase()) },
     ];
     const solid = ck.every((c) => c.ok), priced = pk.price != null, ev = priced ? pk.fair - pk.price - U.fee(pk.price) : null;
-    const minus = priced && ev < 0;
+    const minus = priced && ev < 0, min = live ? MIN : PICKS.need(p, stat, g);
     const op = priced ? CLOUD.opened(pk.ticker) : null;
-    return { p: pk, g, pl: p, stat, k, fair: pk.fair, price: pk.price, ev, h, l10, sea, ck, solid, starter, live, mSd, open: op,
-      state: !solid ? 'watch' : !priced ? 'wait' : minus || (!live && ev < MIN) ? 'priced' : 'lock', raw: pk.data?.fp?.pModel ?? q0, buy: Math.max(0.01, pk.price == null ? pk.buyMax : U.breakEven(Math.max(0, pk.fair - (live ? 0 : MIN))) - (live ? 0.005 : 0)) };
+    return { p: pk, g, pl: p, stat, k, fair: pk.fair, price: pk.price, ev, h, l10, sea, ck, solid, starter, live, mSd, open: op, min,
+      state: !solid ? 'watch' : !priced ? 'wait' : minus || (!live && ev < min) ? 'priced' : 'lock', raw: pk.data?.fp?.pModel ?? q0, buy: Math.max(0.01, pk.price == null ? pk.buyMax : U.breakEven(Math.max(0, pk.fair - (live ? 0 : min))) - (live ? 0.005 : 0)) };
   }
   /** all usable legs of a game, one probability each, with the evidence that decides whether it is locked */
   function legs(g) {
@@ -214,7 +214,7 @@ const VISION = (() => {
       const p = [...rec.players.values()].find((x) => (m.espnId ? x.espnId === m.espnId : U.nameScore(x.name, m.player || '') >= 0.8)); if (!p?.proj || p.st?.code !== 'ACTIVE') continue;
       const f = g.eval?.fams?.get(PICKS.ladderKey(m))?.rows.find((r) => r.m.ticker === w.t)?.blend?.fast; if (!f) continue;
       const l = mkLeg(g, p, m.stat, m.th.k, SCOUT.get(g[p.side].id)?.rota?.list.find((x) => x.id === p.espnId), f.f); if (!l || l.price == null || l.ev < MIN || facts(l).length) continue;
-      out.push({ ...l, fast: { ...f, since: w.s }, buy: f.max });
+      out.push({ ...l, fast: { ...f, since: w.s }, buy: f.max, min: MIN });
     }
     return out.sort((a, b) => b.ev - a.ev);
   }
@@ -320,7 +320,7 @@ const VISION = (() => {
       const r = read(g); if (!r.ready) continue; const by = new Map(), wait = new Map();
       for (const l of r.legs) { if (l.fair < 0.3 || l.fair > 0.97) continue; const k = l.pl.espnId + l.stat; if (l.ev != null) { const o = by.get(k); if (!o || l.ev > o.ev) by.set(k, l); } else if (l.solid && l.fair >= 0.6 && l.fair <= 0.93) { const o = wait.get(k); if (!o || l.k > o.k) wait.set(k, l); } }
       for (const k of by.keys()) wait.delete(k);
-      const ln = new Map(); for (const p of g.eval?.all || []) { if (p.kind === 'prop' || p.seg || p.price == null || p.fair == null || !['ml', 'spread', 'total', 'teamtotal'].includes(p.kind) || /ILLIQUID|STALE|CONFLICT/.test(p.reason || '') || p.fair < 0.3 || p.fair > 0.97) continue; const ev = p.fair - p.price - U.fee(p.price), k = p.kind, o = ln.get(k); if (!o || ev > o.ev) ln.set(k, { p, g, line: true, fair: p.fair, price: p.price, ev, stat: p.kind, ck: [], solid: true, state: ev > 0 ? 'lock' : 'priced', buy: Math.max(0.01, U.breakEven(p.fair) - 0.01) }); }
+      const ln = new Map(); for (const p of g.eval?.all || []) { if (p.kind === 'prop' || p.seg || p.price == null || p.fair == null || !['ml', 'spread', 'total', 'teamtotal'].includes(p.kind) || /ILLIQUID|STALE|CONFLICT/.test(p.reason || '') || p.fair < 0.3 || p.fair > 0.97) continue; const ev = p.fair - p.price - U.fee(p.price), k = p.kind, o = ln.get(k); if (!o || ev > o.ev) ln.set(k, { p, g, line: true, min: 0.04 - U.fee(p.price), fair: p.fair, price: p.price, ev, stat: p.kind, ck: [], solid: true, state: ev > 0 ? 'lock' : 'priced', buy: Math.max(0.01, U.breakEven(p.fair) - 0.01) }); }
       priced.push(...by.values(), ...ln.values()); open.push(...wait.values());
     }
     return { priced: priced.sort((a, b) => b.ev - a.ev), open: open.sort((a, b) => b.fair - a.fair) };
@@ -447,7 +447,7 @@ const VISION = (() => {
     if (l.line) { pro.push(['Price', `True ${P2(l.fair)} from pace, both ratings, rest and injuries. ${l.p.px === 'rh' ? 'Robinhood' : 'Kalshi'} asks ${C1(l.price)}.`]); con.push('Game lines are the sharpest market, so this edge can close fast.'); return (l._case = { pro, con, at: Date.now() }); }
     const p = l.pl, j = p.proj, dd = l.stat === 'dd', mu = dd ? null : j.proj[l.stat]?.mu, S = dd ? '' : MODEL.LABEL[l.stat], rot = SCOUT.get(l.g[p.side].id)?.rota?.list.find((x) => x.id === p.espnId), an = l.why || (l.why = anatomy(p, l.stat, l.k)), h = l.h;
     if (mu != null) { if (mu >= l.k) pro.push(['Projection', `${f1(mu)} ${S} against a line of ${l.k}.`]); else con.push(`His average projection is ${f1(mu)}, just under ${l.k}, so he needs a slightly better night than usual.`); }
-    const nu = !l.live && PICKS.nextUp(p, l.stat); if (nu) pro.unshift(['Next man up', `${nu.men.map((m) => `${last(m.name)} (${Math.round(m.min)} min)`).join(' and ')} just went out. In testing, prices were about 3¢ slow to catch up on points and assists.`]);
+    const nu = !l.live && PICKS.nextUp(p, l.stat); if (nu) pro.unshift(['Next man up', `${nu.men.map((m) => `${last(m.name)} (${Math.round(m.min)} min)`).join(' and ')} just went out. Prices on teammates’ points and assists were slow to catch up: ${PICKS.NMU.rec.n} past buys like this made ${PICKS.NMU.rec.profit}¢ a contract after fees.`]);
     if (l.p.px === 'rh') { const m = KALSHI.market(l.p.ticker), md = m && !m.rhq && m.yesBid > 0 && m.yesAsk - m.yesBid <= 0.04 ? (m.yesBid + m.yesAsk) / 2 : null; if (md && md - l.price >= 0.01) pro.push(['Cheaper here', `Robinhood asks ${C1(l.price)} while Kalshi’s middle price for the same bet is ${C1(md)}.`]); }
     const l10 = l.l10, sN = h.season.n; if (l10 >= 0.6) pro.push(['Form', `Cleared it in ${h.l10.h} of his last ${h.l10.n}${sN > 10 ? ` and ${h.season.h} of ${sN} this season, so it is not a hot week` : ''}.`.replace(', so it is not a hot week', l.sea >= 0.6 ? ', so it is not just a hot week' : '')]);
     const inj = an.find((x) => x.k === 'inj' && x.v > 0); if (inj) pro.push(['Role tonight', `${inj.t}. That adds ${f1(inj.v * 100)} points of chance.`]);
@@ -459,6 +459,18 @@ const VISION = (() => {
     if (l10 < 0.6) con.push(`Only ${h.l10.h} of his last ${h.l10.n} cleared it.`); else if (l.sea < 0.6 && sN > 10) con.push(`Season rate is ${h.season.h} of ${sN}, lower than his recent run.`);
     if (!l.starter) con.unshift('Comes off the bench, so his minutes are the coach’s call.'); if (!con.length) { const m = h.l10.n - h.l10.h, ms = sN - h.season.h; con.push(m ? `He missed it in ${m} of his last ${h.l10.n}.` : ms ? `He missed it ${ms === 1 ? 'once' : ms + ' times'} in ${sN} games this season.` : `He has not missed it all season, so the only real risk is an early exit or foul trouble.`); }
     return (l._case = { pro, con: con.slice(0, 2), at: Date.now() });
+  }
+  /** where a pick's edge comes from, in one line, with how that kind of edge has done at real prices. p = a pick from PICKS */
+  function source(p, g) {
+    const pl = p.data?.player, C1 = (x) => U.fmtCents(x), nm = (x) => last(x);
+    if (p.kind !== 'prop' || !pl?.proj) return { k: 'line', t: 'Price gap', x: `Pace, both ratings, rest and injuries make this ${Math.round(p.fair * 100)}%. The ask is ${C1(p.price)}.`, r: 'Game lines are the sharpest market. This kind has no proven record.' };
+    if (p.live) return { k: 'live', t: 'Live price', x: `${Math.round(p.fair * 100)}% from here against a ${C1(p.price)} ask.`, r: 'Live player prices were fair in testing, so keep it small.' };
+    const f = g.eval?.fams?.get(PICKS.ladderKey(p.m))?.rows.find((r) => r.m.ticker === p.ticker)?.blend?.fast, nu = PICKS.nextUp(pl, p.stat), S = MODEL.LABEL[p.stat] || '', R = (r) => `${r.n} past buys like this: ${U.signed(r.profit, 1)}¢ a contract after fees`;
+    if (f) return { k: 'fast', t: 'Out of step', x: `His ${f.lo.k}+ (${C1(f.lo.p)}) and ${f.hi.k}+ (${C1(f.hi.p)}) lines say ${p.m.th.k}+ is worth ${C1(f.f)}. It costs ${C1(p.price)}.`, r: R(FLASH.RECORD.all) + '.' };
+    if (nu) { return { k: 'nmu', t: 'Next man up', x: `${nu.men.map((m) => `${nm(m.name)} (${Math.round(m.min)} min)`).join(' and ')} played last game and ${nu.men.length > 1 ? 'are' : 'is'} out tonight. Prices on their teammates’ points and assists are slow to catch up.`, r: R(PICKS.NMU.rec) + `, ahead in both halves of the season.` }; }
+    const m = KALSHI.market(p.ticker), md = p.px === 'rh' && m && !m.rhq && m.yesBid > 0 ? (m.yesBid + m.yesAsk) / 2 : null, mu = pl.proj.proj[p.stat]?.mu;
+    if (md && md - p.price >= 0.01) return { k: 'cheap', t: 'Cheaper on Robinhood', x: `Robinhood asks ${C1(p.price)}. Kalshi’s middle price for the same bet is ${C1(md)}.`, r: 'Two exchanges disagree. No season-long record for this yet.' };
+    return { k: 'calm', t: 'Our number is higher', x: `${mu != null ? `Projected ${f1(mu)} ${S} against a line of ${p.m.th.k}. ` : ''}Real chance ${Math.round(p.fair * 100)}% against a ${C1(p.price)} ask.`, r: R(PICKS.CALM) + ', a lean and not proof.' };
   }
   /** nearest tested group for a ticket's own chance */
   function proof(t) { const R = RECORD.risk[t.games > 1 ? 'mix' : 'sgp']; return Object.values(R).map((x) => x[t.n]).filter(Boolean).sort((a, b) => Math.abs(a[0] / 100 - t.p) - Math.abs(b[0] / 100 - t.p))[0]; }
@@ -514,5 +526,5 @@ const VISION = (() => {
   }
   const waitingLogs = () => book().filter((e) => !e.done && STATE.games.get(e.g)?.state === 'post').map((e) => e.g);
 
-  return { MIN, facts, fast, dropped, read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, bestOf, perGame, top, TOPREC, talkOf, nameOf, waitingLogs, last, M };
+  return { MIN, source, facts, fast, dropped, read, factors, script, legs, tickets, combo, whyTicket, blowout, anatomy, rawP, mkt, RUNGS, RECORD, STYLES, track, record, board, shortlist, caseFor, proof, RISK, mixed, singles, bestOf, perGame, top, TOPREC, talkOf, nameOf, waitingLogs, last, M };
 })();

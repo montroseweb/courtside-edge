@@ -25,6 +25,12 @@ const RADAR = (() => {
   let told = U.store.get('fastTold', null), fastAt = 0;
   function fastTick(now) {
     if (now - fastAt < 2500) return; fastAt = now; const day = U.etDateKey(); if (told?.day !== day) told = { day, L: [] };
+    // a starter was just ruled out and his teammates' prices have not caught up: one alert per game and per set of absences
+    for (const g of STATE.list) {
+      if (g.state !== 'pre' || !(g.date > now)) continue; const B = (g.eval?.survivors || []).filter((p) => p.kind === 'prop' && p.playable && PICKS.nextUp(p.data?.player, p.stat)); if (!B.length) continue;
+      const men = [...new Set(B.flatMap((p) => PICKS.nextUp(p.data.player, p.stat).men.map((m) => VISION.last(m.name))))].sort(), id = 'nmu' + g.id + men.join(); if (told.L.includes(id)) continue; told.L.push(id); U.store.set('fastTold', told);
+      const b = B.sort((x, y) => y.ev - x.ev)[0]; fire(g, { k: 'nmu', t: `Next man up: ${VISION.last(b.data.player.name)} ${b.m.th.k}+ ${MODEL.LABEL[b.stat]} at ${Math.round(b.price * 100)}¢`, d: `${men.slice(0, 3).join(', ')} out. Buy at ${Math.round(b.buyMax * 100)}¢ or less.${B.length > 1 ? ` ${B.length - 1} more in this game.` : ''}` });
+    }
     for (const l of VISION.fast()) {
       if (told.L.includes(l.p.id)) continue; told.L.push(l.p.id); U.store.set('fastTold', told); const c = (x) => Math.round(x * 100) + '¢';
       fire(l.g, { k: 'flash', t: `${l.fast.hot ? 'Strong fast pick' : 'Fast pick'}: ${VISION.last(l.pl.name)} ${l.k}+ ${MODEL.LABEL[l.stat]} at ${c(l.price)}`, d: `Worth about ${c(l.fast.f)}. Buy at ${c(l.fast.max)} or less.` });

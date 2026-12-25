@@ -36,7 +36,7 @@ const CHART = (() => {
     if (!lean) {
       s += `<rect x="${sx(4)}" y="${T}" width="${Math.max(0, sx(x1) - sx(4))}" height="${sy(30) - T}" fill="var(--zone)"/>`;
       s += `<line x1="${L}" x2="${W - R}" y1="${sy(30)}" y2="${sy(30)}" class="grid zero"/>`;
-      s += `<text x="${sx(x1) - 6}" y="${T + 14}" text-anchor="end" class="ax zl">survivor zone: edge ≥ +4.00%, true ≥ 30%</text>`;
+      s += `<text x="${sx(x1) - 6}" y="${T + 14}" text-anchor="end" class="ax zl">bigger edge →</text>`;
     } else s += `<text x="${sx(x1) - 6}" y="${T + 14}" text-anchor="end" class="ax zl">no live prices: model lean</text>`;
     for (const v of yt) s += `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" class="grid"/><text x="${L - 6}" y="${sy(v) + 4}" text-anchor="end" class="ax">${v}%</text>`;
     for (const v of xt) s += `<line y1="${T}" y2="${H - B}" x1="${sx(v)}" x2="${sx(v)}" class="grid${v === 0 ? ' zero' : ''}"/><text x="${sx(v)}" y="${H - B + 16}" text-anchor="middle" class="ax">${v > 0 ? '+' : ''}${v}${lean ? '' : '%'}</text>`;

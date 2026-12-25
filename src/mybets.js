@@ -32,7 +32,7 @@ const MYB = (() => {
     return {
       id: p.id, ticker: p.ticker, gameId: g.id, dateKey: g.dateKey, kind: p.kind, yes: !!p.yes, side: p.side, fam: p.fam || null,
       m: { kind: m.kind || p.kind, seg: m.seg || null, side: m.side || null, stat: m.stat || null, th: m.th || null, range: m.range || null, espnId: m.espnId || pl?.espnId || null, player: m.player || pl?.name || null },
-      pside: pl?.side || null, who, sel, away: g.away.abbr, home: g.home.abbr, ask0: p.price ?? null, fair0: p.fair ?? null, at: Date.now(),
+      pside: pl?.side || null, who, sel, away: g.away.abbr, home: g.home.abbr, mn: p.kind === 'prop' && !p.live && pl?.proj ? PICKS.need(pl, m.stat, g) : undefined, ask0: p.price ?? null, fair0: p.fair ?? null, at: Date.now(),
     };
   }
   // relation-shaped descriptor (same shape as PARLAY.legOf) for a stored leg
@@ -128,7 +128,7 @@ const MYB = (() => {
   /** stake and combo verdict for the price typed so far */
   function calc() {
     const o = pop, el = $('#popCoach'); if (!o || !el) return; const q = parsePrice($('#popPrice').value), tix = o.legs.length > 1, t = tix ? evalTicket(o.legs) : null, l = tix ? null : COACH.legOf(o.legs[0]), p = tix ? t.p : l ? l.fair : evalLeg(o.legs[0]).p ?? o.legs[0].fair0, gids = [...new Set(o.legs.map((L) => L.gameId))];
-    const live = gids.some((id) => STATE.games.get(id)?.state === 'in'), s = q == null || live ? null : COACH.stake({ p, price: q, gids, dateKey: o.legs[0].dateKey, tix }), h = q == null || p == null ? '' : live ? '<p class="stk no"><b>No stake advice in play</b><span>In testing, live prices were fair, so there was no edge to size.</span></p>' : `${s && !s.n && $('#betPop .leak') ? '' : COACH.stakeHTML({ p, price: q, gids, dateKey: o.legs[0].dateKey, tix })}`;
+    const live = gids.some((id) => STATE.games.get(id)?.state === 'in'), s = q == null || live ? null : COACH.stake({ p, price: q, gids, dateKey: o.legs[0].dateKey, tix }), h = q == null || p == null ? '' : live ? '<p class="stk no"><b>No stake advice in play</b><span>In testing, live prices were fair, so there was no edge to size.</span></p>' : `${s && !s.n && $('#betPop .leak') ? '' : COACH.stakeHTML({ p, price: q, min: tix ? undefined : o.legs[0].mn, gids, dateKey: o.legs[0].dateKey, tix })}`;
     if (el._h !== h) { el.innerHTML = h; el._h = h; } const hn = $('#popHint'); if (hn && tix && o.ask && q) { const v = Math.round((q / o.ask - 1) * 100); hn.textContent = v ? `${Math.abs(v)}% ${v > 0 ? 'above' : 'below'} the legs multiplied (${cc(o.ask)})` : `Same as the legs multiplied (${cc(o.ask)})`; } const n = $('#popN'); if (n && !o.nTyped) n.placeholder = s?.n ? String(s.n) : '';
   }
   const popN = () => { const v = $('#popN'); const n = parseInt(String(v?.value || '').replace(/[^0-9]/g, ''), 10); return n > 0 && n < 1e6 ? n : null; };
