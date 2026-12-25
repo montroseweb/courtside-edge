@@ -1,7 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>Courtside Edge</title>
+<meta name="claude:search" content="A phone-first NBA game tracker and pick finder, shown here as a demo with simulated games. It draws live courts, scores, win chance charts, ranked player prop picks and 3 to 5 leg parlays, a favorites list, a chat helper and a bet tracker. Navy glass look with glossy buttons, like a basketball scoreboard crossed with a trading app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Teko:wght@400;500;600;700&display=swap">
 <style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* Layout: Aero glass windows floating over a night "aurora" wallpaper; a black-glass
    taskbar on top; one column of game windows on phones, a grid on wider screens;
    Pick Finder opens as a full Aero window over everything. Deliberately single (dark) look. */
@@ -978,6 +985,8 @@ body[data-tab="buddy"] .page { padding-bottom: 0; } body[data-tab="buddy"] .page
 .pkr select { font-size: 14px; padding: 12px 20px 12px 9px; } .vpick { position: relative; } .rk.cr { position: absolute; left: 4px; top: 4px; z-index: 2; margin: 0; }
 
 </style>
+</head>
+<body>
 <div id="splash" class="splash" role="status" aria-label="Loading Courtside Edge">
   <div class="sp-brand"><b>Courtside</b> <span>Edge</span></div>
   <div class="sp-pray"><p>May all beings be happy.</p><p>May all beings be healthy.</p><p>May all beings be safe.</p><p>May all beings live with ease.</p><small>Metta, the Buddhist prayer of loving-kindness</small></div>
@@ -9432,3 +9441,5 @@ const APP = (() => {
 APP.start();
 })();
 </script>
+</body>
+</html>
