@@ -6,8 +6,9 @@
 const NET = (() => {
   const relOk = /^https?:$/.test(location.protocol);
   const SOURCES = {
-    espn: { label: 'ESPN', bases: ['/x/espn', 'https://site.api.espn.com'] },
-    espnweb: { label: 'ESPN', bases: ['/x/espnweb', 'https://site.web.api.espn.com'] },
+    // both hosts serve the same data; site.api refuses some browsers, so site.web.api goes first and each backs up the other
+    espn: { label: 'ESPN', bases: ['/x/espn', 'https://site.web.api.espn.com', 'https://site.api.espn.com'] },
+    espnweb: { label: 'ESPN', bases: ['/x/espnweb', 'https://site.web.api.espn.com', 'https://site.api.espn.com'] },
     nba: { label: 'NBA', bases: ['/x/nba', 'https://cdn.nba.com'], noRelay: true },
     kalshi: { label: 'Kalshi', bases: ['/x/kalshi', '/x/kalshi2', 'https://external-api.kalshi.com', 'https://api.elections.kalshi.com'] },
     ghapi: { label: 'GitHub', bases: ['https://api.github.com'], noRelay: true },
